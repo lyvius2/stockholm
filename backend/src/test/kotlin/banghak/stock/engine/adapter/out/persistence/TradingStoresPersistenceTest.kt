@@ -5,6 +5,11 @@ import banghak.stock.core.domain.identity.Ulid
 import banghak.stock.core.domain.identity.UserId
 import banghak.stock.core.domain.market.Market
 import banghak.stock.core.domain.money.Currency
+import banghak.stock.core.domain.money.Money
+import banghak.stock.core.domain.portfolio.BuyOrigin
+import banghak.stock.core.domain.portfolio.HistoryRange
+import banghak.stock.core.domain.portfolio.LotDisposal
+import banghak.stock.core.domain.portfolio.LotId
 import banghak.stock.core.domain.trading.FillSummary
 import banghak.stock.core.domain.trading.OrderOrigin
 import banghak.stock.core.domain.trading.OrderProgress
@@ -38,6 +43,7 @@ class TradingStoresPersistenceTest : EngineDatabaseTest() {
     @BeforeEach
     fun clearTables() {
         write.update("delete from broker_order")
+        write.update("delete from lot_disposal")
         write.update("delete from lot")
         write.update("delete from app_user")
     }
@@ -274,6 +280,68 @@ class TradingStoresPersistenceTest : EngineDatabaseTest() {
 
         assertThat(lots.openLots(user, Market.KR).map { it.id.value }).containsExactly(LOT_OPEN)
         assertThat(lots.openLots(user, Market.US)).isEmpty()
+    }
+
+    @Test
+    @DisplayName("소진 기록은 사용자·기간·시장으로 읽히고 다른 사용자의 것은 보이지 않음")
+    fun findsDisposalsByUserRangeAndMarket() {
+        listOf(user, other).forEach {
+            write.update(
+                "insert into app_user (user_id, role, display_name, password_hash, status, toss_key_decision, created_at, updated_at) values (?, 'ADMIN', ?, 'h', 'ACTIVE', 'NONE', $NOW, $NOW)",
+                it.value,
+                it.value,
+            )
+        }
+        insertLot(LOT_CLOSED, user, closedAt = NOW)
+        insertLot(LOT_OTHER, other, closedAt = NOW)
+        val disposal =
+            LotDisposal(
+                lotId = LotId(LOT_CLOSED),
+                brokerOrderId = "S-1",
+                quantity = Quantity.of(3),
+                sellPrice = Money.of("72000", Currency.KRW),
+                buyUnitCost = Money.of("70000", Currency.KRW),
+                fee = Money.of("10", Currency.KRW),
+                tax = Money.of("20", Currency.KRW),
+                fxAtBuy = null,
+                fxAtSell = null,
+                realized = Money.of("5970", Currency.KRW),
+                tradePnlKrw = Money.of("5970", Currency.KRW),
+                fxPnlKrw = Money.zero(Currency.KRW),
+                holdingDays = 2,
+                lotOrigin = BuyOrigin.MANUAL,
+                disposedAt = Instant.parse("2026-09-30T02:00:00Z"),
+            )
+        lots.saveDisposals(user, TradingFixtures.samsung, listOf(disposal), Instant.parse(NOW_TEXT))
+        lots.saveDisposals(
+            other,
+            TradingFixtures.samsung,
+            listOf(disposal.copy(lotId = LotId(LOT_OTHER))),
+            Instant.parse(NOW_TEXT),
+        )
+
+        val september =
+            HistoryRange(
+                Instant.parse("2026-09-01T00:00:00Z"),
+                Instant.parse("2026-10-01T00:00:00Z"),
+            )
+        val found = lots.findDisposals(user, september, null)
+        assertThat(found).hasSize(1)
+        assertThat(found.single().realized).isEqualTo(Money.of("5970", Currency.KRW))
+        assertThat(found.single().realizedKrw).isEqualTo(Money.of("5970", Currency.KRW))
+        assertThat(found.single().symbol).isEqualTo(TradingFixtures.samsung)
+        assertThat(lots.findDisposals(user, september, Market.US)).isEmpty()
+        assertThat(
+                lots.findDisposals(
+                    user,
+                    HistoryRange(
+                        Instant.parse("2026-10-01T00:00:00Z"),
+                        Instant.parse("2026-11-01T00:00:00Z"),
+                    ),
+                    null,
+                )
+            )
+            .isEmpty()
     }
 
     private fun insertLot(lotId: String, owner: UserId, closedAt: String?) {

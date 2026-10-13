@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockholm.banghak/protocol/api/api-trade-history.schema.json",
+  "title": "ApiTradeHistory",
+  "description": "GET /history/trades 응답(F20 매매내역 탭). 체결된 주문을 lot 매칭 없이 묶음 단위로. 통화별 합계는 통화 코드를 키로 둠.",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "moneyTotals": {
+      "type": "object",
+      "additionalProperties": { "$ref": "../common/_values.schema.json#/$defs/money" }
+    },
+    "group": {
+      "title": "ApiTradeGroup",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "buyAmount", "sellAmount", "count", "orders"],
+      "properties": {
+        "key": { "$ref": "api-realized-history.schema.json#/$defs/periodKey" },
+        "buyAmount": { "$ref": "#/$defs/moneyTotals" },
+        "sellAmount": { "$ref": "#/$defs/moneyTotals" },
+        "count": { "type": "integer" },
+        "orders": { "type": "array", "items": { "$ref": "api-order-listing.schema.json" } }
+      }
+    }
+  },
+  "required": ["groups"],
+  "properties": { "groups": { "type": "array", "items": { "$ref": "#/$defs/group" } } }
+}

@@ -33,6 +33,11 @@ JSON Schema(draft 2020-12)가 원본이고, 타입은 `generate.sh`가 quicktype
 | `GET /session/start-stock` | — | `api-start-stock` |
 | `PUT /session/last-viewed-stock` | `api-last-viewed-stock` | — |
 | `GET /session/chart-view` · `PUT /session/chart-view` | — · `api-chart-view` | `api-chart-view` |
+| `GET /session/panel-view` · `PUT /session/panel-view` | — · `api-panel-view` | `api-panel-view` |
+| `GET /history/realized?from&to&unit&market`(from·to 는 YYYY-MM-DD, 국내 KST·미국 ET 로 해석) | — | `api-realized-history` |
+| `GET /history/orders?from&to&market` | — | `api-order-listing`(배열, 열린 주문 전부 + 기간 안 닫힌 주문) |
+| `GET /history/trades?from&to&unit&market` | — | `api-trade-history` |
+| `GET /history/capital-gains?year` | — | `api-capital-gains` |
 | `GET /market/chart?market&code&resolution&before&count` | — | `api-chart` |
 | `GET /market/movers?market` | — | `api-mover-board` |
 | `GET /market/quote?market&code` · `GET /market/order-book?market&code` | — | `api-quote` · `api-order-book`(스트림 끊김 시 폴링) |
@@ -78,4 +83,5 @@ JSON Schema(draft 2020-12)가 원본이고, 타입은 `generate.sh`가 quicktype
 | 2026-10-07 | `api-order-listing`: `canChange` → `canAmend`(지정가만)·`canCancel`, `closedAt` 추가(오늘 분류 기준) |
 | 2026-10-13 | `api-chart-view` 추가(자세한 차트 토글·모드별 기간 탭, 사용자 설정) |
 | 2026-10-13 | 관심종목 스키마 6개 추가(`api-watchlist`·그룹·종목·요청 셋) |
+| 2026-10-13 | `api-order-listing` 에 `fee`·`tax` 추가. `api-realized-history`·`api-trade-history`·`api-capital-gains`·`api-panel-view` 추가(F18·F20 패널) |
 | 2026-10-05 | `schemas/api/` 15개 추가(차트·급등락·지수·평가·시작 종목·주문·조건주문), `api-error` 에 주문 경로 상세 필드. 로컬 REST 경로 표 |

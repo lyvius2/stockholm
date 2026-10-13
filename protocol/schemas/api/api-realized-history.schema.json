@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockholm.banghak/protocol/api/api-realized-history.schema.json",
+  "title": "ApiRealizedHistory",
+  "description": "GET /history/realized?from&to(YYYY-MM-DD, 국내 KST·미국 ET 로 해석)&unit&market 응답(F20 손익 탭). 원천은 lot 소진 기록이며 원화 합계는 환율을 모르는 거래가 하나라도 있으면 null. 통화별 합계는 통화 코드를 키로 둠.",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "moneyTotals": {
+      "title": "ApiMoneyTotals",
+      "type": "object",
+      "additionalProperties": { "$ref": "../common/_values.schema.json#/$defs/money" }
+    },
+    "nullableMoney": {
+      "oneOf": [{ "$ref": "../common/_values.schema.json#/$defs/money" }, { "type": "null" }]
+    },
+    "periodKey": {
+      "title": "ApiPeriodKey",
+      "description": "묶음 열쇠. start 는 묶음 첫 날(YYYY-MM-DD), label 은 표시용",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "label"],
+      "properties": { "start": { "type": "string" }, "label": { "type": "string" } }
+    },
+    "summary": {
+      "title": "ApiRealizedSummary",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["realized", "realizedKrw", "tradePnlKrw", "fxPnlKrw", "buyAmount", "sellAmount", "costs", "returnRate", "count"],
+      "properties": {
+        "realized": { "$ref": "#/$defs/moneyTotals" },
+        "realizedKrw": { "$ref": "#/$defs/nullableMoney" },
+        "tradePnlKrw": { "$ref": "#/$defs/nullableMoney" },
+        "fxPnlKrw": { "$ref": "#/$defs/nullableMoney" },
+        "buyAmount": { "$ref": "#/$defs/moneyTotals" },
+        "sellAmount": { "$ref": "#/$defs/moneyTotals" },
+        "costs": { "$ref": "#/$defs/moneyTotals" },
+        "returnRate": { "description": "비율(0.14 = 14%). 매입원가 통화가 섞이거나 0 이면 null", "oneOf": [{ "$ref": "../common/_values.schema.json#/$defs/decimal" }, { "type": "null" }] },
+        "count": { "type": "integer" }
+      }
+    },
+    "trade": {
+      "title": "ApiRealizedTrade",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["disposalId", "symbol", "brokerOrderId", "quantity", "sellPrice", "buyUnitCost", "fee", "tax", "realized", "realizedKrw", "tradePnlKrw", "fxPnlKrw", "returnRate", "holdingDays", "lotOrigin", "disposedAt"],
+      "properties": {
+        "disposalId": { "description": "lot 소진 행의 id. 한 매도가 여러 lot 을 소진하면 이것만 유일함", "type": "string" },
+        "symbol": { "$ref": "../common/_values.schema.json#/$defs/symbol" },
+        "brokerOrderId": { "type": "string" },
+        "quantity": { "$ref": "../common/_values.schema.json#/$defs/decimal" },
+        "sellPrice": { "$ref": "../common/_values.schema.json#/$defs/money" },
+        "buyUnitCost": { "$ref": "../common/_values.schema.json#/$defs/money" },
+        "fee": { "$ref": "../common/_values.schema.json#/$defs/money" },
+        "tax": { "$ref": "../common/_values.schema.json#/$defs/money" },
+        "realized": { "$ref": "../common/_values.schema.json#/$defs/money" },
+        "realizedKrw": { "$ref": "#/$defs/nullableMoney" },
+        "tradePnlKrw": { "$ref": "#/$defs/nullableMoney" },
+        "fxPnlKrw": { "$ref": "#/$defs/nullableMoney" },
+        "returnRate": { "oneOf": [{ "$ref": "../common/_values.schema.json#/$defs/decimal" }, { "type": "null" }] },
+        "holdingDays": { "type": "integer" },
+        "lotOrigin": { "type": "string", "enum": ["MANUAL", "AI_RECOMMENDED", "AUTO_BUY"] },
+        "disposedAt": { "$ref": "../common/_values.schema.json#/$defs/instant" }
+      }
+    },
+    "group": {
+      "title": "ApiRealizedGroup",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "summary", "trades"],
+      "properties": {
+        "key": { "$ref": "#/$defs/periodKey" },
+        "summary": { "$ref": "#/$defs/summary" },
+        "trades": { "type": "array", "items": { "$ref": "#/$defs/trade" } }
+      }
+    }
+  },
+  "required": ["summary", "groups"],
+  "properties": {
+    "summary": { "$ref": "#/$defs/summary" },
+    "groups": { "type": "array", "items": { "$ref": "#/$defs/group" } }
+  }
+}

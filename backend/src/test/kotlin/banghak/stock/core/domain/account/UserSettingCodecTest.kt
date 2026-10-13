@@ -2,6 +2,7 @@ package banghak.stock.core.domain.account
 
 import banghak.stock.core.domain.error.InvalidValueException
 import banghak.stock.core.domain.market.Market
+import banghak.stock.core.domain.portfolio.PeriodUnit
 import banghak.stock.core.domain.trading.ChartResolution
 import banghak.stock.core.domain.trading.TradingFixtures
 import java.time.Instant
@@ -49,6 +50,23 @@ class UserSettingCodecTest {
                 )
             }
             .isInstanceOf(InvalidValueException::class.java)
+    }
+
+    @Test
+    @DisplayName("패널 보기는 다섯 값을 JSON 으로 적고 같은 값으로 읽음")
+    fun roundTripsPanelView() {
+        val view =
+            PanelView(
+                true,
+                PortfolioMarketTab.KR,
+                HistoryTab.ORDERS,
+                PeriodUnit.QUARTER,
+                DisplayCurrency.LOCAL,
+            )
+        val json = UserSettingCodec.panelView(view)
+        assertThat(UserSettingCodec.parsePanelView(json)).isEqualTo(view)
+        assertThat(UserSettingCodec.parsePanelView(UserSettingCodec.panelView(PanelView.DEFAULT)))
+            .isEqualTo(PanelView.DEFAULT)
     }
 
     @Test

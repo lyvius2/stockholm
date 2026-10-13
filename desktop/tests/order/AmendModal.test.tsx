@@ -32,6 +32,8 @@ function listing(overrides: Partial<ApiOrderListing> = {}): ApiOrderListing {
     orderedAt: '2026-10-07T01:00:00Z',
     updatedAt: '2026-10-07T01:00:00Z',
     closedAt: null,
+    fee: null,
+    tax: null,
     ...overrides,
   }
 }

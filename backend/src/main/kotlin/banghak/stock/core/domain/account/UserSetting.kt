@@ -4,6 +4,7 @@ import banghak.stock.core.domain.error.InvalidValueException
 import banghak.stock.core.domain.identity.UserId
 import banghak.stock.core.domain.market.Market
 import banghak.stock.core.domain.market.Symbol
+import banghak.stock.core.domain.portfolio.PeriodUnit
 import banghak.stock.core.domain.trading.ChartResolution
 import java.time.Instant
 
@@ -21,6 +22,8 @@ enum class UserSettingKey {
     DEFAULT_MARKET,
     /** 차트 보기(F3): 자세한 차트 토글과 모드별 마지막 기간 탭. */
     CHART_VIEW,
+    /** 패널 보기(F18·F20): 금액 숨김·시장 탭·거래내역 탭·기간 단위·표시 통화. */
+    PANEL_VIEW,
 }
 
 /**
@@ -67,6 +70,18 @@ object UserSettingCodec {
             isDetailed = booleanField(json, "isDetailed"),
             simpleRange = enumField<SimpleChartRange>(json, "simpleRange"),
             detailedResolution = enumField<ChartResolution>(json, "detailedResolution"),
+        )
+
+    fun panelView(view: PanelView): String =
+        """{"hideAmounts":${view.hideAmounts},"portfolioMarket":"${view.portfolioMarket.name}","historyTab":"${view.historyTab.name}","periodUnit":"${view.periodUnit.name}","displayCurrency":"${view.displayCurrency.name}"}"""
+
+    fun parsePanelView(json: String): PanelView =
+        PanelView(
+            hideAmounts = booleanField(json, "hideAmounts"),
+            portfolioMarket = enumField<PortfolioMarketTab>(json, "portfolioMarket"),
+            historyTab = enumField<HistoryTab>(json, "historyTab"),
+            periodUnit = enumField<PeriodUnit>(json, "periodUnit"),
+            displayCurrency = enumField<DisplayCurrency>(json, "displayCurrency"),
         )
 
     private inline fun <reified E : Enum<E>> enumField(json: String, name: String): E {

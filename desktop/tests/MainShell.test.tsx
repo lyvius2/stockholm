@@ -63,6 +63,41 @@ describe('MainShell 세션 수명주기', () => {
     expect(useDrawersStore.getState().open).toEqual([])
   })
 
+  it('⌘E·⌘H 로 패널을 열고 둘은 나란히 남으며, Esc 는 패널을 먼저 닫고 그다음 서랍을 닫음', async () => {
+    installBridge(({ path }) =>
+      path === '/session/users'
+        ? ok([walter])
+        : path === '/watchlist'
+          ? ok({ groups: [], items: [] })
+          : status(404),
+    )
+    useSessionStore.getState().signIn(walter)
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={client}>
+        <Host />
+      </QueryClientProvider>,
+    )
+    fireEvent.keyDown(window, { key: 'l', metaKey: true })
+    fireEvent.keyDown(window, { key: 'e', metaKey: true })
+    fireEvent.keyDown(window, { key: 'h', metaKey: true })
+    expect(await screen.findByRole('dialog', { name: '보유주식 평가금액' })).toBeDefined()
+    expect(screen.getByRole('dialog', { name: '거래내역' })).toBeDefined()
+    expect(screen.getByRole('complementary', { name: '관심종목' })).toBeDefined()
+    expect(screen.getByRole('button', { name: '📒 거래내역' }).getAttribute('aria-pressed')).toBe(
+      'true',
+    )
+
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('dialog', { name: '거래내역' })).toBeNull()
+    expect(screen.getByRole('dialog', { name: '보유주식 평가금액' })).toBeDefined()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByRole('complementary', { name: '관심종목' })).toBeDefined()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('complementary')).toBeNull()
+  })
+
   it('로그인 동안 스트림을 열고, main 이 세션 종료를 알리면 비우고 로그인 모달로 감', async () => {
     const bridge = installBridge(({ path }) =>
       path === '/session/users' ? ok([walter]) : status(404),

@@ -8,6 +8,8 @@ import { useMarketStream } from '@renderer/data/stream/useMarketStream'
 import { useCurrentStock } from '@renderer/data/stock/useCurrentStock'
 import { useChartViewStore } from '@renderer/data/store/chartView'
 import { useDrawersStore, useIsDrawerOpen, useOpenWidth } from '@renderer/data/store/drawers'
+import { usePanelViewStore } from '@renderer/data/store/panelView'
+import { useIsPanelOpen, usePanelsStore } from '@renderer/data/store/panels'
 import { useStockStore, type StartReason } from '@renderer/data/store/stock'
 import { ChartArea } from '@renderer/features/chart/ChartArea'
 import { PriceArea } from '@renderer/features/price/PriceArea'
@@ -15,6 +17,8 @@ import { PollingFallbackAgent } from '@renderer/features/price/PollingFallbackAg
 import { OrderArea } from '@renderer/features/order/OrderArea'
 import { MoversDrawer } from '@renderer/features/ranking/MoversDrawer'
 import { WatchlistDrawer } from '@renderer/features/watchlist/WatchlistDrawer'
+import { HistoryPanel } from '@renderer/features/history/HistoryPanel'
+import { PortfolioPanel } from '@renderer/features/portfolio/PortfolioPanel'
 import { SearchPopover } from '@renderer/features/search/SearchPopover'
 import { Toast } from '@renderer/shared/ui/Toast'
 import { LoginModal } from '@renderer/features/login/LoginModal'
@@ -35,11 +39,15 @@ export function MainShell({ user }: { readonly user: ApiUser | null }) {
   useMarketStream(user !== null)
   // 시작 종목 → 현재 종목 → 실시간 구독·직전 종목 저장
   useCurrentStock(user !== null)
-  // 차트 보기 설정은 로그인마다 그 사용자 것을 읽고, 나가면 비움
+  // 차트·패널 보기 설정은 로그인마다 그 사용자 것을 읽고, 나가면 비움
   useEffect(() => {
     if (user === null) return undefined
     void useChartViewStore.getState().load()
-    return () => useChartViewStore.getState().reset()
+    void usePanelViewStore.getState().load()
+    return () => {
+      useChartViewStore.getState().reset()
+      usePanelViewStore.getState().reset()
+    }
   }, [user])
   const startReason = useStockStore((s) => s.startReason)
   const consumeStartReason = useStockStore((s) => s.consumeStartReason)
@@ -47,37 +55,46 @@ export function MainShell({ user }: { readonly user: ApiUser | null }) {
   const [isSearchOpen, setSearchOpen] = useState(false)
   const closeSearch = useCallback(() => setSearchOpen(false), [])
 
-  // ⌘K 종목 검색 · ⌘L 관심종목 · ⌘J 급등락 · Esc 는 열린 서랍을 뒤에서부터 닫음(모달·팝오버가 없을 때만)
+  // ⌘K 종목 검색 · ⌘L 관심종목 · ⌘J 급등락 · ⌘E 평가금액 · ⌘H 거래내역
+  // Esc 는 모달·팝오버가 없을 때 패널(나중에 연 것부터) → 서랍 순으로 닫음
   useEffect(() => {
     if (user === null) return undefined
     const onKey = (e: KeyboardEvent) => {
       const key = e.key.toLowerCase()
       if (e.metaKey || e.ctrlKey) {
-        if (key === 'k') {
+        const shortcuts: Record<string, () => void> = {
+          k: () => setSearchOpen(true),
+          l: () => useDrawersStore.getState().toggle('watchlist'),
+          j: () => useDrawersStore.getState().toggle('movers'),
+          e: () => usePanelsStore.getState().toggle('portfolio'),
+          h: () => usePanelsStore.getState().toggle('history'),
+        }
+        const action = shortcuts[key]
+        if (action !== undefined) {
           e.preventDefault()
-          setSearchOpen(true)
-        } else if (key === 'l') {
-          e.preventDefault()
-          useDrawersStore.getState().toggle('watchlist')
-        } else if (key === 'j') {
-          e.preventDefault()
-          useDrawersStore.getState().toggle('movers')
+          action()
         }
         return
       }
-      if (
-        e.key === 'Escape' &&
-        document.querySelector('[role="dialog"], [role="alertdialog"]') === null
-      )
-        useDrawersStore.getState().closeTopmost()
+      // 패널은 role=dialog 라 모달과 구분해 봄(패널은 Esc 의 대상이지 막는 쪽이 아님)
+      const isBlocked =
+        document.querySelector('[role="dialog"]:not(.panel), [role="alertdialog"]') !== null
+      if (e.key === 'Escape' && !isBlocked) {
+        if (!usePanelsStore.getState().closeTopmost()) useDrawersStore.getState().closeTopmost()
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [user])
-  // 로그아웃하면 서랍도 닫음
+  // 로그아웃하면 서랍·패널도 닫음
   useEffect(() => {
-    if (user === null) useDrawersStore.getState().reset()
+    if (user === null) {
+      useDrawersStore.getState().reset()
+      usePanelsStore.getState().reset()
+    }
   }, [user])
+  const isPortfolioOpen = useIsPanelOpen('portfolio')
+  const isHistoryOpen = useIsPanelOpen('history')
   const isWatchlistOpen = useIsDrawerOpen('watchlist')
   const isMoversOpen = useIsDrawerOpen('movers')
   const rightWidth = useOpenWidth('right')
@@ -115,19 +132,24 @@ export function MainShell({ user }: { readonly user: ApiUser | null }) {
         <main className="workspace">
           {user !== null && isWatchlistOpen && <WatchlistDrawer />}
           {/* 서랍은 네 영역을 덮지 않고 밀어냄: 오른쪽 서랍만큼 네 영역을 왼쪽으로 보내 그 끝이 창 밖으로 나감 */}
-          <div className="four-areas" style={{ marginLeft: `-${rightWidth}%` }}>
-            <section className="area chart" aria-label="차트">
-              {user !== null && <ChartArea />}
-            </section>
-            <section className="area price" aria-label="가격">
-              {user !== null && <PriceArea />}
-            </section>
-            <section className="area order" aria-label="매수·매도">
-              {user !== null && <OrderArea />}
-            </section>
-            <section className="area debate" aria-label="토론">
-              {user !== null && <p className="placeholder">토론</p>}
-            </section>
+          <div className="main-stage" style={{ marginLeft: `-${rightWidth}%` }}>
+            <div className="four-areas">
+              <section className="area chart" aria-label="차트">
+                {user !== null && <ChartArea />}
+              </section>
+              <section className="area price" aria-label="가격">
+                {user !== null && <PriceArea />}
+              </section>
+              <section className="area order" aria-label="매수·매도">
+                {user !== null && <OrderArea />}
+              </section>
+              <section className="area debate" aria-label="토론">
+                {user !== null && <p className="placeholder">토론</p>}
+              </section>
+            </div>
+            {/* 패널은 서랍을 밀지 않고 네 영역 위에 뜸(왼쪽 40% · 오른쪽 60%) */}
+            {user !== null && isPortfolioOpen && <PortfolioPanel />}
+            {user !== null && isHistoryOpen && <HistoryPanel />}
           </div>
           {user !== null && isMoversOpen && <MoversDrawer />}
         </main>

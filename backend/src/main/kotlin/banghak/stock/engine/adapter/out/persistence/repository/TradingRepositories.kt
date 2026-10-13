@@ -60,6 +60,19 @@ interface BrokerOrderRepository : JpaRepository<BrokerOrderEntity, String> {
         @Param("statuses") statuses: Collection<String>,
         @Param("since") since: Instant,
     ): List<BrokerOrderEntity>
+
+    @Query(
+        "select o from BrokerOrderEntity o where o.userId = :userId and o.status in :statuses " +
+            "and coalesce(o.canceledAt, o.filledAt, o.updatedAt) >= :from " +
+            "and coalesce(o.canceledAt, o.filledAt, o.updatedAt) < :to " +
+            "order by coalesce(o.canceledAt, o.filledAt, o.updatedAt) desc"
+    )
+    fun findByUserIdAndStatusesBetween(
+        @Param("userId") userId: String,
+        @Param("statuses") statuses: Collection<String>,
+        @Param("from") from: Instant,
+        @Param("to") to: Instant,
+    ): List<BrokerOrderEntity>
 }
 
 interface LotRepository : JpaRepository<LotEntity, String> {
@@ -76,7 +89,17 @@ interface LotRepository : JpaRepository<LotEntity, String> {
     fun findOwned(@Param("userId") userId: String, @Param("lotId") lotId: String): LotEntity?
 }
 
-interface LotDisposalRepository : JpaRepository<LotDisposalEntity, String>
+interface LotDisposalRepository : JpaRepository<LotDisposalEntity, String> {
+    @Query(
+        "select d from LotDisposalEntity d where d.userId = :userId " +
+            "and d.disposedAt >= :from and d.disposedAt < :to order by d.disposedAt, d.disposalId"
+    )
+    fun findByUserIdBetween(
+        @Param("userId") userId: String,
+        @Param("from") from: Instant,
+        @Param("to") to: Instant,
+    ): List<LotDisposalEntity>
+}
 
 interface FillQueueRepository : JpaRepository<FillQueueEntity, String> {
     @Query(

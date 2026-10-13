@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockholm.banghak/protocol/api/api-panel-view.schema.json",
+  "title": "ApiPanelView",
+  "description": "GET/PUT /session/panel-view. 평가금액·거래내역 패널의 저장하는 설정(금액 숨김은 두 패널이 공유). 열림 상태·날짜 범위는 저장하지 않음.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["hideAmounts", "portfolioMarket", "historyTab", "periodUnit", "displayCurrency"],
+  "properties": {
+    "hideAmounts": { "type": "boolean" },
+    "portfolioMarket": { "type": "string", "enum": ["ALL", "KR", "US"] },
+    "historyTab": { "type": "string", "enum": ["REALIZED", "ORDERS", "TRADES"] },
+    "periodUnit": { "type": "string", "enum": ["DAY", "MONTH", "QUARTER", "CUSTOM"] },
+    "displayCurrency": { "description": "미국 종목 금액 표시: 외화 그대로 또는 원화", "type": "string", "enum": ["LOCAL", "KRW"] }
+  }
+}

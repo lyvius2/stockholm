@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { ApiUser } from '@renderer/generated/api-user'
 import { useDrawersStore } from '@renderer/data/store/drawers'
+import { usePanelsStore } from '@renderer/data/store/panels'
 import { useStockStore } from '@renderer/data/store/stock'
 import { IndexTicker } from '@renderer/features/ticker/IndexTicker'
 
@@ -21,6 +22,10 @@ export function TopBar({ user, onLogout, onSearch }: TopBarProps) {
   const toggleDrawer = useDrawersStore((s) => s.toggle)
   const isWatchlistOpen = openDrawers.includes('watchlist')
   const isMoversOpen = openDrawers.includes('movers')
+  const openPanels = usePanelsStore((s) => s.open)
+  const togglePanel = usePanelsStore((s) => s.toggle)
+  const isPortfolioOpen = openPanels.includes('portfolio')
+  const isHistoryOpen = openPanels.includes('history')
   return (
     <header className="topbar">
       <div className="topbar-row">
@@ -61,8 +66,24 @@ export function TopBar({ user, onLogout, onSearch }: TopBarProps) {
           {symbolLabel}
         </button>
         <button type="button">💬 커뮤니티</button>
-        <button type="button">💰 보유주식 평가금액</button>
-        <button type="button">📒 거래내역</button>
+        <button
+          type="button"
+          aria-pressed={isPortfolioOpen}
+          className={isPortfolioOpen ? 'active' : undefined}
+          disabled={user === null}
+          onClick={() => togglePanel('portfolio')}
+        >
+          💰 보유주식 평가금액
+        </button>
+        <button
+          type="button"
+          aria-pressed={isHistoryOpen}
+          className={isHistoryOpen ? 'active' : undefined}
+          disabled={user === null}
+          onClick={() => togglePanel('history')}
+        >
+          📒 거래내역
+        </button>
         <span className="spacer" />
         <span className="chip">KR 장 —</span>
         <span className="chip">US 장 —</span>

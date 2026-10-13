@@ -2,6 +2,7 @@ package banghak.stock.engine.application.account
 
 import banghak.stock.core.domain.account.ChartView
 import banghak.stock.core.domain.account.LastViewedStock
+import banghak.stock.core.domain.account.PanelView
 import banghak.stock.core.domain.account.UserSetting
 import banghak.stock.core.domain.account.UserSettingCodec
 import banghak.stock.core.domain.account.UserSettingKey
@@ -14,6 +15,7 @@ import banghak.stock.core.port.EventStore
 import banghak.stock.core.port.UserSettingsPort
 import banghak.stock.core.usecase.ChartViewSettingUseCase
 import banghak.stock.core.usecase.LookupUserSettingsUseCase
+import banghak.stock.core.usecase.PanelViewSettingUseCase
 import banghak.stock.core.usecase.RecordLastViewedStockUseCase
 import banghak.stock.shared.config.RuntimeProfiles
 import java.time.Clock
@@ -29,7 +31,11 @@ class UserSettingsService(
     private val settings: UserSettingsPort,
     private val events: EventStore,
     private val clock: Clock,
-) : RecordLastViewedStockUseCase, LookupUserSettingsUseCase, ChartViewSettingUseCase {
+) :
+    RecordLastViewedStockUseCase,
+    LookupUserSettingsUseCase,
+    ChartViewSettingUseCase,
+    PanelViewSettingUseCase {
     @Transactional
     override fun record(userId: UserId, deviceId: DeviceId, symbol: Symbol, viewedAt: Instant) =
         change(
@@ -60,6 +66,16 @@ class UserSettingsService(
     @Transactional
     override fun saveChartView(userId: UserId, deviceId: DeviceId, view: ChartView) =
         change(userId, deviceId, UserSettingKey.CHART_VIEW, UserSettingCodec.chartView(view))
+
+    @Transactional(readOnly = true)
+    override fun panelView(userId: UserId): PanelView =
+        settings.find(userId, UserSettingKey.PANEL_VIEW)?.let {
+            UserSettingCodec.parsePanelView(it.value)
+        } ?: PanelView.DEFAULT
+
+    @Transactional
+    override fun savePanelView(userId: UserId, deviceId: DeviceId, view: PanelView) =
+        change(userId, deviceId, UserSettingKey.PANEL_VIEW, UserSettingCodec.panelView(view))
 
     private fun change(userId: UserId, deviceId: DeviceId, key: UserSettingKey, value: String) {
         val now = clock.instant()

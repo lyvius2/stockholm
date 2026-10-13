@@ -13,10 +13,12 @@ import banghak.stock.core.domain.money.Money
 import banghak.stock.core.domain.portfolio.BrokerHolding
 import banghak.stock.core.domain.portfolio.BrokerHoldings
 import banghak.stock.core.domain.portfolio.FillState
+import banghak.stock.core.domain.portfolio.HistoryRange
 import banghak.stock.core.domain.portfolio.Lot
 import banghak.stock.core.domain.portfolio.LotDisposal
 import banghak.stock.core.domain.portfolio.LotId
 import banghak.stock.core.domain.portfolio.QueuedFill
+import banghak.stock.core.domain.portfolio.RealizedTrade
 import banghak.stock.core.domain.trading.BrokerOrder
 import banghak.stock.core.domain.trading.BrokerOrderRecord
 import banghak.stock.core.domain.trading.Candle
@@ -303,6 +305,15 @@ class MemoryBrokerOrderStore : BrokerOrderStorePort {
                 !it.closedOrUpdatedAt.isBefore(since)
         }
 
+    override fun findClosedBetween(userId: UserId, range: HistoryRange): List<OrderListing> =
+        listings
+            .filter {
+                !it.status.isOpen &&
+                    it.status != OrderStatus.UNKNOWN &&
+                    range.contains(it.closedOrUpdatedAt)
+            }
+            .sortedByDescending { it.closedOrUpdatedAt }
+
     override fun openBrokerOrderIds(userId: UserId): Set<String> =
         progress.filterValues { (owner, state) -> owner == userId && state.status.isOpen }.keys
 }
@@ -411,7 +422,48 @@ class MemoryLotStore : LotStorePort {
         at: Instant,
     ) {
         this.disposals += disposals
+        disposals.forEach { realized.add(userId to realizedOf(userId, symbol, it)) }
     }
+
+    /**
+     * 사용자별 읽기 모델.
+     * 테스트가 직접 채워도 됨.
+     */
+    val realized = mutableListOf<Pair<UserId, RealizedTrade>>()
+
+    override fun findDisposals(
+        userId: UserId,
+        range: HistoryRange,
+        market: Market?,
+    ): List<RealizedTrade> =
+        realized
+            .filter { (owner, trade) ->
+                owner == userId &&
+                    range.contains(trade.disposedAt) &&
+                    (market == null || trade.symbol.market == market)
+            }
+            .map { it.second }
+            .sortedBy { it.disposedAt }
+
+    private var disposalSequence = 0
+
+    private fun realizedOf(userId: UserId, symbol: Symbol, d: LotDisposal) =
+        RealizedTrade(
+            disposalId = "D-${++disposalSequence}",
+            symbol = symbol,
+            brokerOrderId = d.brokerOrderId,
+            quantity = d.quantity,
+            sellPrice = d.sellPrice,
+            buyUnitCost = d.buyUnitCost,
+            fee = d.fee,
+            tax = d.tax,
+            realized = d.realized,
+            realizedKrw = d.realizedKrw,
+            fxPnlKrw = d.fxPnlKrw,
+            holdingDays = d.holdingDays,
+            lotOrigin = d.lotOrigin,
+            disposedAt = d.disposedAt,
+        )
 }
 
 class MemoryFillQueue : FillQueuePort {
