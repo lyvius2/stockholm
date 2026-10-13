@@ -91,11 +91,25 @@ public record Symbol(Market market, String code) { ... }
 /** 정규/프리/애프터/휴장. F7 거래 시간 규칙의 입력. */
 public enum MarketSession { PRE, REGULAR, AFTER, CLOSED }
 
-/** 종목 경고 플래그. F4 표시와 F7 제외 필터가 같은 값을 본다. */
-public record StockFlags(boolean investmentWarning, boolean investmentRisk, boolean administrative,
-                         boolean tradingHalted, Optional<LocalDate> listedAt) {
-  public boolean isExcludedFromAutoBuy(LocalDate today, Period newListingWindow) { ... }
+/** 종목 경고 플래그의 현재값. F4 표시와 F7 제외 필터가 같은 값을 본다. 짧은 TTL(10초) 캐시.
+ *  null = 출처가 없어 모름: 관리종목은 토스가 주지 않고, 미국 종목의 거래정지도 주지 않는다. */
+public record StockFlags(Symbol symbol, boolean investmentWarning, boolean investmentRisk, boolean overheated,
+                         boolean liquidationTrading, boolean viStatic, boolean viDynamic,
+                         boolean hasUnknownWarning /* 뜻을 모르는 새 유의사항 종류 */,
+                         Boolean tradingHalted /* KRX·NXT 어느 쪽이든 정지면 true, NXT 지원 종목인데 NXT 값이 없으면 null */,
+                         Boolean administrative, Instant asOf) {
+  boolean hasUnknownState();   // 모르는 값이 하나라도 있음 → F7 제외 필터는 제외
+  static StockFlags of(Symbol s, List<StockWarning> warnings, KrTradingDetail krDetail, Instant asOf);
 }
+/** 종목 마스터의 한 행(토스 종목 정보). 상장일은 신규 상장 제외 필터가 여기서 읽는다. */
+public record StockProfile(Symbol symbol, String name, String englishName, String isin, ListingBoard board,
+                           SecurityType securityType, boolean isCommonShare, ListingStatus status,
+                           LocalDate listedOn, LocalDate delistedOn, BigDecimal sharesOutstanding,
+                           BigDecimal leverageFactor, KrTradingDetail krDetail /* 국내만 */) {
+  boolean isPreferred();   // STOCK 이면서 보통주가 아님
+  String chosung();        // 초성 검색 키(Chosung.of(name))
+}
+public enum ListingBoard { KOSPI, KOSDAQ, KR_ETC, NYSE, NASDAQ, AMEX, US_ETC }   // 각자 Market 을 가짐
 ```
 
 ```java
@@ -194,9 +208,10 @@ public record Position(Symbol symbol, List<Lot> openLots) {
   public Quantity quantityFrom(BuyOrigin origin);
 }
 
-/** 가드레일이 보는 "그 순간의 계좌". 전부 증권사 API에서 온 값 + 로컬 lot 태깅. */
+/** 가드레일이 보는 "그 순간의 계좌". 전부 증권사 API에서 온 값 + 로컬 lot 태깅.
+ *  openOrders 는 증권사 미체결 전체(BrokerOrderRecord)라 토스 앱에서 낸 주문도 들어 있다. */
 public record PortfolioSnapshot(UserId userId, Market market, List<Position> positions, DepositBalance deposit,
-                                List<BrokerOrder> openOrders, List<Fill> todayFills, Instant asOf) {
+                                List<BrokerOrderRecord> openOrders, Instant asOf) {
   public boolean isStale(Instant now, Duration maxAge)   // 오래됐으면 가드레일은 REJECT(fail-safe)
 }
 public record DepositBalance(Money available, Money total, Instant asOf) {}
@@ -375,12 +390,22 @@ public interface MarketDataPort {
   List<Candle> candles(Symbol s, Duration interval, Instant from, Instant to);
   StockFlags flags(Symbol s); Optional<ExchangeRate> exchangeRate(Currency from, Currency to);
 }
+public interface StockCatalogPort {                          // 공용 정보, admin 토스 키
+  List<Symbol> listedSymbols(ListingBoard b);                // 시장별 거래 가능 종목 전체(일 배치)
+  List<StockProfile> profiles(List<Symbol> symbols);         // 최대 200
+  List<StockWarning> warnings(Symbol s);                     // VI 는 수 초 안에 반영
+}
+public interface StockMasterPort { void saveAll(List<StockProfile> p, Instant at); void markDelistedExcept(ListingBoard b, Set<Symbol> listed, Instant at);
+                                   Optional<Instant> lastSyncedAt(); void recordSync(Instant at); }
+public interface StockFlagsCachePort { Optional<StockFlags> find(Symbol s); void save(StockFlags f); }
 public interface MarketCalendarPort { MarketSession sessionAt(Market m, Instant t); boolean isTradingDay(Market m, LocalDate d); }
 public interface RealtimeFeedPort {                          // 구독은 engine이 lease 보유 시 우선
-  Subscription subscribeTrades(Symbol s, Consumer<Fill> onTrade);
-  Subscription subscribeQuotes(Symbol s, Consumer<Quote> onQuote);
-  Subscription subscribeMyOrders(UserId u, Consumer<BrokerOrder> onChange);
+  void declare(UserId owner, Set<FeedTopic> topics);         // 주인별 구독 전체 교체(최대 100), 빈 집합은 전체 해제
+  void release(UserId owner);
+  void addListener(FeedListener l);                          // onTrade·onOrderBook·onOrderEvent·onState
 }
+// FeedState(owner, status, recovered, accepted, rejected): CONNECTED 는 증권사가 선언을 승인한 뒤에만 옴.
+// 내 주문 스트림은 accepted 에 MyOrders 가 있을 때만 살아 있음(isOrderStreamLive). recovered 면 미체결 재동기.
 public interface DisclosurePort { List<Disclosure> recent(Symbol s, Instant since); }
 public interface FundamentalsPort {                          // [제안] F15. DART(KR) / EDGAR(US). 상세 docs/STOCK_INFO_DESIGN.md 5장
   FinancialStatements statements(Symbol s, ReportPeriod period, ConsolidationBasis basis);
@@ -490,3 +515,36 @@ public final class SecretMissingException extends DomainException {}
 | 날짜 | 변경 |
 |---|---|
 | 2026-09-27 | 예외 클래스 이름에 접미어 `Exception` 적용(11장과 본문 언급) |
+| 2026-09-27 | 4·5장을 Kotlin 으로 구현. 구현에서 정한 것: `OrderIntent.origin` 은 `OrderOrigin`(매도 주문 포함), `DepositBalance` 는 통화별 buying-power 맵(PORTFOLIO_PANEL 5장), `OrderRejectedException` 의 tickSize·nearestPrices 는 BigDecimal(error→money 순환 방지), `LotDisposal.realizedKrw` = 매매손익 + 환차손익으로 정의, `StartStockResolver` 는 후보(`StartStockCandidates`)를 받는 순수 함수이고 2초 상한 조회는 engine 몫, 시장가 매도의 정수 수량 판정은 가드레일 `MarketOrderScope` 에 둠 |
+| 2026-09-29 | 코드 리뷰 반영: `Position` 은 `userId` 를 갖고 다른 사용자의 lot 을 거부, `Sale.userId`, 지정가 주문은 정수 주수만, `Position.marketValue` 는 현지 통화 |
+| 2026-09-29 | 7장 가드레일 뼈대와 수동 규칙 구현. `MarketSession` 에 토스 미국 데이마켓 `DAY_MARKET` 추가, 규칙 판정에 확인 노트(`GuardrailFinding.Note`) 도입, `TradingPort.submit` 은 `placeOrder` 로(경계 테스트의 `place*` 규칙) |
+| 2026-09-29 | `GuardrailContext` 에 `clientOrderId`·`todayOrders` 추가와 생성 시 사용자·시장·종목 일치 검사, 고액 판정의 현재가·환율 신선도 조건 |
+| 2026-09-29 | 10장 포트 구현 시작: `MarketDataPort` 는 토스 규격대로 `quotes`(최대 200)·`candlePage(symbol, interval, before, count)`·`exchangeRate`, `MarketCalendarPort` 는 `tradingDay(market, date)`. `Quote` 는 `(symbol, last, asOf)` 로 줄임(토스 현재가에 전일 종가·거래량 없음, 일봉에서 구함). `CandleInterval`(1분·일)·`CandlePage` 추가, `BrokerAccessDeniedException`(403 허용 IP·키 거부) 추가 |
+| 2026-09-29 | **`TradingPort` 계약 변경(사용자 결정)**: 포트는 증권사가 아는 사실만 돌려줌 — `placeOrder(OrderSubmission)`·`placeAmendment(OrderAmendRequest)`·`cancelOrder` → `OrderReceipt`, `lookupOrder`·`openOrders`·`closedOrders(ClosedOrdersQuery)` → `BrokerOrderRecord`, `holdings` → `BrokerHoldings`, `buyingPower`. 토스 접수 응답에 상태가 없고 증권사는 출처·트리거·lot 을 모르기 때문. `BrokerOrder`·`PortfolioSnapshot` 은 engine 이 로컬 주문 기록·lot 과 합쳐 만듦. `fills`·`snapshot` 은 포트에서 뺌(체결은 주문 레코드의 체결 요약) |
+| 2026-09-29 | `RealtimeFeedPort` 를 토스 웹소켓의 선언형 구독에 맞춰 `declare(owner, topics)`(주인별 구독 전체 교체)·`release`·`addListener(FeedListener)` 로 정함. 도메인 `TradeTick`·`OrderEvent`(`OrderEventType`)·`FeedTopic`·`FeedState`(재연결 시 `recovered`) 추가 |
+| 2026-09-29 | `FeedState` 에 승인 결과 `accepted`·`rejected` 와 `isOrderStreamLive` 추가. CONNECTED 는 연결 성공이 아니라 구독 승인 뒤에만 옴. 본문 `RealtimeFeedPort` 스케치를 현재 계약으로 갱신 |
+| 2026-09-29 | 종목 마스터·경고: `StockProfile`(`ListingBoard`·`SecurityType`·`ListingStatus`·`KrTradingDetail`)·`StockWarning`·`Chosung`, `StockFlags` 를 유의사항 8종 + 거래정지로 넓히고 출처 없는 관리종목·미국 거래정지는 null(모름). 포트 `StockCatalogPort`·`StockMasterPort`·`StockFlagsCachePort`, `MarketDataPort.orderBook`. `listedAt` 은 플래그가 아니라 마스터에서 읽음 |
+| 2026-09-29 | `StockFlags.hasUnknownWarning`·`hasUnknownState`(F7 은 모름을 제외), NXT 지원 종목의 NXT 정지 값 누락은 거래정지 모름(null) |
+| 2026-09-29 | 주문 서비스 착수: `PortfolioSnapshot.openOrders` 를 증권사 기록(`BrokerOrderRecord`)으로 바꾸고 쓰는 곳이 없는 `todayFills` 를 뺌(토스 앱 주문도 반대 방향·중복 검사에 보이게, 앱의 국내 시장가 주문처럼 `OrderIntent` 로 표현할 수 없는 주문도 담김). `GuardrailContext.todayOrders` 만 Stockholm 의 주문(멱등 키 검사). `EvaluateGuardrailUseCase.evaluate(intent, clientOrderId)`. usecase `PlaceManualOrderUseCase`(`ManualOrderRequest(clientOrderId, intent, confirmedRules)` — 멱등 키는 화면이 줌 → `OrderPlacement.Accepted`/`Pending`/`NeedsReview`)·`ResolvePendingOrdersUseCase`(읽기 전용), `SubmissionState`·`SubmissionRecord`·`SubmissionMatcher`(결과 모름 요청을 주문 목록에서 속성으로 찾음), 예외 `ConfirmationRequiredException`, 이벤트 `OrderRejected`, 포트 `BrokerOrderStorePort`·`LotStorePort`·`SubmissionStorePort`. `HighValueOrder.NAME` |
+| 2026-09-29 | 주문 실시간 반영: `OrderProgress`(재동기 스냅샷이 더 새로운 실시간 이벤트를 되돌리지 않게 — 체결 수량 감소·닫힌 주문 재개는 뒤처진 기록), `BrokerOrderStorePort.findProgress`·`applyBrokerRecord`·`openBrokerOrderIds`, usecase `FeedSubscriptionUseCase`(`FeedDemand` 별 구독을 주인 연결 하나로 합쳐 선언 — 토스 선언은 주인별 전체 교체라 기능마다 선언하면 서로 지움)·`SyncOrderStreamsUseCase` |
+| 2026-09-29 | 정정·취소: `OrderStatus.isChangeable`(열려 있고 처리 중 아님, `BrokerOrder.canAmend/canCancel` 도 이것을 씀), `BrokerOrderRecord.remaining()`·`requireAmendable`(지정가만·잔량까지), `SubmissionRecord.replacesBrokerOrderId`, usecase `AmendOrderUseCase`(`AmendOrderRequest`)·`CancelOrderUseCase`(`CancelPlacement.Requested`/`Pending`), `BrokerOrderStorePort.findOrigin` |
+| 2026-09-29 | `RecordedOrder(progress, isPlacedByStockholm)` 와 `BrokerOrderStorePort.findRecorded`(옛 `findProgress`) — 상태 변경 이벤트는 Stockholm 이 낸 주문에만 |
+| 2026-09-29 | 정정 규칙을 `BrokerOrderRecord.requireAmendable` 한 곳으로(쓰지 않던 `BrokerOrder.requireAmendable` 제거, 수량은 잔량까지). `SubmissionRecord.isSameOrderAs`·`isSameAmendmentAs`·`isSameRequestAs`(같은 키 다른 내용은 거부) |
+| 2026-09-29 | lot 반영: `FillIncrement`(주문 누적 체결 요약의 차이, 단가 = 금액 차이 ÷ 수량 차이), `RecordedOrder` 에 출처·누적 체결 금액·수수료·세금, `QueuedFill`/`FillState`, `Lot.isOpening`(기초 lot), `BuyOrigin.of(OrderOrigin)`. 포트 `FillQueuePort`·`LotLedgerPort`, `LotStorePort.saveOpened`·`saveReduced`·`saveDisposals`, `MarketDataPort.exchangeRateAt`, `DevicePort.localDevice`. usecase `ProcessFillsUseCase` |
+| 2026-09-29 | `FillSummary`(대기열에 넣은 누적 요약)와 `RecordedOrder.queuedFill` — 증분은 넣은 요약과의 차이, 금액이 없으면 null. `OpeningLedger`·`OpeningPlan`·`OpeningPosition`(기초 수량 = 보유 − 대기열 순증감). `BrokerOrderStorePort.markFillQueued` |
+| 2026-09-29 | `ShortageReconciliation`(막힌 매도 종목의 보유 대조: `FillGap`·`ApplyBuysFirst`·`NeedsReview`) |
+| 2026-09-30 | 조건주문: `ConditionalOrderType`·`ConditionLeg`·`ConditionalOrderIntent`(형태 불변식, 지정가만)·`ConditionalOrderSubmission`·`ConditionalOrderRecord`/`ConditionLegRecord`(토스 응답, 방향 없음)·`ConditionalSubmissionRecord`·`ConditionalSubmissionMatcher`. 가드레일 `ConditionalGuardrailContext`·`ConditionalExpiry`·`ConditionalHighValue`·`ConditionalOrderGuardrails`, `GuardrailVerdict.of`, `HighValueOrder.judge`·`toKrw`. 포트 `ConditionalOrderPort`·`ConditionalSubmissionStorePort`, `EvaluateGuardrailUseCase.evaluateConditional`. 이벤트 `ConditionalOrderRequested`·`ConditionalOrderRegistered`·`ConditionalOrderCancelRequested`(LOCAL) |
+| 2026-09-30 | `ConditionalSubmissionMatcher.Match.DirectionUnverifiable`(SINGLE 은 조회에 방향이 없어 확정하지 않음) |
+| 2026-09-30 | 주문 가능 정보·랭킹·시장 지표: `PriceLimits`(`allows`, 경계 포함)·`CommissionRate`(`isEffectiveOn`)·`OrderTicket`, `RankingType`·`RankingPeriod`·`RankingQuery`(급등·급락은 실시간 없음, 1~100)·`RankedStock`·`Ranking`, `MarketIndicator`·`IndicatorQuote`. 포트 `TradingPort.sellableQuantity`·`commissionRates`, `MarketDataPort.priceLimits`, `RankingPort`, `MarketIndicatorPort`. usecase `LookupOrderTicketUseCase` |
+| 2026-09-30 | 차트: `ChartResolution`(1·3·5·10·30·60분은 1분봉, 일·주·월·년은 일봉 기준, `bucketStart` — 분은 시계 정렬, 주는 월요일·월은 1일·년은 1월 1일, 날짜는 한국 시간)·`ChartBar`·`CandleRollup`·`MovingAverage`(종가 5·20·60·120, 거래량 20, 기간이 안 찬 자리는 비움)·`Chart`. `MarketDataPort.candlePage` 의 `before`·`nextBefore` 를 봉 시작 시각 기준으로 통일(토스 1분봉 종료 시각 변환은 어댑터). usecase `LoadChartUseCase`(`ChartQuery`, 1~500봉) |
+| 2026-09-30 | `ChartResolution.bucketStart`: 60분봉은 세션 경계(미국 09:30 ET, 국내 15:30)에서 세션이 섞임을 명시 [사용자 결정 대기]. 미국 일봉의 날짜 해석은 실측 전 |
+| 2026-10-01 | `FeedListener.onOrderEventLost(owner)`: 읽지 못한 주문 이벤트가 있으면 받는 쪽이 주문을 다시 조회해 맞춤 |
+| 2026-10-01 | `CandleCoverage`(`contains`·`olderCursor`·`mergeNewest`·`mergeOlder`·`trimmedTo`, 1분봉 보존 90일), 포트 `CandleStorePort`, `Chart.isDelayed`, usecase `PurgeCandlesUseCase` |
+| 2026-10-01 | `LiveCandle`(실시간 체결 → 진행 중인 1분봉, 근사값이라 저장하지 않음), usecase `LookupLiveCandleUseCase` |
+| 2026-10-01 | 로컬 스트림: `StreamViewerId`·`StreamMessage`(QuoteUpdate·OrderBookUpdate·LiveCandleUpdate·MarketFeedState)·`StreamWatch`(화면당 20종목), usecase `MarketStreamUseCase`(watch·leave·flush), 포트 `StreamPushPort`, `FeedDemand.MARKET_STREAM` |
+| 2026-10-01 | `SessionStartLookup`·`ChartResolution.bucketStart(openTime, sessionStart)`(분 단위 묶음을 세션 시작에서 나눔)·`isIntraday`, 포트 `MarketCalendarStorePort`, usecase `SyncMarketCalendarUseCase` |
+| 2026-10-02 | F18: `HoldingValuation`·`MarketValuation`·`PortfolioValuation`·`PortfolioValuator`(현재가 없으면 증권사 값, 매수금액 0이면 수익률 없음, 미국 보유 + 환율 없음이면 전체 원화 없음), usecase `LookupPortfolioValuationUseCase` |
+| 2026-10-02 | F19: `UserSettingKey`(LAST_VIEWED_STOCK·DEFAULT_MARKET)·`UserSetting`·`LastViewedStock`·`UserSettingCodec`(JSON), 포트 `UserSettingsPort`·`StockMasterPort.isListed`, usecase `LookupStartStockUseCase`·`RecordLastViewedStockUseCase`·`LookupUserSettingsUseCase` |
+| 2026-10-03 | F11: `Mover`·`MoverBoard`(급등 5·급락 5, 세션, 지연)·`RankChange`(New·Same·Up·Down)·`MoverRanker`(현재가로 등락률 재계산, 기준가 0 제외, 같으면 코드 순), usecase `LookupMoversUseCase` |
+| 2026-10-03 | F23: `IndexCode`(KR 세트 KOSPI·KOSDAQ·NIKKEI225 / US 세트 DJIA·NASDAQ·SP500)·`IndexQuote.of`(전일 종가 대비, 0이면 등락률 없음)·`IndexSetRule`(정규장 중 → 미국 개장 30분 전 PRE → 한국 개장 30분 전 종가 → 더 늦게 닫힌 시장 종가)·`IndexTicker`, `MacroSeries`·`MacroObservation`, `IndicatorDailyClose`, `StreamMessage.IndexTickerUpdate`. 포트 `MacroIndicatorPort`(FRED)·`IndexQuoteStorePort`·`MarketIndicatorPort.dailyCloses`, usecase `LookupIndexTickerUseCase`·`RefreshIndexTickerUseCase`·`MarketStreamUseCase.broadcast` |
+| 2026-10-05 | `IndexSourceState`·`IndexEntry`, `IndexTicker(choice, entries, asOf)`(자리 순서는 세트와 같아야 함, `isDelayed` 는 DELAYED 자리가 있을 때만). `MacroIndicatorPort` 는 키 없음을 `SecretMissingException` 으로 |

@@ -305,6 +305,7 @@ erDiagram
   stock_master ||--o{ candle : "no FK"
   stock_master ||--o| dart_corp : "KR (no FK)"
   stock_master ||--o| edgar_entity : "US (no FK)"
+  edgar_entity ||--o{ edgar_ticker : "tickers (no FK)"
   stock_master ||--o| us_ticker_ref : "US (no FK)"
 
   stock_master {
@@ -327,14 +328,16 @@ erDiagram
     string market_cap_currency
     string source_json "출처별 원본 키"
     string updated_at
+    string listing_board "KOSPI|KOSDAQ|KR_ETC|NYSE|NASDAQ|AMEX|US_ETC"
   }
   stock_warning {
     string market PK
     string code PK
     int investment_warning
     int investment_risk
-    int administrative
-    int trading_halted
+    int administrative "NULL = 출처 없음"
+    int trading_halted "NULL = 모름(미국, NXT 값 누락)"
+    int unknown_warning "뜻을 모르는 유의사항"
     int vi_static
     int vi_dynamic
     int overheated
@@ -416,10 +419,15 @@ erDiagram
   }
   edgar_entity {
     string cik PK
-    string code
     string name
     string sic
     string fiscal_year_end
+    string updated_at
+  }
+  edgar_ticker {
+    string code PK "티커"
+    string cik "한 CIK 에 여러 티커"
+    string exchange
     string updated_at
   }
   us_ticker_ref {
@@ -438,9 +446,12 @@ erDiagram
 ```
 
 - `stock_master`는 일 1회 통째로 갱신하는 **합성 표**(토스 + KRX 종목기본정보 + DART 기업개황 + Massive). 원본은 `krx_issue`를 따로 두지 않고 `source_json`에 출처별 키(KRX `ISU_SRT_CD`, DART `corp_code`, EDGAR `cik`, FIGI)를 담는다. 상장폐지는 행을 지우지 않고 `delisted=1`(과거 lot·토론이 참조).
-- `stock_warning`은 초 단위로 바뀌는 VI·경고 플래그의 **현재값**만 담는 짧은 TTL 캐시(보유·관심·후보 종목만). 이력은 두지 않는다. `StockFlags`의 네 필드는 마스터 동기화 때 `stock_warning`에서 복사하지 않고 항상 이 표에서 읽는다.
+- 지금 마스터는 **토스만으로** 채운다(`/stocks/all` 시장별 목록 → `/stocks` 200건씩): 이름·영문명·초성·ISIN·증권 종류·우선주·상장일·상장폐지·레버리지·NXT·`listing_board`. 약명·업종·시총·`source_json`은 KRX·DART 보강(3단계)이 채우며 토스 upsert는 이 열을 덮어쓰지 않는다. 매일 07:00 KST 이후 첫 확인 때 갱신(스케줄러가 1분마다 확인, 실패 시 30분 뒤 재시도), 모든 시장이 성공해야 `installation.stock_master_synced_at`을 남긴다. 받은 종목 정보가 목록보다 적으면(형식 검증으로 건너뛴 코드는 목록 단계에서 이미 빠짐) 받은 것은 저장하되 그 시장을 실패로 본다. 목록에 없는 종목은 같은 `listing_board` 안에서만 `delisted=1`, 빈 목록이면 표시를 건너뛴다(KR_ETC는 실측 0건).
+- `stock_warning`은 초 단위로 바뀌는 VI·경고 플래그의 **현재값**만 담는 짧은 TTL(10초) 캐시(보유·관심·후보 종목만). 이력은 두지 않는다. `StockFlags`는 마스터 동기화 때 복사하지 않고 항상 이 표에서 읽는다. 거래정지는 장중에도 바뀌어 캐시를 채울 때 종목 정보를 다시 받는다. `administrative`·`trading_halted`는 NULL(모름)을 허용한다 — 토스는 관리종목을 주지 않고 미국 거래정지도 주지 않는다.
 - `candle`은 **토스가 주는 1분봉·일봉만** 저장한다. 3·5·10·30·60분·주·월·년은 조회 시 집계하고 메모리 캐시(파생물 저장 안 함). `is_final=0`은 진행 중인 봉(재연결 시 REST로 덮어씀). 보존: 1분봉 90일, 일봉 영구. KR 일봉은 2022-11-23 이전을 `krx_daily_price`에서 합성하므로 `source`가 다르다.
-- `market_index_quote(index_code PK, value, change_amount, change_ratio, as_of, closed, source, fetched_at)`는 F23 지수 티커의 마지막 값(5분 갱신, 이력 없음, 재시작·리포트용). 일별 종가 이력은 `krx_index_daily`.
+- `market_calendar` 을 쓰기 시작함(차트 ③ 다음). 지난 날은 한 번 받으면 바뀌지 않으므로 다시 받지 않고, 오늘·앞날은 `fetched_at` 이 한 시간을 넘으면 다시 받는다. 기동 40초 뒤와 하루 한 번 최근 90일~내일을 미리 받는다(달력 호출 초당 3회). 60분봉의 세션 경계 나눔이 이 표를 쓴다.
+- `candle_coverage(market, code, interval PK, covered_from, covered_to, reached_start, updated_at)`(V2.11)는 저장한 봉이 **빠짐없이 이어지는 구간**이다. 장이 닫힌 시간에는 봉이 없어 `candle` 만으로는 빠진 구간을 알 수 없으므로 받은 범위를 따로 적는다. 구간 안은 저장소에서 읽고, 구간 바로 앞 과거를 받으면 늘리고, 새로 받은 최근 봉이 구간과 닿지 않으면(오래 꺼져 있었음) 새 구간만 남긴다. `reached_start=1` 이면 그보다 과거는 토스에도 없다. 보존 기간 정리(1분봉 90일, 매일 07:30 KST)는 봉을 지우고 구간 시작을 그만큼 당긴다.
+- `market_index_quote(index_code PK, value, change_amount, change_ratio, as_of, closed, source, fetched_at)`는 F23 지수 티커의 마지막 값(5분 갱신, 이력 없음, 재시작·리포트용). 일별 종가 이력은 `krx_index_daily`. 사용 시작(2026-10-03): `source` 는 `TOSS`·`FRED`, ETF 프록시면 `TOSS_ETF:SPY` 처럼 티커를 붙임.
 - `exchange_rate`는 토스 환율의 시계열(매수 시점 환율·분기 말 환율 조회용). 최신값은 메모리.
 - KRX 원본 세 표는 KRX_DESIGN 4장 그대로. 결측 `"-"`는 NULL. 수정주가 아님.
 
@@ -576,8 +587,12 @@ erDiagram
 - `broker_order`는 **증권사 캐시**(③)다. ORDER_MANAGEMENT 4장의 열에 도메인 `OrderIntent`·토스 상세 응답이 요구하는 열(`kind`, `time_in_force`, `order_amount`, 수수료·세금, 체결·취소 시각, 트리거)을 더했다. 토스는 건별 체결을 주지 않으므로 별도 `fill` 표를 두지 않고 주문 1건 = 체결 1건으로 이 표에 둔다.
 - `origin`은 `OrderOrigin {MANUAL, AI_RECOMMENDED, AUTO_BUY, AUTO_SELL}`로 두고 `lot.origin`은 `BuyOrigin` 그대로. CORE_DOMAIN에 `OrderOrigin`을 추가해야 한다(12장 결정 3).
 - `client_order_id`는 NULL 허용(정정·취소로 생긴 주문에 토스가 원 키를 이어 주는지 [확인 필요]). `(user_id, client_order_id)` 부분 유일 인덱스는 벤더별로 달라 두지 않고 애플리케이션이 `lookup` 후 삽입한다.
-- `lot`은 `LotOpened/Reduced/Closed/AgedOutOfAutoBuy`의 projection(②). 청산 lot도 남긴다. `fx_*`는 US면 NOT NULL(값 객체가 검증). 노출액 계산 입력은 `origin, bought_at, remaining_quantity, unit_cost, fx_*`.
-- `lot_disposal`은 매도 체결이 lot을 **선입선출**로 소진한 기록(`LotReduced`·`LotClosed` payload의 projection, ②). 매도 1건이 여러 lot을 소진하면 lot마다 한 행. F20 거래내역 손익 탭·F2·F17의 원천이며 원화 실현손익 = `realized_krw` = 매매손익 + `fx_pnl_krw`. 물리 FK는 `lot`에만(같은 사용자 projection, 함께 재생). [제안 2026-09-25]
+- `broker_order` 는 실시간 주문 채널·미체결 재동기로 갱신한다. 처음 보는 주문(토스 앱 등)은 `trigger_type=EXTERNAL`·`origin=MANUAL`·멱등 키 없음으로 넣고, 우리 주문은 의도·출처·트리거를 두고 증권사 사실(상태·체결·가격·주문 시각)만 덮는다. 체결 수량이 줄거나 닫힌 주문을 다시 여는 기록은 버린다(`OrderProgress`). 진행 비교와 반영은 한 트랜잭션이고 `version`(JPA `@Version`)으로 동시 갱신을 막으며, 충돌하면 다시 읽어 판정한다. 상태 변경 이벤트는 우리 주문에만 남긴다.
+- `conditional_submission`은 **조건주문 요청 기록**(④ 상태, V2.10). `order_submission` 과 같은 규칙(보내기 전 `SENDING`, 같은 키는 첫 결과, `SENDING`·`UNKNOWN` 은 확인 대상)이며 조건 둘(`first_*`·`second_*`, SINGLE 은 둘째가 NULL)·`expire_date`(`YYYY-MM-DD`)·수정 대상 `replaces_conditional_order_id`·등록된 `conditional_order_id` 를 둔다. 조건주문 자체는 토스가 원본이라 저장하지 않는다.
+- `order_submission`은 **주문 요청 기록**(④ 상태, V2.4). 멱등 키(`client_order_id`) PK 로 한 행이며 증권사에 보내기 **전에** `SENDING` 으로 남기고(같은 트랜잭션에 `OrderIntended`), 결과에 따라 `ACCEPTED`(`broker_order_id`)·`UNKNOWN`·`REJECTED`·`NOT_SENT`·`NEEDS_REVIEW` 로 바꾼다. 같은 키의 두 번째 요청은 이 행으로 첫 결과를 돌려받는다. `SENDING`·`UNKNOWN` 은 확인 대상이라 접수 뒤 기록 실패·데몬 재시작에도 주문 목록 대조가 이어진다. 요청 내용(의도 전체·고액 확인)을 담아 확인에 쓴다. 물리 FK 없음(`broker_order` 와 같음).
+- `fill_queue`(V2.8, ④)는 체결 증분의 **아웃박스**다. 주문 상태를 반영하는 트랜잭션에서 넣고(`PENDING`), lot 반영 뒤 `DONE`, lot 부족이면 `BLOCKED`(원인이 풀리면 다시), 보유에 없는데 판 것이 더 많아 매입가를 모르는 원장 시작 전 이력이면 `SKIPPED`. `lot_ledger`(V2.8)는 사용자별 원장 시작 시각이며, 기초 lot(`lot.opening=1`) 수량은 토스 보유 − 대기열 체결 순증감이다. `broker_order.queued_*`(V2.9)는 이 주문에서 대기열에 넣은 누적 요약으로, 증분 계산의 기준이다(금액이 늦게 오는 체결도 잃지 않게).
+- `lot`은 `LotOpened/Reduced/Closed/AgedOutOfAutoBuy`의 projection(②). 체결 증분마다 한 행. 청산 lot도 남긴다. `fx_*`는 US면 NOT NULL(값 객체가 검증). 노출액 계산 입력은 `origin, bought_at, remaining_quantity, unit_cost, fx_*`.
+- `lot_disposal`은 매도 체결이 lot을 **선입선출**로 소진한 기록(`LotReduced`·`LotClosed` payload의 projection, ②). 매도 1건이 여러 lot을 소진하면 lot마다 한 행. F20 거래내역 손익 탭·F2·F17의 원천이며 원화 실현손익 = `realized_krw` = 매매손익 + `fx_pnl_krw`. 물리 FK는 `lot`에만 두며 **`(lot_id, user_id)` 복합 FK**라 다른 사용자의 lot을 가리키는 소진 기록은 DB가 거부한다(`lot`에 `(lot_id, user_id)` 유일 인덱스). [제안 2026-09-25]
 - `portfolio_cache`는 마지막 스냅샷(패널의 "지연·실패 시각" 표시용). `snapshot_json` 안에 계좌번호는 없다(끝 4자리도 넣지 않음, `credential_meta`에 있음).
 - `notification`은 알림 센터의 원천이며 `(user_id, kind, dedupe_key)` 유일. NPS의 `pension_holdings_change_ack`는 이 표의 `kind=DATA_UPDATED, dedupe_key=change_id, acked_at`로 흡수한다(NPS_HOLDINGS_DESIGN 6장 수정 대상). 보존 180일.
 - `approval_request`는 승인 후 실행 단계(6단계)의 대기 목록. 이벤트 목록에 없던 `ApprovalRequested/Decided/Expired`를 CORE_DOMAIN에 추가한다(12장 결정 4).
@@ -1366,6 +1381,17 @@ erDiagram
 |---|---|---|
 | V1 | 1 리포 골격 | 4장 전부, 5장 전부, `stock_master`·`stock_warning`·`exchange_rate`·`market_calendar` |
 | V2 | 2 토스·F1~F4 | `candle`, `market_index_quote`, `broker_order`, `lot`, `lot_disposal`, `portfolio_cache`, `notification`, KRX 세 표, `dart_corp`·`edgar_entity`·`us_ticker_ref` |
+| V2.1 | 2 | `lot_disposal`을 `(lot_id, user_id)` 복합 FK로 재생성, `edgar_ticker` 분리(`edgar_entity.code` 제거) |
+| V2.2 | 2 | `stock_master.listing_board` 추가(+인덱스), `stock_warning` 재생성(`administrative`·`trading_halted` NULL 허용, 캐시라 데이터 손실 없음) |
+| V2.3 | 2 | `stock_warning.unknown_warning` 추가(캐시를 비운 뒤, 기본값 0 이 안전으로 읽히지 않게) |
+| V2.4 | 2 | `order_submission`(주문 요청 기록, 멱등 키 PK) |
+| V2.6 | 2 | `order_submission.replaces_broker_order_id`(정정 요청의 원주문) |
+| V2.11 | 2 | `candle_coverage`(저장한 봉이 이어지는 구간) |
+| V2.10 | 2 | `conditional_submission`(조건주문 요청 기록, 멱등 키 PK) |
+| V2.9 | 2 | `broker_order.queued_quantity/amount/fee/tax`(대기열에 넣은 누적 요약) |
+| V2.8 | 2 | `fill_queue`(체결 증분 아웃박스), `lot_ledger`(원장 시작 시각), `lot.opening`(기초 lot) |
+| V2.7 | 2 | `broker_order.version`(낙관적 잠금. 실시간 이벤트와 재동기가 같은 주문을 동시에 고칠 때 먼저 읽은 진행으로 덮지 않게) |
+| V2.5 | 2 | `broker_order.filled_amount_*`(누적 체결 금액. 새 체결분 단가 = 금액 차이 ÷ 수량 차이, 평균가 × 수량의 반올림 오차를 피함) |
 | V3 | 3 수집·RAG | 9장 전부(`pension_*`, `etf_*`, `translation_*` 포함) |
 | V4 | 4 토론·추천·리포트 | `debate_*`, `stock_outlook_digest`, `industry_digest`, `related_symbol`, `recommendation`, `market_report`, `llm_route`·`llm_budget`·`llm_price`·`llm_usage` |
 | V5 | 5 학습 | `prediction_outcome`, `persona_weight`, `persona_weight_history`, `retrospective` |
@@ -1392,3 +1418,18 @@ erDiagram
 | 날짜 | 변경 |
 |---|---|
 | 2026-09-27 | 3.3 커넥션 풀을 HikariCP 쓰기 풀 1 + 읽기 전용 풀로 확정(readOnly 트랜잭션 라우팅). 5장 `event_log.payload_version` 추가(코드 리뷰 반영) |
+| 2026-09-29 | V2 적용(`V2__trading_orders_lots_market_cache.sql`). 구현에서 더한 열: `candle.currency`·`candle.fetched_at`, KRX 세 표의 `fetched_at`(3.1 외부 자료 규칙), `lot.created_at`·`updated_at`, `lot_disposal.created_at`. 추가 인덱스 `dart_corp(stock_code)`·`edgar_entity(code)`. 물리 FK 는 `lot → app_user`, `lot_disposal → lot` 두 곳. 골든 파일 이름을 `golden-schema.sql` 로 |
+| 2026-09-29 | V2.1: `lot_disposal` 의 사용자를 참조 lot 의 사용자와 복합 FK 로 묶음, 한 CIK 의 여러 티커를 담는 `edgar_ticker` 분리(코드 리뷰 반영) |
+| 2026-09-29 | V2.2: 종목 마스터의 상장 시장 `listing_board`, 경고 캐시의 관리종목·거래정지 "모름(NULL)". 토스 기반 마스터 동기화 규칙(07:00 KST, 시장 단위 상장폐지 표시, 보강 열 보존) |
+| 2026-09-29 | `broker_order.trigger_type` 값: `MANUAL`·`MANUAL_AMEND`·`RECOMMENDATION`·`AUTO_BUY`·`AUTO_SELL`·`EXTERNAL`(토스 앱 등 밖에서 낸 주문, 실시간 채널로만 앎). `status` 는 도메인 이름(`PARTIALLY_FILLED`·`CANCELLED`·`PENDING_AMEND`…). 접수 기록은 실시간 이벤트가 먼저 만든 행의 상태·체결을 덮지 않음 |
+| 2026-09-29 | V2.3: 경고 캐시에 뜻을 모르는 유의사항 표시 `unknown_warning`. 종목 정보 누락 시 그 시장을 동기화 실패로 봄 |
+| 2026-09-29 | V2.4: 주문 요청 기록 `order_submission`(보내기 전 기록, 같은 키의 재요청은 첫 결과, 결과 모름 확인의 원천) |
+| 2026-09-29 | V2.5: `broker_order` 누적 체결 금액. 실시간 반영 규칙(외부 주문 행, 뒤처진 기록 버림) |
+| 2026-09-29 | V2.6: 정정 요청도 `order_submission` 에 두고 원주문 번호를 남김(결과 모름일 때 새 주문을 원주문과 이어 찾음) |
+| 2026-09-29 | V2.7: `broker_order.version` 낙관적 잠금 |
+| 2026-09-29 | V2.8: `fill_queue`·`lot_ledger`·`lot.opening` |
+| 2026-09-29 | V2.9: `broker_order.queued_*`(대기열에 넣은 요약), `fill_queue.SKIPPED` 의미를 수량 대조 기준으로 |
+| 2026-09-30 | V2.10: 조건주문 요청 기록 `conditional_submission` |
+| 2026-10-01 | V2.11: `candle_coverage`. `candle` 을 쓰기 시작함(jOOQ 일괄 upsert, `is_final` 은 받은 시각에 끝나지 않은 봉이면 0) |
+| 2026-10-01 | `market_calendar` 사용 시작(cache-aside, 90일 미리 받기) |
+| 2026-10-03 | `market_index_quote` 사용 시작(F23) |

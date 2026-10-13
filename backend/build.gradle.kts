@@ -47,6 +47,7 @@ dependencies {
     implementation(platform(libs.jackson2.bom))
 
     implementation(libs.spring.boot.starter.web)
+    implementation(libs.spring.boot.starter.websocket)
     implementation(libs.spring.boot.starter.actuator)
     implementation(libs.spring.boot.starter.validation)
     implementation(libs.spring.boot.starter.aspectj)
@@ -73,6 +74,8 @@ dependencies {
     testImplementation(libs.archunit.junit5)
     testImplementation(libs.json.schema.validator)
     testImplementation(libs.wiremock)
+    // 토스 웹소켓 어댑터 테스트용. WireMock 3 은 웹소켓을 지원하지 않음
+    testImplementation(libs.okhttp.mockwebserver)
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
@@ -109,6 +112,8 @@ abstract class DevTask : DefaultTask() {
     @get:Internal abstract val desktopDir: DirectoryProperty
     @get:Internal abstract val runtimeClasspath: ConfigurableFileCollection
     @get:Internal abstract val mainClass: Property<String>
+    // javaexec 의 기본 JVM 은 Gradle 데몬의 것(셸의 java)이라 툴체인 JDK 25 를 명시함
+    @get:Internal abstract val javaLauncher: Property<JavaLauncher>
 
     @TaskAction
     fun run() {
@@ -127,6 +132,7 @@ abstract class DevTask : DefaultTask() {
         electron.isDaemon = true
         electron.start()
         execOperations.javaexec {
+            executable = javaLauncher.get().executablePath.asFile.absolutePath
             classpath = runtimeClasspath
             mainClass.set(this@DevTask.mainClass)
             args("--spring.profiles.active=engine")
@@ -185,12 +191,17 @@ tasks.register<DevTask>("dev") {
     desktopDir.set(layout.projectDirectory.dir("../desktop"))
     runtimeClasspath.from(sourceSets.main.get().runtimeClasspath)
     mainClass.set("banghak.stock.StockholmApplicationKt")
+    javaLauncher.set(javaToolchains.launcherFor(java.toolchain))
 }
 
 spotless {
+    // 규칙(한국어 주석 문장 단위 줄바꿈)은 main 대비 바뀐 파일에만 적용함. 옛 파일은 손댈 때 정리됨(사용자 결정)
+    ratchetFrom("main")
     kotlin {
         target("src/**/*.kt")
         ktfmt(libs.versions.ktfmt.get()).kotlinlangStyle()
+        // ktfmt 가 KDoc 을 다시 채우므로 그 뒤에 한국어 주석을 문장 단위 줄바꿈으로 되돌림
+        custom("koreanSentencePerLine", banghak.gradle.KoreanCommentFormatter)
     }
     kotlinGradle {
         target("*.gradle.kts")

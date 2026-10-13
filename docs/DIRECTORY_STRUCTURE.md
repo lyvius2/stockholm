@@ -146,7 +146,7 @@ backend/
 desktop/
 ├─ package.json  tsconfig*.json  vite.config.ts  electron-builder.yml  eslint.config.js  .prettierrc
 ├─ src/
-│  ├─ main/       index.ts(생명주기·트레이)  daemon.ts(jlink JRE+bootJar 기동, 127.0.0.1:2609 헬스 대기, 로컬 토큰)  theme.ts  notifications.ts  menu.ts  shortcuts.ts
+│  ├─ main/       index.ts(생명주기·IPC·트레이)  daemon.ts(jlink JRE+bootJar 기동, 127.0.0.1:2609 헬스 대기)  api.ts(REST 대리인, 로컬·세션 토큰 보관)  stream.ts(/ws 클라이언트, 재접속·선언 되풀이)  theme.ts  notifications.ts  menu.ts  shortcuts.ts
 │  ├─ preload/    index.ts(contextBridge 최소 API)
 │  ├─ renderer/
 │  │  ├─ app/     App.tsx  routes.tsx(setup | login | main)  Providers.tsx
@@ -154,7 +154,7 @@ desktop/
 │  │  ├─ layout/  TopBar/(Row1 Row2 IndexTicker)  Splitters/  Drawers/(좌우 배타)  Panels/(40:60)  Modals/(showOnlyModal)  StatusBar/  Toasts/
 │  │  ├─ features/ setup  login  chart  price  order  debate  watchlist  ranking  community  stockinfo  pension  portfolio  history
 │  │  │            account  llmroute  asset  ticker  search  notifications  settings   (각 components/ hooks/ index.ts)
-│  │  ├─ data/    client/(Client  LocalClient  RemoteClient)  api/  stream/  store/  settings/
+│  │  ├─ data/    client/(Client  LocalClient  RemoteClient)  api/  stream/(MarketStream  store  useMarketStream)  store/  settings/
 │  │  ├─ shared/  ui/  format/(decimal 문자열, KST·ET)  hooks/
 │  │  └─ generated/ (gitignored)
 │  └─ web/        원격 모드 진입점(7단계)
@@ -220,3 +220,13 @@ protocol/
 |---|---|
 | 2026-09-26 | Modulith 제거(NoCyclesTest), `error/` 패키지·`Ulid`·`StrategyId` 위치 반영 |
 | 2026-09-27 | persistence·keychain 실제 클래스 반영, 예외 이름 접미어 || 2026-09-27 | 7번 반영: `adapter/in`은 Kotlin 예약어라 패키지 `adapter.`in``(백틱). 로컬 토큰·SetupGate 필터는 `engine/adapter/in/web/filter`(shared/web이 아님). `adapter/out/credential`(형식 검증기)·`adapter/out/crypto`(Argon2) 추가 || 2026-09-27 | 8번 반영: `adapter/in/web/{filter/SessionAuth,filter/PrincipalArgumentResolver,session,me,admin}`, `adapter/out/crypto/SecureTokenGenerator`, `adapter/out/credential/StoredCredentialRechecker`, `adapter/out/keychain/LocalDeviceRegistrar`, test `support/MutableClock`·`AuthTestFixture` || 2026-09-27 | 9번 반영: desktop `main/api.ts`(토큰 대리인)·`daemon.ts`(자식 프로세스), renderer `data/{client,api,store}`, `features/{setup,login}`, `layout/{TopBar,MainShell,StatusBar}`, `tests/{support,main}`. protocol Kotlin 생성은 common·events 만 || 2026-09-27 | 10·11번 반영: `protocol/schemas/common/_values.schema.json`(공용 정의)·`events/lot-opened.schema.json`, test `shared/protocol/EventSchemaConformanceTest`·`engine/SecretLeakSweepTest`, `scripts/dist.sh` 가 jdeps 로 모듈 산출 || 2026-09-27 | 실제 키 검증기: `adapter/out/llm/{LlmClients,LlmCredentialVerifiers,CredentialChecks}`, `adapter/out/dart/{DartCompanyClient,DartCredentialVerifier}`, `adapter/out/fred/{FredObservationsClient,FredCredentialVerifier}`, `engine/config/{ExternalHttpConfig,ExternalEndpointProperties}`. `FormatCredentialVerifier` 는 `core/port` 로 이동(기본 검증기). test `support/ExternalApiStubs` |
+| 2026-10-05 | desktop `main/stream.ts`(`/ws` 클라이언트), renderer `data/stream/`(MarketStream·store·useMarketStream), test `tests/main/DaemonStream`·`tests/stream/StreamStore` |
+| 2026-10-05 | `engine/adapter/in/web/{common(ValueDtos·IndexTickerDtos), market, portfolio, order}` 와 `session/StartStockController`, test `support/web/ApiTestSupport`·`adapter/in/web/*ApiTest` |
+| 2026-10-05 | `engine/adapter/out/{toss/TossCredentialVerifier, massive, naver, odcloud, slack, krx}` 검증기(클라이언트 인터페이스 같은 파일), test `support/VerifierStub` |
+| 2026-10-06 | F16: `core/domain/asset`, `core/port/AssetPort`, `engine/application/account/AssetService`, `engine/adapter/out/kftc/{KftcClients,KftcAssetAdapter}`, `engine/config/KftcProperties`, `engine/adapter/in/web/asset/AssetController`, test `learning/KftcLearningTest` |
+| 2026-10-06 | 종목 조회·검색: `core/domain/market/StockSearch`, `engine/application/market/StockLookupService`, `adapter/in/web/market/StockController`. desktop `data/api/{market,trading,portfolio,assets}`, `data/store/stock`, `data/stock/useCurrentStock`, `features/{ticker,price}`, `shared/{format/decimal, ui/Toast}` |
+| 2026-10-06 | 화면 ②-가: `core/usecase/QuoteUseCase`·`engine/application/market/QuoteService`, desktop `features/{search/SearchPopover, order/{OrderArea,OrderModal}, price/usePollingFallback}`, `shared/id/ulid` |
+| 2026-10-07 | 화면 ②-나: `core/domain/trading/OrderListing`, `core/usecase/OrderListingUseCase`, `engine/application/trading/OrderListingService`, desktop `features/order/{OrderTabs,AmendModal}` |
+| 2026-10-07 | 화면 ②-나 리뷰 반영: desktop `data/store/orderUi`(열린 모달 하나 + 보내는 중·결과 모름 변경), `features/order/ActiveOrderModal`(store 의 모달 하나를 그림, 취소 확인 창 포함) |
+| 2026-10-13 | 화면 ③ 차트: `core/domain/account/ChartView`, `core/usecase/ChartViewUseCase`, `adapter/in/web/session/ChartViewController`. desktop `data/api/settings`, `data/store/chartView`, `features/chart/{ChartArea,PriceChart,chartData,useChartData}`, test `tests/support/fakeLightweightCharts` |
+| 2026-10-13 | 서랍: `core/domain/market/Watchlist`, `core/port/WatchlistPort`, `core/usecase/WatchlistUseCase`, `engine/application/market/WatchlistService`, `adapter/out/persistence/{JpaWatchlistStore, entity/WatchlistEntities, repository/WatchlistRepositories}`, `adapter/in/web/watchlist/WatchlistController`. desktop `data/api/watchlist`, `data/store/drawers`, `layout/DrawerFrame`, `features/{watchlist/WatchlistDrawer, ranking/MoversDrawer}` |
