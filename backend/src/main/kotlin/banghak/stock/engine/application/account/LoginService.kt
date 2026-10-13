@@ -30,7 +30,10 @@ import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
-/** 로그인·세션·step-up. 실패 사유는 응답에 밝히지 않고 감사 로그에만 남김. */
+/**
+ * 로그인·세션·step-up.
+ * 실패 사유는 응답에 밝히지 않고 감사 로그에만 남김.
+ */
 @Service
 @Profile(RuntimeProfiles.ENGINE)
 @Transactional
@@ -50,7 +53,10 @@ class LoginService(
 
     override fun login(command: LoginCommand): SessionIssued = login(command, SessionKind.NORMAL)
 
-    /** 마법사 재개용. 검증은 로그인과 같고 세션만 짧은 SETUP 종류로 발급함(마법사 밖에서는 쓸 수 없음). */
+    /**
+     * 마법사 재개용.
+     * 검증은 로그인과 같고 세션만 짧은 SETUP 종류로 발급함(마법사 밖에서는 쓸 수 없음).
+     */
     fun loginForSetup(command: LoginCommand): SessionIssued = login(command, SessionKind.SETUP)
 
     private fun login(command: LoginCommand, kind: SessionKind): SessionIssued {
@@ -139,7 +145,10 @@ class LoginService(
         return refreshed
     }
 
-    /** 마법사 ① 뒤와 구성원 첫 TOTP 확인 뒤에 쓰는 세션 발급. 다른 서비스가 부름. */
+    /**
+     * 마법사 ① 뒤와 구성원 첫 TOTP 확인 뒤에 쓰는 세션 발급.
+     * 다른 서비스가 부름.
+     */
     fun issueSession(account: UserAccount, kind: SessionKind, now: Instant): SessionIssued {
         val token = tokens.newToken()
         val ttl = if (kind == SessionKind.SETUP) Session.SETUP_TTL else Session.NORMAL_TTL
@@ -217,6 +226,9 @@ class LoginService(
                 tossKeyDecision = account.tossKeyDecision,
                 lockedUntil = account.lockedUntil,
                 createdAt = account.createdAt,
+                email = account.email,
+                slackUserId = account.slackUserId,
+                autoStopOnLogout = account.autoStopOnLogout,
             )
     }
 }

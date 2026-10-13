@@ -11,7 +11,8 @@ export function Field({ label, hint, id, ...input }: FieldProps) {
   return (
     <label className="field" htmlFor={inputId}>
       <span className="field-label">{label}</span>
-      <input id={inputId} {...input} />
+      {/* 힌트가 label 안에 있어 접근 가능한 이름이 길어지므로 라벨 문구를 이름으로 고정함 */}
+      <input id={inputId} aria-label={label} {...input} />
       {hint !== undefined && <span className="field-hint">{hint}</span>}
     </label>
   )

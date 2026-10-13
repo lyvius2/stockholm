@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { ApiUser } from '@renderer/generated/api-user'
+import { useAppModalsStore } from '@renderer/data/store/appModals'
 import { useDrawersStore } from '@renderer/data/store/drawers'
 import { usePanelsStore } from '@renderer/data/store/panels'
 import { useStockStore } from '@renderer/data/store/stock'
@@ -22,6 +23,7 @@ export function TopBar({ user, onLogout, onSearch }: TopBarProps) {
   const toggleDrawer = useDrawersStore((s) => s.toggle)
   const isWatchlistOpen = openDrawers.includes('watchlist')
   const isMoversOpen = openDrawers.includes('movers')
+  const openAppModal = useAppModalsStore((s) => s.open)
   const openPanels = usePanelsStore((s) => s.open)
   const togglePanel = usePanelsStore((s) => s.toggle)
   const isPortfolioOpen = openPanels.includes('portfolio')
@@ -100,13 +102,61 @@ export function TopBar({ user, onLogout, onSearch }: TopBarProps) {
             </button>
             {menuOpen && (
               <ul role="menu">
-                <li role="menuitem">자산 조회</li>
-                <li role="menuitem">회원정보 변경</li>
-                <li role="menuitem">알림 설정</li>
-                {user.role === 'ADMIN' && <li role="menuitem">회원 관리 · 공유 키</li>}
-                <li role="menuitem">
-                  <button type="button" className="link" onClick={onLogout}>
-                    로그아웃
+                <li>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="link"
+                    disabled
+                    title="자산 모달은 다음 조각에서"
+                  >
+                    💰 자산 조회
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="link"
+                    onClick={() => {
+                      setMenuOpen(false)
+                      openAppModal('profile')
+                    }}
+                  >
+                    👤 회원정보 변경
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="link"
+                    onClick={() => {
+                      setMenuOpen(false)
+                      openAppModal('notifications')
+                    }}
+                  >
+                    🔔 알림 설정
+                  </button>
+                </li>
+                {user.role === 'ADMIN' && (
+                  <li>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="link"
+                      onClick={() => {
+                        setMenuOpen(false)
+                        openAppModal('admin')
+                      }}
+                    >
+                      👥 회원 관리 · 공유 키
+                    </button>
+                  </li>
+                )}
+                <li>
+                  <button type="button" role="menuitem" className="link" onClick={onLogout}>
+                    ⏏ 로그아웃
                   </button>
                 </li>
               </ul>

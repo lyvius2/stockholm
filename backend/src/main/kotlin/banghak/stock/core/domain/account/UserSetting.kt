@@ -24,6 +24,8 @@ enum class UserSettingKey {
     CHART_VIEW,
     /** 패널 보기(F18·F20): 금액 숨김·시장 탭·거래내역 탭·기간 단위·표시 통화. */
     PANEL_VIEW,
+    /** 알림 설정(F21): 채널×종류·긴급·야간 방해 금지·Slack 금액 포함. */
+    NOTIFICATIONS,
 }
 
 /**

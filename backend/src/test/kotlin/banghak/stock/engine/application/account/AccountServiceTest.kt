@@ -1,7 +1,10 @@
 package banghak.stock.engine.application.account
 
+import banghak.stock.core.domain.account.AuditAction
+import banghak.stock.core.domain.account.ProfileUpdate
 import banghak.stock.core.domain.error.AuthenticationFailedException
 import banghak.stock.core.domain.error.ForbiddenException
+import banghak.stock.core.domain.error.InvalidValueException
 import banghak.stock.core.domain.error.TotpRejectedException
 import banghak.stock.core.usecase.ChangePasswordCommand
 import org.assertj.core.api.Assertions.assertThat
@@ -43,6 +46,33 @@ class AccountServiceTest {
                 )
             )
             .isTrue()
+    }
+
+    @Test
+    @DisplayName("회원정보 변경은 이름 중복을 막고, 빈 이메일·Slack 은 null 로 두며, 바뀐 항목 이름만 감사에 남김")
+    fun updateProfile() {
+        f.user("지민")
+        val principal = f.principal(walter)
+        assertThatThrownBy {
+                f.account.updateProfile(principal, ProfileUpdate("지민", null, null, false))
+            }
+            .isInstanceOf(InvalidValueException::class.java)
+        assertThatThrownBy {
+                f.account.updateProfile(principal, ProfileUpdate("월터", "not-an-email", null, false))
+            }
+            .isInstanceOf(InvalidValueException::class.java)
+
+        val summary =
+            f.account.updateProfile(principal, ProfileUpdate("월터", "  ", "U0WALTER", true))
+
+        assertThat(summary.email).isNull()
+        assertThat(summary.slackUserId).isEqualTo("U0WALTER")
+        assertThat(summary.autoStopOnLogout).isTrue()
+        assertThat(f.users.findById(walter.userId)?.slackUserId).isEqualTo("U0WALTER")
+        val entry = f.audit.entries.last()
+        assertThat(entry.action).isEqualTo(AuditAction.PROFILE_CHANGED)
+        assertThat(entry.detail["fields"]).isEqualTo("slackUserId,autoStopOnLogout")
+        assertThat(entry.detail.values).noneMatch { it.contains("U0WALTER") }
     }
 
     @Test

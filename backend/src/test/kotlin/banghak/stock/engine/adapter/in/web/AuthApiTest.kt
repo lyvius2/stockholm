@@ -33,8 +33,8 @@ import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 
 /**
- * 마법사를 끝낸 설치에서 로그인 → 본인 API → step-up → admin API → 구성원 가입까지 HTTP 로 돌림. TOTP 코드는 메모리 저장소의 시드로 직접
- * 계산함(시드는 응답에 없음).
+ * 마법사를 끝낸 설치에서 로그인 → 본인 API → step-up → admin API → 구성원 가입까지 HTTP 로 돌림.
+ * TOTP 코드는 메모리 저장소의 시드로 직접 계산함(시드는 응답에 없음).
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles(RuntimeProfiles.ENGINE)
@@ -62,7 +62,10 @@ class AuthApiTest {
         val adminId = completeWizard()
         bearer = null
 
-        assertThat(get("/session/users").body()).contains("\"displayName\":\"월터\"")
+        val users = get("/session/users").body()
+        assertThat(users).contains("\"displayName\":\"월터\"")
+        // 로그인 전에도 보이는 목록이라 이메일·Slack 계정 같은 개인정보는 없어야 함
+        assertThat(users).doesNotContain("email").doesNotContain("slackUserId")
         assertThat(get("/me").statusCode()).describedAs("세션 없이 401").isEqualTo(401)
         assertThat(
                 post(

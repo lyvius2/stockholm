@@ -6,6 +6,7 @@ import { sessionApi } from '@renderer/data/api/session'
 import { useSessionStore } from '@renderer/data/store/session'
 import { useMarketStream } from '@renderer/data/stream/useMarketStream'
 import { useCurrentStock } from '@renderer/data/stock/useCurrentStock'
+import { useAppModalsStore } from '@renderer/data/store/appModals'
 import { useChartViewStore } from '@renderer/data/store/chartView'
 import { useDrawersStore, useIsDrawerOpen, useOpenWidth } from '@renderer/data/store/drawers'
 import { usePanelViewStore } from '@renderer/data/store/panelView'
@@ -17,6 +18,9 @@ import { PollingFallbackAgent } from '@renderer/features/price/PollingFallbackAg
 import { OrderArea } from '@renderer/features/order/OrderArea'
 import { MoversDrawer } from '@renderer/features/ranking/MoversDrawer'
 import { WatchlistDrawer } from '@renderer/features/watchlist/WatchlistDrawer'
+import { NotificationsModal } from '@renderer/features/account/NotificationsModal'
+import { ProfileModal } from '@renderer/features/account/ProfileModal'
+import { AdminModal } from '@renderer/features/admin/AdminModal'
 import { HistoryPanel } from '@renderer/features/history/HistoryPanel'
 import { PortfolioPanel } from '@renderer/features/portfolio/PortfolioPanel'
 import { SearchPopover } from '@renderer/features/search/SearchPopover'
@@ -86,13 +90,15 @@ export function MainShell({ user }: { readonly user: ApiUser | null }) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [user])
-  // 로그아웃하면 서랍·패널도 닫음
+  // 로그아웃하면 서랍·패널·모달도 닫음
   useEffect(() => {
     if (user === null) {
       useDrawersStore.getState().reset()
       usePanelsStore.getState().reset()
+      useAppModalsStore.getState().reset()
     }
   }, [user])
+  const activeAppModal = useAppModalsStore((s) => s.active)
   const isPortfolioOpen = useIsPanelOpen('portfolio')
   const isHistoryOpen = useIsPanelOpen('history')
   const isWatchlistOpen = useIsDrawerOpen('watchlist')
@@ -158,6 +164,11 @@ export function MainShell({ user }: { readonly user: ApiUser | null }) {
       {user !== null && <PollingFallbackAgent />}
       {user === null && <LoginModal />}
       {user !== null && isSearchOpen && <SearchPopover onClose={closeSearch} />}
+      {user !== null && activeAppModal === 'profile' && <ProfileModal user={user} />}
+      {user !== null && activeAppModal === 'notifications' && <NotificationsModal user={user} />}
+      {user !== null && activeAppModal === 'admin' && user.role === 'ADMIN' && (
+        <AdminModal user={user} />
+      )}
       {user !== null && startReason !== null && START_TOASTS[startReason] !== undefined && (
         <Toast message={START_TOASTS[startReason] ?? ''} onDone={startToast} />
       )}

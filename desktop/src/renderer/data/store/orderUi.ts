@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { create } from 'zustand'
+import { closeOtherModals, registerModalCloser } from './modalExclusion'
 import type { ApiOrderAmendment } from '@renderer/generated/api-order-amendment'
 import type { ApiOrderListing } from '@renderer/generated/api-order-listing'
 import type { ApiOrderRequest } from '@renderer/generated/api-order-request'
@@ -58,6 +59,8 @@ interface OrderUiState {
   reset(): void
 }
 
+const ORDER_MODAL_OWNER = 'orderUi'
+
 export const pendingKey = (kind: PendingChange['kind'], id: string): string => `${kind}:${id}`
 
 function isSettledByRefresh(change: PendingChange, openOrderIds: readonly string[]): boolean {
@@ -71,6 +74,8 @@ export const useOrderUiStore = create<OrderUiState>((set, get) => ({
   pending: {},
   open: (modal) => {
     if (Object.values(get().pending).some((p) => p.state === 'sending')) return false
+    // 모달은 한 번에 하나: 사용자 메뉴 모달(회원정보·알림·회원 관리·자산)도 닫힘
+    closeOtherModals(ORDER_MODAL_OWNER)
     set({ active: modal })
     return true
   },
@@ -124,3 +129,5 @@ export function useUnresolvedPlaces(): PendingPlace[] {
 export function useIsSending(): boolean {
   return useOrderUiStore((s) => Object.values(s.pending).some((p) => p.state === 'sending'))
 }
+
+registerModalCloser(ORDER_MODAL_OWNER, () => useOrderUiStore.getState().close())

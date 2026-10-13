@@ -16,6 +16,8 @@ export function sessionApi(client: Client) {
     login: (input: LoginInput) =>
       client.request<Omit<ApiLogin, 'token'>>('POST', '/session/login', input),
     logout: () => client.request<null>('POST', '/session/logout', {}),
-    me: () => client.request<ApiUser>('GET', '/me'),
+    /** 민감 명령 앞의 TOTP 재확인. 5분 동안 유효함. */
+    stepUp: (totpCode: string) =>
+      client.request<{ lastStepUpAt: string | null }>('POST', '/session/step-up', { totpCode }),
   }
 }

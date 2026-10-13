@@ -22,6 +22,7 @@ enum class AuditAction {
     LOCKED,
     LOGOUT,
     STEP_UP,
+    PROFILE_CHANGED,
     PASSWORD_CHANGED,
     TOTP_REENROLLED,
     RECOVERY_REISSUED,

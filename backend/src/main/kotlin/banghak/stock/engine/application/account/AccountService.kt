@@ -4,12 +4,14 @@ import banghak.stock.core.domain.account.AuditAction
 import banghak.stock.core.domain.account.AuditEntry
 import banghak.stock.core.domain.account.PasswordPolicy
 import banghak.stock.core.domain.account.Principal
+import banghak.stock.core.domain.account.ProfileUpdate
 import banghak.stock.core.domain.account.RecoveryCode
 import banghak.stock.core.domain.account.TotpEnrollment
 import banghak.stock.core.domain.account.UserAccount
 import banghak.stock.core.domain.account.UserSummary
 import banghak.stock.core.domain.error.AuthenticationFailedException
 import banghak.stock.core.domain.error.ForbiddenException
+import banghak.stock.core.domain.error.InvalidValueException
 import banghak.stock.core.domain.error.TotpRejectedException
 import banghak.stock.core.port.AuditLogPort
 import banghak.stock.core.port.PasswordHasherPort
@@ -26,7 +28,10 @@ import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
-/** 본인 계정 변경. 항목마다 요구하는 인증(현재 비밀번호·현재 TOTP·step-up)이 다름. */
+/**
+ * 본인 계정 변경.
+ * 항목마다 요구하는 인증(현재 비밀번호·현재 TOTP·step-up)이 다름.
+ */
 @Service
 @Profile(RuntimeProfiles.ENGINE)
 @Transactional
@@ -43,6 +48,44 @@ class AccountService(
     @Transactional(readOnly = true)
     override fun me(principal: Principal): UserSummary =
         LoginService.summaryOf(accountOf(principal))
+
+    @Transactional
+    override fun updateProfile(principal: Principal, update: ProfileUpdate): UserSummary {
+        val account = accountOf(principal)
+        val taken = users.findByDisplayName(update.displayName)
+        if (taken != null && taken.userId != account.userId)
+            throw InvalidValueException("다른 사용자가 쓰는 이름: ${update.displayName}")
+        val now = clock.instant()
+        val changed =
+            account.copy(
+                displayName = update.displayName,
+                email = update.normalizedEmail,
+                slackUserId = update.normalizedSlackUserId,
+                autoStopOnLogout = update.autoStopOnLogout,
+                updatedAt = now,
+            )
+        users.save(changed)
+        // 값은 남기지 않고 무엇이 바뀌었는지만
+        val fields =
+            listOfNotNull(
+                "displayName".takeIf { account.displayName != changed.displayName },
+                "email".takeIf { account.email != changed.email },
+                "slackUserId".takeIf { account.slackUserId != changed.slackUserId },
+                "autoStopOnLogout".takeIf { account.autoStopOnLogout != changed.autoStopOnLogout },
+            )
+        audit.record(
+            AuditEntry(
+                now,
+                account.userId,
+                principal.session.deviceId,
+                AuditAction.PROFILE_CHANGED,
+                null,
+                "OK",
+                mapOf("fields" to fields.joinToString(",")),
+            )
+        )
+        return LoginService.summaryOf(changed)
+    }
 
     override fun changePassword(principal: Principal, command: ChangePasswordCommand) {
         val account = accountOf(principal)

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://stockholm.banghak/protocol/api/api-user.schema.json",
   "title": "ApiUser",
-  "description": "로그인 모달·회원 관리가 보는 사용자 요약. 비밀·키 값 없음.",
+  "description": "로그인 모달·회원 관리가 보는 사용자 요약. 로그인 전에도 보이므로 비밀·키 값은 물론 이메일 같은 개인정보도 없음(그건 api-profile).",
   "type": "object",
   "additionalProperties": false,
   "required": ["userId", "displayName", "role", "status", "isTotpEnrolled", "tossKeyDecision"],

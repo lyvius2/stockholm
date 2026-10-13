@@ -30,6 +30,8 @@ JSON Schema(draft 2020-12)가 원본이고, 타입은 `generate.sh`가 quicktype
 |---|---|---|
 | `GET /setup/state` 등 마법사 | — | `api-setup-state`·`api-credential-check`·`api-totp-enrollment` |
 | `POST /session/login`, `GET /session/users`, `GET /me` | — | `api-login`·`api-user` |
+| `GET /me` · `PUT /me/profile` | — · `api-profile-update` | `api-profile`(본인만, 개인정보 포함) |
+| `GET /me/notifications` · `PUT /me/notifications` | — · `api-notification-preferences` | `api-notification-preferences` |
 | `GET /session/start-stock` | — | `api-start-stock` |
 | `PUT /session/last-viewed-stock` | `api-last-viewed-stock` | — |
 | `GET /session/chart-view` · `PUT /session/chart-view` | — · `api-chart-view` | `api-chart-view` |
@@ -84,4 +86,5 @@ JSON Schema(draft 2020-12)가 원본이고, 타입은 `generate.sh`가 quicktype
 | 2026-10-13 | `api-chart-view` 추가(자세한 차트 토글·모드별 기간 탭, 사용자 설정) |
 | 2026-10-13 | 관심종목 스키마 6개 추가(`api-watchlist`·그룹·종목·요청 셋) |
 | 2026-10-13 | `api-order-listing` 에 `fee`·`tax` 추가. `api-realized-history`·`api-trade-history`·`api-capital-gains`·`api-panel-view` 추가(F18·F20 패널) |
+| 2026-10-13 | `api-profile`(본인 프로필, 개인정보 포함) 추가 — `api-user` 는 로그인 전에도 보이므로 개인정보 없음. `api-profile-update`·`api-notification-preferences` 추가(F21) |
 | 2026-10-05 | `schemas/api/` 15개 추가(차트·급등락·지수·평가·시작 종목·주문·조건주문), `api-error` 에 주문 경로 상세 필드. 로컬 REST 경로 표 |

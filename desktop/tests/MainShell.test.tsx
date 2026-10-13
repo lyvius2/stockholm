@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import type { ApiUser } from '@renderer/generated/api-user'
+import { useAppModalsStore } from '@renderer/data/store/appModals'
 import { useDrawersStore } from '@renderer/data/store/drawers'
 import { useSessionStore } from '@renderer/data/store/session'
 import { useStreamStore } from '@renderer/data/stream/store'
@@ -27,6 +28,7 @@ describe('MainShell 세션 수명주기', () => {
     useSessionStore.getState().signOut()
     useStreamStore.getState().reset()
     useDrawersStore.getState().reset()
+    useAppModalsStore.getState().reset()
   })
 
   it('⌘L·⌘J 로 서랍을 열고 좌우는 배타이며 Esc 로 닫음, 로그아웃하면 서랍도 닫힘', async () => {
@@ -61,6 +63,34 @@ describe('MainShell 세션 수명주기', () => {
     expect(screen.getByRole('complementary', { name: '실시간 급등락' })).toBeDefined()
     act(() => useSessionStore.getState().signOut())
     expect(useDrawersStore.getState().open).toEqual([])
+  })
+
+  it('사용자 메뉴의 회원정보 변경은 모달을 열고 Esc 로 닫히며, 로그아웃하면 모달도 닫힘', async () => {
+    installBridge(({ path }) =>
+      path === '/session/users'
+        ? ok([walter])
+        : path === '/assets/consent'
+          ? ok({ status: 'NONE', consentedAt: null, expiresAt: null })
+          : status(404),
+    )
+    useSessionStore.getState().signIn(walter)
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={client}>
+        <Host />
+      </QueryClientProvider>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: '👤 월터' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: '👤 회원정보 변경' }))
+    expect(await screen.findByRole('dialog', { name: '👤 회원정보 · 월터' })).toBeDefined()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('dialog', { name: '👤 회원정보 · 월터' })).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: '👤 월터' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: '🔔 알림 설정' }))
+    expect(await screen.findByRole('dialog', { name: '🔔 알림 설정 · 월터' })).toBeDefined()
+    act(() => useSessionStore.getState().signOut())
+    expect(screen.queryByRole('dialog', { name: '🔔 알림 설정 · 월터' })).toBeNull()
   })
 
   it('⌘E·⌘H 로 패널을 열고 둘은 나란히 남으며, Esc 는 패널을 먼저 닫고 그다음 서랍을 닫음', async () => {
