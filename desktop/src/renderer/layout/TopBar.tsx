@@ -107,8 +107,10 @@ export function TopBar({ user, onLogout, onSearch }: TopBarProps) {
                     type="button"
                     role="menuitem"
                     className="link"
-                    disabled
-                    title="자산 모달은 다음 조각에서"
+                    onClick={() => {
+                      setMenuOpen(false)
+                      openAppModal('asset')
+                    }}
                   >
                     💰 자산 조회
                   </button>

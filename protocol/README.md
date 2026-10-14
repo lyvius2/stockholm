@@ -88,3 +88,4 @@ JSON Schema(draft 2020-12)가 원본이고, 타입은 `generate.sh`가 quicktype
 | 2026-10-13 | `api-order-listing` 에 `fee`·`tax` 추가. `api-realized-history`·`api-trade-history`·`api-capital-gains`·`api-panel-view` 추가(F18·F20 패널) |
 | 2026-10-13 | `api-profile`(본인 프로필, 개인정보 포함) 추가 — `api-user` 는 로그인 전에도 보이므로 개인정보 없음. `api-profile-update`·`api-notification-preferences` 추가(F21) |
 | 2026-10-05 | `schemas/api/` 15개 추가(차트·급등락·지수·평가·시작 종목·주문·조건주문), `api-error` 에 주문 경로 상세 필드. 로컬 REST 경로 표 |
+| 2026-10-13 | `api-asset-snapshot` 에 `totals`(요약 3칸 + 부채 + 미조회 건수, 데몬 합산) 추가 |

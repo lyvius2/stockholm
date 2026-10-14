@@ -87,6 +87,13 @@ describe('MainShell 세션 수명주기', () => {
     expect(screen.queryByRole('dialog', { name: '👤 회원정보 · 월터' })).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: '👤 월터' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: '💰 자산 조회' }))
+    expect(await screen.findByRole('dialog', { name: '💰 내 자산 · 월터' })).toBeDefined()
+    expect(await screen.findByRole('region', { name: '금융결제원 동의' })).toBeDefined()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('dialog', { name: '💰 내 자산 · 월터' })).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: '👤 월터' }))
     fireEvent.click(screen.getByRole('menuitem', { name: '🔔 알림 설정' }))
     expect(await screen.findByRole('dialog', { name: '🔔 알림 설정 · 월터' })).toBeDefined()
     act(() => useSessionStore.getState().signOut())

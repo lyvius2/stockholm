@@ -5,13 +5,14 @@ import type { ApiTotpEnrollment } from '@renderer/generated/api-totp-enrollment'
 import type { ApiProfile } from '@renderer/generated/api-profile'
 import type { ApiUser } from '@renderer/generated/api-user'
 import { accountApi } from '@renderer/data/api/account'
-import { assetsApi } from '@renderer/data/api/assets'
 import { ApiError } from '@renderer/data/client/Client'
 import { localClient } from '@renderer/data/client/LocalClient'
 import { useSessionStore } from '@renderer/data/store/session'
 import { CredentialRow } from '@renderer/features/setup/CredentialRow'
 import { AppModal, VerticalTabs } from '@renderer/layout/AppModal'
+import { dateLabel } from '@renderer/shared/format/instant'
 import { Field } from '@renderer/shared/ui/Field'
+import { useAssetConsent } from '@renderer/features/asset/useAssetConsent'
 import { StepUpGate, isStepUpRequired } from './StepUpGate'
 
 type Tab = 'basic' | 'login' | 'keys' | 'privacy'
@@ -440,12 +441,12 @@ function RecoveryCodes({ stepUp }: { readonly stepUp: StepUpControl }) {
 function KeysTab({ user, stepUp }: { readonly user: ApiProfile; readonly stepUp: StepUpControl }) {
   const [isReplacing, setReplacing] = useState(false)
   const queryClient = useQueryClient()
-  const consent = useQuery({
-    queryKey: ['assets', 'consent'] as const,
-    queryFn: () => assetsApi(localClient).consent(),
-    retry: false,
-  })
-  const [consentMessage, setConsentMessage] = useState<string | null>(null)
+  const {
+    consent,
+    message: consentMessage,
+    start: startConsent,
+    revoke: revokeConsent,
+  } = useAssetConsent()
 
   // 토스 키 등록 뒤 tossKeyDecision 이 바뀌므로 프로필과 세션 요약을 다시 받음(요청 때 세대일 때만 반영)
   async function refreshMe() {
@@ -455,24 +456,6 @@ function KeysTab({ user, stepUp }: { readonly user: ApiProfile; readonly stepUp:
       .catch(() => null)
     if (me === null || !useSessionStore.getState().applyIfCurrent(generation, me)) return
     queryClient.setQueryData(ME_QUERY_KEY, me)
-  }
-  async function revokeConsent() {
-    try {
-      await assetsApi(localClient).revokeConsent()
-      setConsentMessage('동의를 철회했습니다. 자산 조회가 꺼집니다')
-      void queryClient.invalidateQueries({ queryKey: ['assets'] })
-    } catch (e) {
-      setConsentMessage(errorText(e))
-    }
-  }
-  async function startConsent() {
-    try {
-      const start = await assetsApi(localClient).startConsent()
-      window.open(start.authorizeUrl, '_blank', 'noopener')
-      setConsentMessage('브라우저에서 동의를 마치면 데몬이 결과를 받습니다')
-    } catch (e) {
-      setConsentMessage(errorText(e))
-    }
   }
 
   return (
@@ -585,11 +568,5 @@ function PrivacyTab({ user }: { readonly user: ApiProfile }) {
         </p>
       )}
     </div>
-  )
-}
-
-function dateLabel(iso: string): string {
-  return new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'medium' }).format(
-    new Date(iso),
   )
 }

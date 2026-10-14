@@ -21,6 +21,7 @@ import { WatchlistDrawer } from '@renderer/features/watchlist/WatchlistDrawer'
 import { NotificationsModal } from '@renderer/features/account/NotificationsModal'
 import { ProfileModal } from '@renderer/features/account/ProfileModal'
 import { AdminModal } from '@renderer/features/admin/AdminModal'
+import { AssetModal } from '@renderer/features/asset/AssetModal'
 import { HistoryPanel } from '@renderer/features/history/HistoryPanel'
 import { PortfolioPanel } from '@renderer/features/portfolio/PortfolioPanel'
 import { SearchPopover } from '@renderer/features/search/SearchPopover'
@@ -164,6 +165,7 @@ export function MainShell({ user }: { readonly user: ApiUser | null }) {
       {user !== null && <PollingFallbackAgent />}
       {user === null && <LoginModal />}
       {user !== null && isSearchOpen && <SearchPopover onClose={closeSearch} />}
+      {user !== null && activeAppModal === 'asset' && <AssetModal user={user} />}
       {user !== null && activeAppModal === 'profile' && <ProfileModal user={user} />}
       {user !== null && activeAppModal === 'notifications' && <NotificationsModal user={user} />}
       {user !== null && activeAppModal === 'admin' && user.role === 'ADMIN' && (

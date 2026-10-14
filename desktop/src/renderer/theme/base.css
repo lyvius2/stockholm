@@ -1359,3 +1359,54 @@ button.chip[aria-selected='true'] {
   height: auto;
   padding: 2px 0;
 }
+
+/* 자산 모달(F16) */
+.asset-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.asset-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0;
+}
+.asset-summary > div {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel2);
+}
+.asset-summary dt {
+  color: var(--ink2);
+  font-size: 12px;
+}
+.asset-summary dd {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+.asset-summary .small {
+  color: var(--ink2);
+}
+.asset-uncounted {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--ink2);
+}
+.consent-card {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel2);
+}
+.asset-foot {
+  margin: 0;
+  color: var(--ink2);
+}

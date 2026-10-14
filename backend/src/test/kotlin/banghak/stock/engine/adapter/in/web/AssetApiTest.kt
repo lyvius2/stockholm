@@ -78,6 +78,9 @@ class AssetApiTest {
                 .andExpect(status().isOk)
                 .andExpect(jsonPath("$.assets[0].maskedAccount").value("****1234"))
                 .andExpect(jsonPath("$.assets[0].balance.amount").value("1500000"))
+                .andExpect(jsonPath("$.totals.assetTotal.amount").value("1500000"))
+                .andExpect(jsonPath("$.totals.cash.amount").value("1500000"))
+                .andExpect(jsonPath("$.totals.debt.amount").value("0"))
                 .andExpect(jsonPath("$.isStale").value(false))
                 .andReturn()
                 .response

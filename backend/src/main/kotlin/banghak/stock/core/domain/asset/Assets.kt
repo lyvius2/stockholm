@@ -1,18 +1,30 @@
 package banghak.stock.core.domain.asset
 
 import banghak.stock.core.domain.error.InvalidValueException
+import banghak.stock.core.domain.money.Currency
 import banghak.stock.core.domain.money.Money
 import java.time.Instant
 
 /** 금융결제원이 알려 주는 계좌 종류. */
-enum class AssetKind {
-    DEPOSIT,
-    SAVINGS,
-    SECURITIES,
-    FUND,
-    CARD,
-    INSURANCE,
-    LOAN,
+enum class AssetKind(val group: AssetGroup) {
+    DEPOSIT(AssetGroup.CASH),
+    SAVINGS(AssetGroup.CASH),
+    SECURITIES(AssetGroup.INVESTMENT),
+    FUND(AssetGroup.INVESTMENT),
+    CARD(AssetGroup.DEBT),
+    INSURANCE(AssetGroup.INVESTMENT),
+    LOAN(AssetGroup.DEBT),
+    OTHER(AssetGroup.OTHER),
+}
+
+/**
+ * 요약 칸을 나누는 묶음.
+ * 보험은 해약환급금을 투자로 봄.
+ */
+enum class AssetGroup {
+    CASH,
+    INVESTMENT,
+    DEBT,
     OTHER,
 }
 
@@ -56,7 +68,45 @@ data class AssetSnapshot(
     val fetchedAt: Instant,
     val isStale: Boolean = false,
 ) {
+    val totals: AssetTotals
+        get() = AssetTotals.of(assets)
+
     fun markStale() = copy(isStale = true)
+}
+
+/**
+ * 요약 3칸의 원천.
+ * 화면은 금액을 계산하지 않으므로 합계는 여기서 냄.
+ * [assetTotal] 은 부채를 뺀 자산 묶음(현금성·투자·기타)의 합이고 부채는 [debt] 로 따로 둠.
+ * 잔액이 없거나 [currency] 가 아닌 계좌는 어느 합에도 넣지 않고 [uncountedAccounts] 로 셈.
+ */
+data class AssetTotals(
+    val currency: Currency,
+    val assetTotal: Money,
+    val cash: Money,
+    val investment: Money,
+    val debt: Money,
+    val uncountedAccounts: Int,
+) {
+    companion object {
+        fun of(assets: List<ExternalAsset>, currency: Currency = Currency.KRW): AssetTotals {
+            val counted = assets.filter { it.balance?.currency == currency }
+            fun sumOf(group: AssetGroup): Money =
+                counted
+                    .filter { it.kind.group == group }
+                    .fold(Money.zero(currency)) { acc, asset -> acc.plus(asset.balance!!) }
+            val cash = sumOf(AssetGroup.CASH)
+            val investment = sumOf(AssetGroup.INVESTMENT)
+            return AssetTotals(
+                currency,
+                cash.plus(investment).plus(sumOf(AssetGroup.OTHER)),
+                cash,
+                investment,
+                sumOf(AssetGroup.DEBT),
+                assets.size - counted.size,
+            )
+        }
+    }
 }
 
 enum class ConsentStatus {

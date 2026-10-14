@@ -38,6 +38,39 @@ class AssetsTest {
     }
 
     @Test
+    @DisplayName("요약은 종류별로 현금성·투자·부채를 나누고, 잔액을 모르거나 통화가 다른 계좌는 세지 않음")
+    fun totalsByKind() {
+        fun asset(kind: AssetKind, amount: String?, currency: Currency = Currency.KRW) =
+            ExternalAsset("기관", "****0001", kind, amount?.let { Money.of(it, currency) }, asOf)
+        val snapshot =
+            AssetSnapshot(
+                listOf(
+                    asset(AssetKind.DEPOSIT, "100"),
+                    asset(AssetKind.SAVINGS, "200"),
+                    asset(AssetKind.SECURITIES, "1000"),
+                    asset(AssetKind.FUND, "300"),
+                    asset(AssetKind.INSURANCE, "50"),
+                    asset(AssetKind.OTHER, "7"),
+                    asset(AssetKind.LOAN, "500"),
+                    asset(AssetKind.CARD, "40"),
+                    asset(AssetKind.DEPOSIT, null),
+                    asset(AssetKind.DEPOSIT, "9", Currency.USD),
+                ),
+                asOf,
+            )
+
+        val totals = snapshot.totals
+
+        assertThat(totals.cash).isEqualTo(Money.of("300", Currency.KRW))
+        assertThat(totals.investment).isEqualTo(Money.of("1350", Currency.KRW))
+        assertThat(totals.debt).isEqualTo(Money.of("540", Currency.KRW))
+        assertThat(totals.assetTotal).isEqualTo(Money.of("1657", Currency.KRW))
+        assertThat(totals.uncountedAccounts).isEqualTo(2)
+        assertThat(AssetSnapshot(emptyList(), asOf).totals.assetTotal)
+            .isEqualTo(Money.zero(Currency.KRW))
+    }
+
+    @Test
     @DisplayName("동의는 만료 시각 전이면 ACTIVE, 정확히 만료 시각부터 EXPIRED")
     fun consentBoundary() {
         val consentedAt = Instant.parse("2026-01-01T00:00:00Z")

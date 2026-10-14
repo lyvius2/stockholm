@@ -6,6 +6,37 @@
   "type": "object",
   "additionalProperties": false,
   "$defs": {
+    "totals": {
+      "title": "ApiAssetTotals",
+      "description": "요약 3칸. 데몬이 합산한 값이며 화면은 표기만 함. assetTotal 은 부채를 뺀 자산 묶음의 합, debt 는 대출·카드 합. 잔액이 없거나 원화가 아닌 계좌는 uncountedAccounts 로만 셈.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assetTotal",
+        "cash",
+        "investment",
+        "debt",
+        "uncountedAccounts"
+      ],
+      "properties": {
+        "assetTotal": {
+          "$ref": "../common/_values.schema.json#/$defs/money"
+        },
+        "cash": {
+          "$ref": "../common/_values.schema.json#/$defs/money"
+        },
+        "investment": {
+          "$ref": "../common/_values.schema.json#/$defs/money"
+        },
+        "debt": {
+          "$ref": "../common/_values.schema.json#/$defs/money"
+        },
+        "uncountedAccounts": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
     "asset": {
       "title": "ApiExternalAsset",
       "type": "object",
@@ -55,6 +86,7 @@
   },
   "required": [
     "assets",
+    "totals",
     "fetchedAt",
     "isStale"
   ],
@@ -64,6 +96,9 @@
       "items": {
         "$ref": "#/$defs/asset"
       }
+    },
+    "totals": {
+      "$ref": "#/$defs/totals"
     },
     "fetchedAt": {
       "$ref": "../common/_values.schema.json#/$defs/instant"
