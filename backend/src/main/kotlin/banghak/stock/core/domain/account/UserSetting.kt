@@ -26,6 +26,8 @@ enum class UserSettingKey {
     PANEL_VIEW,
     /** 알림 설정(F21): 채널×종류·긴급·야간 방해 금지·Slack 금액 포함. */
     NOTIFICATIONS,
+    /** 배치(11.3): 네 영역 구분선 비율과 서랍 폭. */
+    LAYOUT_VIEW,
 }
 
 /**
@@ -85,6 +87,23 @@ object UserSettingCodec {
             periodUnit = enumField<PeriodUnit>(json, "periodUnit"),
             displayCurrency = enumField<DisplayCurrency>(json, "displayCurrency"),
         )
+
+    fun layoutView(view: LayoutView): String {
+        val drawers = Drawer.entries.joinToString(",") { "\"${it.name}\":${view.widthOf(it)}" }
+        return """{"leftColumn":${view.leftColumnPercent},"leftChart":${view.leftChartPercent},"rightPrice":${view.rightPricePercent},"drawers":{$drawers}}"""
+    }
+
+    fun parseLayoutView(json: String): LayoutView =
+        LayoutView(
+            leftColumnPercent = intField(json, "leftColumn"),
+            leftChartPercent = intField(json, "leftChart"),
+            rightPricePercent = intField(json, "rightPrice"),
+            drawerWidths = Drawer.entries.associateWith { intField(json, it.name) },
+        )
+
+    private fun intField(json: String, name: String): Int =
+        Regex("\"$name\"\\s*:\\s*(-?\\d+)").find(json)?.groupValues?.get(1)?.toInt()
+            ?: throw InvalidValueException("설정 값에 $name 이 없음")
 
     private inline fun <reified E : Enum<E>> enumField(json: String, name: String): E {
         val text = field(json, name)

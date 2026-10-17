@@ -7,6 +7,8 @@ import { localClient } from '@renderer/data/client/LocalClient'
 import { isSameSymbol, useStockStore } from '@renderer/data/store/stock'
 import type { StreamSymbol } from '@renderer/data/stream/MarketStream'
 import { symbolKey } from '@renderer/data/stream/store'
+import { RestrictedNotice } from '@renderer/features/restricted/RestrictedNotice'
+import { useIsRestricted } from '@renderer/features/restricted/restrictedMode'
 import { DrawerFrame } from '@renderer/layout/DrawerFrame'
 import { formatMoney, formatPercentFromRatio, signOf } from '@renderer/shared/format/decimal'
 
@@ -28,6 +30,17 @@ const SESSION_LABEL: Record<ApiMoverBoard['session'], string> = {
  * 행을 누르면 네 영역이 바뀌고 서랍은 열린 채 남음. 정보 표시일 뿐 자동 주문의 입력이 아님.
  */
 export function MoversDrawer() {
+  const restricted = useIsRestricted()
+  if (restricted)
+    return (
+      <DrawerFrame kind="movers" title="⚡ 실시간 급등락" subtitle="조회 제한 모드">
+        <RestrictedNotice />
+      </DrawerFrame>
+    )
+  return <MoversBoards />
+}
+
+function MoversBoards() {
   const boards = useQueries({
     queries: (['KR', 'US'] as const).map((market) => ({
       queryKey: ['market', 'movers', market] as const,

@@ -1,6 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import type { ApiCredentialKind } from '@renderer/generated/api-credential-kind'
 import type { ApiTotpEnrollment } from '@renderer/generated/api-totp-enrollment'
 import type { ApiProfile } from '@renderer/generated/api-profile'
 import type { ApiUser } from '@renderer/generated/api-user'
@@ -9,6 +8,7 @@ import { ApiError } from '@renderer/data/client/Client'
 import { localClient } from '@renderer/data/client/LocalClient'
 import { useSessionStore } from '@renderer/data/store/session'
 import { CredentialRow } from '@renderer/features/setup/CredentialRow'
+import { TOSS_KIND } from '@renderer/features/setup/tossKind'
 import { AppModal, VerticalTabs } from '@renderer/layout/AppModal'
 import { dateLabel } from '@renderer/shared/format/instant'
 import { Field } from '@renderer/shared/ui/Field'
@@ -22,16 +22,6 @@ const TABS: ReadonlyArray<{ id: Tab; label: string }> = [
   { id: 'keys', label: '연결(키)' },
   { id: 'privacy', label: '보안·개인정보' },
 ]
-
-const TOSS_KIND: ApiCredentialKind = {
-  kind: 'TOSS',
-  group: 'BROKER',
-  scope: 'USER',
-  required: true,
-  fields: ['CLIENT_ID', 'CLIENT_SECRET'],
-  isSecret: true,
-  isLlm: false,
-}
 
 function errorText(e: unknown): string {
   return e instanceof ApiError ? e.message : '데몬에 연결할 수 없습니다'

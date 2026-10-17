@@ -168,32 +168,65 @@ select {
 .four-areas {
   display: grid;
   grid-template-columns: 6fr 1px 4fr;
-  grid-template-rows: 7fr 1px 3fr;
-  gap: 0;
   height: 100%;
   background: var(--bg);
+}
+.four-areas .column {
+  display: grid;
+  grid-template-rows: 7fr 1px 3fr;
+  min-width: 0;
+  min-height: 0;
 }
 .four-areas .area {
   background: var(--panel);
   display: grid;
   place-items: center;
   color: var(--ink3);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
 }
-.four-areas .chart {
-  grid-column: 1;
-  grid-row: 1;
+/* 구분선: 보이는 선 1px(배경색), 잡히는 폭은 양쪽 4px, 올리면 강조색, 끄는 동안 비율 배지 */
+.area-splitter {
+  position: relative;
+  background: var(--line);
+  z-index: 5;
+  touch-action: none;
 }
-.four-areas .order {
-  grid-column: 1;
-  grid-row: 3;
+.area-splitter::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
-.four-areas .price {
-  grid-column: 3;
-  grid-row: 1 / span 1;
+.area-splitter.vertical {
+  cursor: col-resize;
 }
-.four-areas .debate {
-  grid-column: 3;
-  grid-row: 2 / span 2;
+.area-splitter.vertical::after {
+  inset: 0 -4px;
+}
+.area-splitter.horizontal {
+  cursor: row-resize;
+}
+.area-splitter.horizontal::after {
+  inset: -4px 0;
+}
+.area-splitter:hover,
+.area-splitter.dragging {
+  background: var(--accent);
+}
+.splitter-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--panel);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
 }
 .statusbar {
   display: flex;
@@ -1409,4 +1442,24 @@ button.chip[aria-selected='true'] {
 .asset-foot {
   margin: 0;
   color: var(--ink2);
+}
+
+/* 조회 제한 모드(F19): 닫을 수 없는 상단 배너와 꺼진 영역의 안내 */
+.restricted-banner {
+  background: var(--warn-soft);
+  color: var(--warn);
+  border-top: 1px solid var(--line);
+  height: 30px;
+  font-size: 12px;
+}
+.restricted-banner .link {
+  color: var(--warn);
+  text-decoration: underline;
+}
+.restricted-notice {
+  display: grid;
+  place-items: center;
+  gap: 4px;
+  padding: 16px;
+  text-align: center;
 }

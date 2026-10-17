@@ -27,6 +27,30 @@ class UserSettingCodecTest {
     }
 
     @Test
+    @DisplayName("배치는 세 비율과 서랍 폭 넷을 JSON 으로 적고 같은 값으로 읽으며, 빠진 서랍은 거부함")
+    fun roundTripsLayoutView() {
+        val view = LayoutView(55, 65, 45, Drawer.entries.associateWith { 20 })
+
+        val json = UserSettingCodec.layoutView(view)
+
+        assertThat(json)
+            .isEqualTo(
+                """{"leftColumn":55,"leftChart":65,"rightPrice":45,"drawers":{"COMMUNITY":20,"WATCHLIST":20,"STOCK_INFO":20,"MOVERS":20}}"""
+            )
+        assertThat(UserSettingCodec.parseLayoutView(json)).isEqualTo(view)
+        assertThat(
+                UserSettingCodec.parseLayoutView(UserSettingCodec.layoutView(LayoutView.DEFAULT))
+            )
+            .isEqualTo(LayoutView.DEFAULT)
+        assertThatThrownBy {
+                UserSettingCodec.parseLayoutView(
+                    """{"leftColumn":60,"leftChart":70,"rightPrice":40,"drawers":{"COMMUNITY":28}}"""
+                )
+            }
+            .isInstanceOf(InvalidValueException::class.java)
+    }
+
+    @Test
     @DisplayName("차트 보기는 토글·기간 탭·봉 단위를 JSON 으로 적고 같은 값으로 읽음")
     fun roundTripsChartView() {
         val view = ChartView(true, SimpleChartRange.MONTH_3, ChartResolution.MINUTE_10)

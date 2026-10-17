@@ -31,14 +31,4 @@ describe('useDrawersStore', () => {
     expect(store.closeTopmost()).toBe(true)
     expect(store.closeTopmost()).toBe(false)
   })
-
-  it('폭은 15~50% 로 잘리고 더블클릭 복원은 기본값', () => {
-    const store = useDrawersStore.getState()
-    store.setWidth('movers', 70)
-    expect(useDrawersStore.getState().widths.movers).toBe(50)
-    store.setWidth('movers', 3)
-    expect(useDrawersStore.getState().widths.movers).toBe(15)
-    store.resetWidth('movers')
-    expect(useDrawersStore.getState().widths.movers).toBe(25)
-  })
 })

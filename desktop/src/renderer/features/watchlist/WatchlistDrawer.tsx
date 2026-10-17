@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useIsRestricted } from '@renderer/data/store/session'
 import { useEffect, useMemo, useState } from 'react'
 import type { ApiWatchlist, ApiWatchlistItem } from '@renderer/generated/api-watchlist'
 import { portfolioApi } from '@renderer/data/api/portfolio'
@@ -39,11 +40,14 @@ export function WatchlistDrawer() {
     queryFn: () => watchlistApi(localClient).watchlist(),
     retry: false,
   })
+  // 조회 제한 모드: 보유 칩(계좌 조회)과 행 시세 구독은 하지 않고 목록만 보임
+  const restricted = useIsRestricted()
   const holdings = useQuery({
     queryKey: HOLDINGS_QUERY_KEY,
     queryFn: () => portfolioApi(localClient).valuation(),
     retry: false,
     staleTime: 30_000,
+    enabled: !restricted,
   })
   const refresh = () => queryClient.invalidateQueries({ queryKey: WATCHLIST_QUERY_KEY })
   const groups = watchlist.data?.groups ?? NO_GROUPS
@@ -69,10 +73,10 @@ export function WatchlistDrawer() {
   const liveSymbols = useMemo(() => visible.slice(0, LIVE_ROWS).map((i) => i.symbol), [visible])
   const liveKeys = liveSymbols.map(symbolKey).join(',')
   useEffect(() => {
-    useStreamStore.getState().setExtraWatched('watchlist', liveSymbols)
+    useStreamStore.getState().setExtraWatched('watchlist', restricted ? [] : liveSymbols)
     // 목록 내용이 같으면 다시 선언하지 않음(liveKeys 가 같음)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [liveKeys])
+  }, [liveKeys, restricted])
   useEffect(() => () => useStreamStore.getState().setExtraWatched('watchlist', []), [])
 
   const createGroup = useMutation({

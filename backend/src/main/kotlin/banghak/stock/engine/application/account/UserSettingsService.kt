@@ -2,6 +2,7 @@ package banghak.stock.engine.application.account
 
 import banghak.stock.core.domain.account.ChartView
 import banghak.stock.core.domain.account.LastViewedStock
+import banghak.stock.core.domain.account.LayoutView
 import banghak.stock.core.domain.account.NotificationPreferences
 import banghak.stock.core.domain.account.NotificationPreferencesCodec
 import banghak.stock.core.domain.account.PanelView
@@ -16,6 +17,7 @@ import banghak.stock.core.domain.market.Symbol
 import banghak.stock.core.port.EventStore
 import banghak.stock.core.port.UserSettingsPort
 import banghak.stock.core.usecase.ChartViewSettingUseCase
+import banghak.stock.core.usecase.LayoutViewSettingUseCase
 import banghak.stock.core.usecase.LookupUserSettingsUseCase
 import banghak.stock.core.usecase.NotificationPreferencesUseCase
 import banghak.stock.core.usecase.PanelViewSettingUseCase
@@ -39,6 +41,7 @@ class UserSettingsService(
     LookupUserSettingsUseCase,
     ChartViewSettingUseCase,
     PanelViewSettingUseCase,
+    LayoutViewSettingUseCase,
     NotificationPreferencesUseCase {
     @Transactional
     override fun record(userId: UserId, deviceId: DeviceId, symbol: Symbol, viewedAt: Instant) =
@@ -80,6 +83,16 @@ class UserSettingsService(
     @Transactional
     override fun savePanelView(userId: UserId, deviceId: DeviceId, view: PanelView) =
         change(userId, deviceId, UserSettingKey.PANEL_VIEW, UserSettingCodec.panelView(view))
+
+    @Transactional(readOnly = true)
+    override fun layoutView(userId: UserId): LayoutView =
+        settings.find(userId, UserSettingKey.LAYOUT_VIEW)?.let {
+            UserSettingCodec.parseLayoutView(it.value)
+        } ?: LayoutView.DEFAULT
+
+    @Transactional
+    override fun saveLayoutView(userId: UserId, deviceId: DeviceId, view: LayoutView) =
+        change(userId, deviceId, UserSettingKey.LAYOUT_VIEW, UserSettingCodec.layoutView(view))
 
     @Transactional(readOnly = true)
     override fun notificationPreferences(userId: UserId): NotificationPreferences =

@@ -1,8 +1,8 @@
 import { create } from 'zustand'
 import { closeOtherModals, registerModalCloser } from './modalExclusion'
 
-/** 사용자 메뉴에서 여는 모달들(F16·F21). */
-export type AppModalKind = 'asset' | 'profile' | 'notifications' | 'admin'
+/** 사용자 메뉴에서 여는 모달들(F16·F21)과 조회 제한 모드의 토스 키 등록 모달(F19). */
+export type AppModalKind = 'asset' | 'profile' | 'notifications' | 'admin' | 'tossKey'
 
 interface AppModalsState {
   readonly active: AppModalKind | null

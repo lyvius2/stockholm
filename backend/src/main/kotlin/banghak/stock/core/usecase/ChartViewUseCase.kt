@@ -1,6 +1,7 @@
 package banghak.stock.core.usecase
 
 import banghak.stock.core.domain.account.ChartView
+import banghak.stock.core.domain.account.LayoutView
 import banghak.stock.core.domain.account.PanelView
 import banghak.stock.core.domain.identity.DeviceId
 import banghak.stock.core.domain.identity.UserId
@@ -25,4 +26,15 @@ interface PanelViewSettingUseCase {
     fun panelView(userId: UserId): PanelView
 
     fun savePanelView(userId: UserId, deviceId: DeviceId, view: PanelView)
+}
+
+/**
+ * 메인 화면 배치 설정(11.3: 구분선 비율·서랍 폭)의 조회·저장.
+ * 사용자 설정이라 동기화 대상임.
+ */
+interface LayoutViewSettingUseCase {
+    /** 설정이 없으면 기본값(좌우 6:4 · 왼쪽 7:3 · 오른쪽 4:6). */
+    fun layoutView(userId: UserId): LayoutView
+
+    fun saveLayoutView(userId: UserId, deviceId: DeviceId, view: LayoutView)
 }

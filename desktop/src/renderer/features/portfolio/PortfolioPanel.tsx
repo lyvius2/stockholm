@@ -8,6 +8,8 @@ import type { PortfolioMarket } from '@renderer/generated/api-panel-view'
 import { portfolioApi } from '@renderer/data/api/portfolio'
 import { ApiError } from '@renderer/data/client/Client'
 import { localClient } from '@renderer/data/client/LocalClient'
+import { useIsRestricted } from '@renderer/data/store/session'
+import { RestrictedNotice } from '@renderer/features/restricted/RestrictedNotice'
 import { usePanelViewStore } from '@renderer/data/store/panelView'
 import { PanelFrame } from '@renderer/layout/PanelFrame'
 import { formatMoney, formatPercentFromRatio, signOf } from '@renderer/shared/format/decimal'
@@ -28,11 +30,14 @@ export function PortfolioPanel() {
   const view = usePanelViewStore((s) => s.view)
   const change = usePanelViewStore((s) => s.change)
   const [isTodayOpen, setTodayOpen] = useState(false)
+  // 조회 제한 모드(토스 키 없음)에서는 계좌를 조회하지 않고 같은 안내만 보임
+  const restricted = useIsRestricted()
   const valuation = useQuery({
     queryKey: VALUATION_QUERY_KEY,
     queryFn: () => portfolioApi(localClient).valuation(),
     refetchInterval: VALUATION_REFRESH_MS,
     retry: false,
+    enabled: !restricted,
   })
   const hide = view.hideAmounts
   const data = valuation.data
@@ -79,7 +84,9 @@ export function PortfolioPanel() {
       }
       footer="토스 계좌·보유·매수 가능 금액 API + 시세 · 미국 주식은 환율 원화 환산 · 본인 계좌만 · 계좌번호는 표시하지 않음"
     >
-      {valuation.isError ? (
+      {restricted ? (
+        <RestrictedNotice />
+      ) : valuation.isError ? (
         <p className="warn">{errorText(valuation.error)}</p>
       ) : data === undefined ? (
         <p className="placeholder">평가를 받는 중…</p>

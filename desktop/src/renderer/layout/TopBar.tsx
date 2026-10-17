@@ -5,6 +5,7 @@ import { useDrawersStore } from '@renderer/data/store/drawers'
 import { usePanelsStore } from '@renderer/data/store/panels'
 import { useStockStore } from '@renderer/data/store/stock'
 import { IndexTicker } from '@renderer/features/ticker/IndexTicker'
+import { RESTRICTED_BANNER_TEXT, isRestricted } from '@renderer/features/restricted/restrictedMode'
 
 interface TopBarProps {
   readonly user: ApiUser | null
@@ -166,6 +167,14 @@ export function TopBar({ user, onLogout, onSearch }: TopBarProps) {
           </div>
         )}
       </div>
+      {isRestricted(user) && (
+        <div className="topbar-row restricted-banner" role="alert">
+          <span>{RESTRICTED_BANNER_TEXT}</span>
+          <button type="button" className="link" onClick={() => openAppModal('tossKey')}>
+            지금 등록
+          </button>
+        </div>
+      )}
     </header>
   )
 }

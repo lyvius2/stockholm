@@ -14,7 +14,7 @@ const walter: ApiUser = {
   role: 'ADMIN',
   status: 'ACTIVE',
   isTotpEnrolled: true,
-  tossKeyDecision: 'LATER',
+  tossKeyDecision: 'REGISTERED',
 }
 
 /** App 처럼 세션 store 의 사용자를 MainShell 에 넘김. */

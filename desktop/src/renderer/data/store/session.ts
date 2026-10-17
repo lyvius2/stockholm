@@ -24,3 +24,12 @@ export const useSessionStore = create<SessionState>((set, get) => ({
     return true
   },
 }))
+
+/** 토스 키를 건너뛴(또는 아직 없는) 사용자는 조회 제한 모드: 시세·차트·계좌·주문이 꺼짐(F19). */
+export function isRestricted(user: ApiUser | null): boolean {
+  return user !== null && user.tossKeyDecision !== 'REGISTERED'
+}
+
+export function useIsRestricted(): boolean {
+  return useSessionStore((s) => isRestricted(s.user))
+}

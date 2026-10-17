@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { tradingApi } from '@renderer/data/api/trading'
 import { localClient } from '@renderer/data/client/LocalClient'
+import { useAppModalsStore } from '@renderer/data/store/appModals'
 import { useStockStore } from '@renderer/data/store/stock'
 import {
   useIsSending,
@@ -13,6 +14,8 @@ import {
 import type { StreamSymbol } from '@renderer/data/stream/MarketStream'
 import { symbolKey } from '@renderer/data/stream/store'
 import { useLiveQuote } from '@renderer/data/stream/useLivePrices'
+import { RestrictedNotice } from '@renderer/features/restricted/RestrictedNotice'
+import { useIsRestricted } from '@renderer/features/restricted/restrictedMode'
 import { formatDecimal, formatMoney } from '@renderer/shared/format/decimal'
 import { ActiveOrderModal, TICKET_REFRESH_MS } from './ActiveOrderModal'
 import { ORDER_QUERY_KEYS, OrderTabs } from './OrderTabs'
@@ -26,10 +29,12 @@ const SIDE_LABEL: Record<OrderSide, string> = { BUY: '매수', SELL: '매도' }
  */
 export function OrderArea() {
   const symbol = useStockStore((s) => s.current)
+  const restricted = useIsRestricted()
   useEffect(() => {
     useOrderUiStore.getState().close()
   }, [symbol])
 
+  if (restricted) return <RestrictedOrderArea />
   return (
     <div className="order-area">
       {symbol === null ? (
@@ -39,6 +44,34 @@ export function OrderArea() {
       )}
       <OrderTabs />
       <ActiveOrderModal />
+    </div>
+  )
+}
+
+/** 조회 제한 모드: 버튼은 보이되 누르면 주문 모달 대신 토스 키 등록 안내가 뜸. 주문 가능 정보·표는 받지 않음. */
+function RestrictedOrderArea() {
+  const openAppModal = useAppModalsStore((s) => s.open)
+  return (
+    <div className="order-area">
+      <div className="order-left">
+        <dl className="order-summary">
+          <dt>현재가</dt>
+          <dd className="num">—</dd>
+          <dt>매수 가능</dt>
+          <dd className="num">—</dd>
+          <dt>매도 가능</dt>
+          <dd className="num">—</dd>
+        </dl>
+        <div className="order-buttons">
+          <button type="button" className="buy" onClick={() => openAppModal('tossKey')}>
+            매수
+          </button>
+          <button type="button" className="sell" onClick={() => openAppModal('tossKey')}>
+            매도
+          </button>
+        </div>
+      </div>
+      <RestrictedNotice />
     </div>
   )
 }

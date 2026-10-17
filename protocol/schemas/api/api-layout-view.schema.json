@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockholm.banghak/protocol/api/api-layout-view.schema.json",
+  "title": "ApiLayoutView",
+  "description": "GET/PUT /session/layout-view. 메인 화면 배치(11.3): 세 구분선의 비율과 서랍 폭, 모두 정수 백분율. 네 영역은 한쪽이 25% 아래로 갈 수 없고 서랍은 작업 영역의 15~50%. 서랍 열림 상태는 저장하지 않음.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["leftColumn", "leftChart", "rightPrice", "drawers"],
+  "$defs": {
+    "areaPercent": { "type": "integer", "minimum": 25, "maximum": 75 },
+    "drawerPercent": { "type": "integer", "minimum": 15, "maximum": 50 }
+  },
+  "properties": {
+    "leftColumn": { "description": "왼쪽 열(차트·주문)의 폭", "$ref": "#/$defs/areaPercent" },
+    "leftChart": { "description": "왼쪽 열에서 차트의 높이", "$ref": "#/$defs/areaPercent" },
+    "rightPrice": { "description": "오른쪽 열에서 가격의 높이", "$ref": "#/$defs/areaPercent" },
+    "drawers": {
+      "title": "ApiDrawerWidths",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["community", "watchlist", "stockInfo", "movers"],
+      "properties": {
+        "community": { "$ref": "#/$defs/drawerPercent" },
+        "watchlist": { "$ref": "#/$defs/drawerPercent" },
+        "stockInfo": { "$ref": "#/$defs/drawerPercent" },
+        "movers": { "$ref": "#/$defs/drawerPercent" }
+      }
+    }
+  }
+}

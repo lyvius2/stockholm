@@ -105,7 +105,7 @@ describe('App 진입 분기', () => {
       role: 'ADMIN',
       status: 'ACTIVE',
       isTotpEnrolled: true,
-      tossKeyDecision: 'LATER',
+      tossKeyDecision: 'REGISTERED',
       lockedUntil: null,
     })
     renderApp(<App />)

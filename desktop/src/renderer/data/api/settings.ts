@@ -1,4 +1,5 @@
 import type { ApiChartView } from '@renderer/generated/api-chart-view'
+import type { ApiLayoutView } from '@renderer/generated/api-layout-view'
 import type { ApiPanelView } from '@renderer/generated/api-panel-view'
 import type { Client } from '../client/Client'
 
@@ -11,5 +12,8 @@ export function settingsApi(client: Client) {
     panelView: () => client.request<ApiPanelView>('GET', '/session/panel-view'),
     savePanelView: (view: ApiPanelView) =>
       client.request<ApiPanelView>('PUT', '/session/panel-view', view),
+    layoutView: () => client.request<ApiLayoutView>('GET', '/session/layout-view'),
+    saveLayoutView: (view: ApiLayoutView) =>
+      client.request<ApiLayoutView>('PUT', '/session/layout-view', view),
   }
 }

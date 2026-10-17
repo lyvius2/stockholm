@@ -36,6 +36,7 @@ JSON Schema(draft 2020-12)가 원본이고, 타입은 `generate.sh`가 quicktype
 | `PUT /session/last-viewed-stock` | `api-last-viewed-stock` | — |
 | `GET /session/chart-view` · `PUT /session/chart-view` | — · `api-chart-view` | `api-chart-view` |
 | `GET /session/panel-view` · `PUT /session/panel-view` | — · `api-panel-view` | `api-panel-view` |
+| `GET /session/layout-view` · `PUT /session/layout-view` | — · `api-layout-view` | `api-layout-view` |
 | `GET /history/realized?from&to&unit&market`(from·to 는 YYYY-MM-DD, 국내 KST·미국 ET 로 해석) | — | `api-realized-history` |
 | `GET /history/orders?from&to&market` | — | `api-order-listing`(배열, 열린 주문 전부 + 기간 안 닫힌 주문) |
 | `GET /history/trades?from&to&unit&market` | — | `api-trade-history` |
@@ -89,3 +90,4 @@ JSON Schema(draft 2020-12)가 원본이고, 타입은 `generate.sh`가 quicktype
 | 2026-10-13 | `api-profile`(본인 프로필, 개인정보 포함) 추가 — `api-user` 는 로그인 전에도 보이므로 개인정보 없음. `api-profile-update`·`api-notification-preferences` 추가(F21) |
 | 2026-10-05 | `schemas/api/` 15개 추가(차트·급등락·지수·평가·시작 종목·주문·조건주문), `api-error` 에 주문 경로 상세 필드. 로컬 REST 경로 표 |
 | 2026-10-13 | `api-asset-snapshot` 에 `totals`(요약 3칸 + 부채 + 미조회 건수, 데몬 합산) 추가 |
+| 2026-10-17 | `api-layout-view` 추가(네 영역 구분선 비율·서랍 폭, 사용자 설정) |
