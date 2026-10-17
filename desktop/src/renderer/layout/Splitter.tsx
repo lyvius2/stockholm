@@ -13,6 +13,8 @@ interface SplitterProps {
   /** 놓을 때 한 번. 여기서 저장됨. */
   readonly onCommit: (percent: number) => void
   readonly onReset: () => void
+  /** 설정을 읽기 전이거나 읽기 실패면 잠김. 잠긴 이유는 [disabledReason] 으로 보임. */
+  readonly disabledReason?: string | undefined
 }
 
 /**
@@ -29,8 +31,10 @@ export function Splitter({
   onPreview,
   onCommit,
   onReset,
+  disabledReason,
 }: SplitterProps) {
   const [dragging, setDragging] = useState<number | null>(null)
+  const isLocked = disabledReason !== undefined
 
   function percentAt(e: PointerEvent | React.PointerEvent, parent: HTMLElement): number | null {
     const rect = parent.getBoundingClientRect()
@@ -41,6 +45,7 @@ export function Splitter({
   }
 
   function startDrag(e: React.PointerEvent<HTMLDivElement>) {
+    if (isLocked) return
     const parent = e.currentTarget.parentElement
     if (parent === null) return
     const handle = e.currentTarget
@@ -68,16 +73,19 @@ export function Splitter({
 
   return (
     <div
-      className={`area-splitter ${orientation}${dragging === null ? '' : ' dragging'}`}
+      className={`area-splitter ${orientation}${dragging === null ? '' : ' dragging'}${isLocked ? ' locked' : ''}`}
       role="separator"
       aria-orientation={orientation}
       aria-label={label}
       aria-valuenow={value}
       aria-valuemin={min}
       aria-valuemax={max}
-      title={`드래그로 비율 조절 · 더블클릭으로 ${defaultValue}% 복원`}
+      aria-disabled={isLocked}
+      title={disabledReason ?? `드래그로 비율 조절 · 더블클릭으로 ${defaultValue}% 복원`}
       onPointerDown={startDrag}
-      onDoubleClick={onReset}
+      onDoubleClick={() => {
+        if (!isLocked) onReset()
+      }}
     >
       {dragging !== null && (
         <span className="splitter-badge" aria-hidden="true">

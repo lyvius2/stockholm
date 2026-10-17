@@ -45,12 +45,33 @@ describe('useLayoutViewStore', () => {
     expect(useLayoutViewStore.getState().view).toEqual(DEFAULT_LAYOUT_VIEW)
   })
 
-  it('열린 서랍의 폭 합은 설정의 서랍 폭으로 계산함', async () => {
+  it('열린 서랍의 폭 합은 설정의 서랍 폭으로 계산하되, 끄는 동안은 미리보기 폭을 먼저 봄', async () => {
     await commitDrawerWidth('movers', 20)
     await commitDrawerWidth('stockInfo', 40)
     useDrawersStore.getState().openDrawer('movers')
     useDrawersStore.getState().openDrawer('stockInfo')
-    const { result } = renderHook(() => useOpenWidth('right'))
+    const { result, rerender } = renderHook(() => useOpenWidth('right'))
     expect(result.current).toBe(60)
+
+    useDrawersStore.getState().setPreviewWidth('movers', 35)
+    rerender()
+    expect(result.current).toBe(75)
+    useDrawersStore.getState().setPreviewWidth('movers', null)
+    rerender()
+    expect(result.current).toBe(60)
+  })
+
+  it('읽기가 실패하면 그 사실을 남기고, 읽기 전의 변경은 저장하지 않음', async () => {
+    useLayoutViewStore.getState().reset()
+    installBridge((request) => {
+      requests.push(request)
+      return status(503, { code: 'X', message: '데몬 오류' })
+    })
+    requests.length = 0
+    await useLayoutViewStore.getState().load()
+    expect(useLayoutViewStore.getState().isLoaded).toBe(false)
+    expect(useLayoutViewStore.getState().isLoadFailed).toBe(true)
+    await commitAreaRatio('leftColumn', 50)
+    expect(requests.some((r) => r.method === 'PUT')).toBe(false)
   })
 })

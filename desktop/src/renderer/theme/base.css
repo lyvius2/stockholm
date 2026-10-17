@@ -214,6 +214,16 @@ select {
 .area-splitter.dragging {
   background: var(--accent);
 }
+.area-splitter.locked,
+.drawer-splitter.locked {
+  cursor: not-allowed;
+}
+.area-splitter.locked:hover {
+  background: var(--line);
+}
+.drawer-splitter.locked:hover::after {
+  background: transparent;
+}
 .splitter-badge {
   position: absolute;
   top: 50%;

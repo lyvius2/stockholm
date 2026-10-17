@@ -71,6 +71,14 @@ export function MainShell({ user }: { readonly user: ApiUser | null }) {
   }, [user])
   // 구분선을 끄는 동안은 미리보기 값으로 그리고, 놓으면 설정에 저장됨
   const layout = useLayoutViewStore((s) => s.view)
+  const isLayoutLoaded = useLayoutViewStore((s) => s.isLoaded)
+  const isLayoutLoadFailed = useLayoutViewStore((s) => s.isLoadFailed)
+  // 설정을 읽기 전의 변경은 저장되지 않고 늦은 응답에 덮이므로 읽을 때까지 구분선을 잠금
+  const splitterLock = isLayoutLoadFailed
+    ? '배치 설정을 읽지 못해 비율을 저장할 수 없습니다'
+    : isLayoutLoaded
+      ? undefined
+      : '배치 설정을 읽는 중'
   const [preview, setPreview] = useState<Partial<Record<AreaRatioKey, number>>>({})
   const ratio = (key: AreaRatioKey) => preview[key] ?? layout[key]
   function splitter(key: AreaRatioKey, orientation: 'vertical' | 'horizontal', label: string) {
@@ -88,6 +96,7 @@ export function MainShell({ user }: { readonly user: ApiUser | null }) {
           void commitAreaRatio(key, percent)
         }}
         onReset={() => void resetAreaRatio(key)}
+        disabledReason={splitterLock}
       />
     )
   }

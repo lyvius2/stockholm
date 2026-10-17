@@ -6,6 +6,8 @@ export interface UserSettingState<T extends object> {
   readonly view: T
   /** 데몬에서 한 번 읽었는지. 읽기 전에는 기본값으로 그리되 저장은 미룸. */
   readonly isLoaded: boolean
+  /** 읽기가 실패했는지. 화면은 저장할 수 없는 상태임을 보이고 조작을 잠글 수 있음. */
+  readonly isLoadFailed: boolean
   /** 로그인 한 번이 한 세대. reset 마다 올라가 이전 사용자의 늦은 응답·저장을 버림. */
   readonly generation: number
   load(client?: Client): Promise<void>
@@ -55,6 +57,7 @@ export function createUserSettingStore<T extends object>(
     return {
       view: spec.defaultValue,
       isLoaded: false,
+      isLoadFailed: false,
       generation: 0,
       load: async (client = localClient) => {
         const generation = get().generation
@@ -62,9 +65,10 @@ export function createUserSettingStore<T extends object>(
           const view = await spec.fetch(client)
           // 읽는 동안 로그아웃·재로그인했으면 이전 사용자의 설정이라 버림
           if (get().generation !== generation) return
-          set({ view, isLoaded: true })
+          set({ view, isLoaded: true, isLoadFailed: false })
         } catch {
           // 못 읽으면 기본값으로 그림. 저장은 isLoaded 가 false 라 하지 않음
+          if (get().generation === generation) set({ isLoadFailed: true })
         }
       },
       change: async (partial, client = localClient) => {
@@ -76,6 +80,7 @@ export function createUserSettingStore<T extends object>(
         set((state) => ({
           view: spec.defaultValue,
           isLoaded: false,
+          isLoadFailed: false,
           generation: state.generation + 1,
         })),
     }

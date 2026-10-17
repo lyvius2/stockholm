@@ -15,6 +15,8 @@ export const DRAWER_SIDE: Record<DrawerKind, DrawerSide> = {
 interface DrawersState {
   /** 열린 서랍. 나중에 연 것이 뒤에 옴(Esc 는 뒤에서부터 닫음). */
   readonly open: readonly DrawerKind[]
+  /** 끄는 동안의 폭(%). 배치 계산도 이것을 먼저 봐야 경계가 포인터를 따라감. */
+  readonly previewWidths: Readonly<Partial<Record<DrawerKind, number>>>
   /** 한쪽을 열면 반대쪽은 모두 닫힘(좌우 배타). 같은 쪽은 겹쳐 열림. */
   openDrawer(kind: DrawerKind): void
   closeDrawer(kind: DrawerKind): void
@@ -22,6 +24,7 @@ interface DrawersState {
   /** 가장 나중에 연 서랍 하나를 닫음. 열린 것이 없으면 false. */
   closeTopmost(): boolean
   closeAll(): void
+  setPreviewWidth(kind: DrawerKind, percent: number | null): void
   reset(): void
 }
 
@@ -30,6 +33,7 @@ interface DrawersState {
  */
 export const useDrawersStore = create<DrawersState>((set, get) => ({
   open: [],
+  previewWidths: {},
   openDrawer: (kind) =>
     set((state) => {
       if (state.open.includes(kind)) return state
@@ -48,7 +52,14 @@ export const useDrawersStore = create<DrawersState>((set, get) => ({
     return true
   },
   closeAll: () => set({ open: [] }),
-  reset: () => set({ open: [] }),
+  setPreviewWidth: (kind, percent) =>
+    set((state) => {
+      const previewWidths = { ...state.previewWidths }
+      if (percent === null) delete previewWidths[kind]
+      else previewWidths[kind] = percent
+      return { previewWidths }
+    }),
+  reset: () => set({ open: [], previewWidths: {} }),
 }))
 
 export function useIsDrawerOpen(kind: DrawerKind): boolean {
@@ -58,6 +69,9 @@ export function useIsDrawerOpen(kind: DrawerKind): boolean {
 /** 그 쪽에 열린 서랍들의 폭 합(%). 네 영역을 얼마나 밀어낼지 정함. */
 export function useOpenWidth(side: DrawerSide): number {
   const open = useDrawersStore((s) => s.open)
+  const previews = useDrawersStore((s) => s.previewWidths)
   const widths = useLayoutViewStore((s) => s.view.drawers)
-  return open.filter((k) => DRAWER_SIDE[k] === side).reduce((sum, k) => sum + widths[k], 0)
+  return open
+    .filter((k) => DRAWER_SIDE[k] === side)
+    .reduce((sum, k) => sum + (previews[k] ?? widths[k]), 0)
 }

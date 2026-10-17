@@ -41,4 +41,33 @@ describe('Splitter', () => {
     fireEvent.doubleClick(handle)
     expect(onReset).toHaveBeenCalledTimes(1)
   })
+
+  it('잠긴 구분선은 끌거나 더블클릭해도 아무것도 하지 않고 이유를 보임', () => {
+    const onPreview = vi.fn()
+    const onReset = vi.fn()
+    render(
+      <div>
+        <Splitter
+          orientation="horizontal"
+          label="차트·주문 구분선"
+          value={70}
+          min={25}
+          max={75}
+          defaultValue={70}
+          onPreview={onPreview}
+          onCommit={vi.fn()}
+          onReset={onReset}
+          disabledReason="배치 설정을 읽는 중"
+        />
+      </div>,
+    )
+    const handle = screen.getByRole('separator', { name: '차트·주문 구분선' })
+    expect(handle.getAttribute('aria-disabled')).toBe('true')
+    expect(handle.getAttribute('title')).toBe('배치 설정을 읽는 중')
+    fireEvent.pointerDown(handle, { pointerId: 1, clientY: 100 })
+    fireEvent.pointerMove(handle, { clientY: 200 })
+    fireEvent.doubleClick(handle)
+    expect(onPreview).not.toHaveBeenCalled()
+    expect(onReset).not.toHaveBeenCalled()
+  })
 })
