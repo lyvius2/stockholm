@@ -235,3 +235,4 @@ protocol/
 | 2026-10-13 | F16 자산 모달: `core/domain/asset/Assets(AssetGroup·AssetTotals)`, `adapter/in/web/asset/AssetController(AssetTotalsDto)`. desktop `features/asset/{AssetModal,useAssetConsent}`, `shared/{openExternal, format/instant}` |
 | 2026-10-15 | 조회 제한 모드(F19): desktop `features/restricted/{restrictedMode,RestrictedNotice,TossKeyModal}`, `features/setup/tossKind` |
 | 2026-10-17 | 배치 설정: `core/domain/account/LayoutView(Drawer)`, `core/usecase/ChartViewUseCase(LayoutViewSettingUseCase)`, `adapter/in/web/session/LayoutViewController`. desktop `data/store/layoutView`, `layout/Splitter` |
+| 2026-10-17 | 조건주문 탭(F1): desktop `features/order/{ConditionalOrderPanel,ConditionalOrderForm,ConditionalOrderList,conditionalLabels}` |

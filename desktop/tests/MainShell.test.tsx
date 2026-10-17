@@ -8,6 +8,10 @@ import { useStreamStore } from '@renderer/data/stream/store'
 import { MainShell } from '@renderer/layout/MainShell'
 import { installBridge, ok, status } from './support/bridge'
 
+// 종목이 정해지면 차트가 실제 라이브러리를 부르므로 캔버스 없는 가짜로 바꿈
+const { fakeLightweightCharts } = await vi.hoisted(() => import('./support/fakeLightweightCharts'))
+vi.mock('lightweight-charts', () => fakeLightweightCharts())
+
 const walter: ApiUser = {
   userId: 'u_1',
   displayName: '월터',
@@ -135,9 +139,15 @@ describe('MainShell 세션 수명주기', () => {
     expect(screen.queryByRole('complementary')).toBeNull()
   })
 
-  it('로그인 동안 스트림을 열고, main 이 세션 종료를 알리면 비우고 로그인 모달로 감', async () => {
+  it('로그인 동안 스트림을 열고, main 이 세션 종료를 알리면 비우고 로그인 모달로 가며 DOM 에 직전 사용자 데이터가 남지 않음', async () => {
     const bridge = installBridge(({ path }) =>
-      path === '/session/users' ? ok([walter]) : status(404),
+      path === '/session/users'
+        ? ok([walter])
+        : path === '/session/start-stock'
+          ? ok({ symbol: { market: 'KR', code: '005930' }, reason: 'DEFAULT' })
+          : path.startsWith('/stocks/')
+            ? ok({ name: '삼성전자' })
+            : status(404),
     )
     let sessionEnded: (() => void) | null = null
     vi.mocked(bridge.session.onEnded).mockImplementation((listener) => {
@@ -153,13 +163,29 @@ describe('MainShell 세션 수명주기', () => {
     )
     expect(screen.queryByRole('dialog', { name: '로그인' })).toBeNull()
     expect(bridge.stream.subscribe).toHaveBeenCalledWith([])
+    expect(await screen.findByText('삼성전자 · 005930')).toBeDefined()
+    expect(screen.getByRole('button', { name: '👤 월터' })).toBeDefined()
 
     act(() => useStreamStore.getState().setConnection('open'))
+    act(() => {
+      useStreamStore.getState().applyMessages([
+        {
+          type: 'quote',
+          symbol: { market: 'KR', code: '005930' },
+          quote: { last: { amount: '74300', currency: 'KRW' }, asOf: '2026-10-17T01:00:00Z' },
+        },
+      ])
+    })
     act(() => (sessionEnded as (() => void) | null)?.())
 
     expect(useSessionStore.getState().user).toBeNull()
     expect(await screen.findByRole('dialog', { name: '로그인' })).toBeDefined()
     expect(bridge.stream.close).toHaveBeenCalledTimes(1)
     expect(useStreamStore.getState().connection).toBe('closed')
+    // 흐려진 배경에 직전 사용자의 이름·종목·시세가 남지 않음(로그인 모달의 사용자 목록은 공개 요약이라 예외)
+    expect(screen.queryByText('삼성전자 · 005930')).toBeNull()
+    expect(screen.queryByRole('button', { name: '👤 월터' })).toBeNull()
+    expect(document.body.textContent).not.toContain('74,300')
+    expect(useStreamStore.getState().quotes).toEqual({})
   })
 })

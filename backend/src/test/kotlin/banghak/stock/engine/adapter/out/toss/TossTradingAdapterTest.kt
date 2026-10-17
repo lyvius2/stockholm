@@ -3,6 +3,7 @@ package banghak.stock.engine.adapter.out.toss
 import banghak.stock.core.domain.account.CredentialKind
 import banghak.stock.core.domain.account.SecretKey
 import banghak.stock.core.domain.account.SecretValue
+import banghak.stock.core.domain.error.BrokerAccessDeniedException
 import banghak.stock.core.domain.error.BrokerUnavailableException
 import banghak.stock.core.domain.error.InvalidValueException
 import banghak.stock.core.domain.error.OrderRejectedException
@@ -284,7 +285,7 @@ class TossTradingAdapterTest {
     }
 
     @Test
-    @DisplayName("같은 주문 처리 중(409)·5xx 는 결과 모름, 반대 방향 미체결(409)·422 는 거부, 429 는 주문 안 됨")
+    @DisplayName("같은 주문 처리 중(409)·5xx 는 결과 모름, 반대 방향 미체결(409)·422 는 거부, 429 는 주문 안 됨, 403 은 접속 거부")
     fun classifiesOrderFailures() {
         val cases =
             listOf(
@@ -293,6 +294,7 @@ class TossTradingAdapterTest {
                 Triple(409, "opposite-pending-order-exists", OrderRejectedException::class.java),
                 Triple(422, "insufficient-buying-power", OrderRejectedException::class.java),
                 Triple(429, "rate-limit-exceeded", BrokerUnavailableException::class.java),
+                Triple(403, "forbidden", BrokerAccessDeniedException::class.java),
             )
         for ((status, code, expected) in cases) {
             error(post(urlPathEqualTo("/api/v1/orders")), status, code, "null")

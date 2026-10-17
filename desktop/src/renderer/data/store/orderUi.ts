@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { create } from 'zustand'
 import { closeOtherModals, registerModalCloser } from './modalExclusion'
+import type { ApiConditionalOrderRequest } from '@renderer/generated/api-conditional-order-request'
 import type { ApiOrderAmendment } from '@renderer/generated/api-order-amendment'
 import type { ApiOrderListing } from '@renderer/generated/api-order-listing'
 import type { ApiOrderRequest } from '@renderer/generated/api-order-request'
@@ -29,7 +30,14 @@ export interface PendingCancel {
   readonly brokerOrderId: string
   readonly state: PendingState
 }
-export type PendingChange = PendingPlace | PendingAmend | PendingCancel
+/** 조건주문 등록·수정. 보내는 동안 다른 모달을 막는 데만 쓰고, 결과 모름은 모달 안에서 같은 키로 확인함. */
+export interface PendingConditional {
+  readonly kind: 'conditional'
+  readonly key: string
+  readonly request: ApiConditionalOrderRequest
+  readonly state: PendingState
+}
+export type PendingChange = PendingPlace | PendingAmend | PendingCancel | PendingConditional
 
 /** 한 번에 하나만 열리는 모달(주문·정정·취소 확인). */
 export type ActiveModal =
