@@ -11,7 +11,12 @@ import { tradingApi } from '@renderer/data/api/trading'
 import { ApiError } from '@renderer/data/client/Client'
 import { localClient } from '@renderer/data/client/LocalClient'
 import type { StreamSymbol } from '@renderer/data/stream/MarketStream'
-import { pendingKey, useOrderUiStore, type OrderSide } from '@renderer/data/store/orderUi'
+import {
+  pendingKey,
+  useOrderUiStore,
+  type OrderSide,
+  type PendingConditional,
+} from '@renderer/data/store/orderUi'
 import { formatDecimal, formatMoney } from '@renderer/shared/format/decimal'
 import { newUlid } from '@renderer/shared/id/ulid'
 import { CONDITIONAL_TYPE_LABEL, PLACEMENT_STATE_LABEL } from './conditionalLabels'
@@ -19,8 +24,9 @@ import { CONDITIONAL_TYPE_LABEL, PLACEMENT_STATE_LABEL } from './conditionalLabe
 /** 만료일 기본값: 오늘(KST)부터 30일 뒤. 토스 문서에 상한이 없어 사용자가 고치게 둠 [제안]. */
 export const DEFAULT_EXPIRY_DAYS = 30
 
+/** 방향 '' 은 아직 고르지 않음. 조회에 방향이 없는 SINGLE 을 수정할 때만 생김. */
 interface LegInput {
-  readonly side: Side
+  readonly side: Side | ''
   readonly triggerPrice: string
   readonly orderPrice: string
 }
@@ -31,6 +37,8 @@ interface ConditionalOrderFormProps {
   readonly side: OrderSide
   /** 수정할 조건주문. 있으면 폼이 그 값으로 채워지고 등록 대신 수정을 보냄. */
   readonly amendTarget: ApiConditionalOrder | null
+  /** 이 종목에 보내는 중·결과 모름 요청이 있으면 그 요청으로 폼을 채우고 같은 키로만 다시 보냄. */
+  readonly pending: PendingConditional | undefined
   readonly onCancelAmend: () => void
   readonly onChanged: () => void
 }
@@ -40,7 +48,7 @@ interface Confirmation {
   readonly notes: readonly string[]
 }
 
-const SIDE_LABEL: Record<Side, string> = { BUY: '매수', SELL: '매도' }
+const SIDE_LABEL: Record<Side | '', string> = { BUY: '매수', SELL: '매도', '': '방향 미선택' }
 const EMPTY_LEG = (side: Side): LegInput => ({ side, triggerPrice: '', orderPrice: '' })
 
 function kstToday(): string {
@@ -60,11 +68,20 @@ function sidesFor(type: ConditionalType, single: Side): readonly [Side, Side] {
   return [single, 'SELL']
 }
 
-function legOf(record: ApiConditionalOrder['first'] | null, fallback: Side): LegInput {
+// 토스 조회에는 매매 방향이 없음. 타입이 방향을 정하는 OCO·OTO 는 그대로 쓰고, SINGLE 은 사람이 고르게 비워 둠
+function legOf(record: ApiConditionalOrder['first'] | null, side: Side | ''): LegInput {
   return {
-    side: fallback,
+    side,
     triggerPrice: record?.triggerPrice?.amount ?? '',
     orderPrice: record?.orderPrice?.amount ?? '',
+  }
+}
+
+function legFromRequest(leg: ApiConditionLeg | undefined, side: Side | ''): LegInput {
+  return {
+    side: leg?.side ?? side,
+    triggerPrice: leg?.triggerPrice.amount ?? '',
+    orderPrice: leg?.orderPrice.amount ?? '',
   }
 }
 
@@ -79,32 +96,49 @@ export function ConditionalOrderForm({
   symbol,
   side,
   amendTarget,
+  pending,
   onCancelAmend,
   onChanged,
 }: ConditionalOrderFormProps) {
   const currency = symbol.market === 'KR' ? 'KRW' : 'USD'
-  const initialType: ConditionalType = amendTarget?.type ?? 'SINGLE'
+  // 폼의 초기값: 결과를 모르는 요청이 있으면 그 요청, 수정이면 조회 값, 아니면 빈 폼
+  const resumed = pending?.request
+  const initialType: ConditionalType = resumed?.type ?? amendTarget?.type ?? 'SINGLE'
   const initialSides = sidesFor(initialType, side)
+  const amendTargetId = pending?.amendTargetId ?? amendTarget?.conditionalOrderId ?? null
+  const isAmend = amendTargetId !== null
+  // SINGLE 수정은 조회에 방향이 없어 사람이 골라야 함
+  const singleAmendSide: Side | '' = isAmend && initialType === 'SINGLE' ? '' : initialSides[0]
   const [type, setType] = useState<ConditionalType>(initialType)
-  const [quantity, setQuantity] = useState(amendTarget?.quantity ?? '')
+  const [quantity, setQuantity] = useState(resumed?.quantity ?? amendTarget?.quantity ?? '')
   const [expireDate, setExpireDate] = useState(
-    amendTarget?.expireDate ?? plusDays(kstToday(), DEFAULT_EXPIRY_DAYS),
+    resumed?.expireDate ?? amendTarget?.expireDate ?? plusDays(kstToday(), DEFAULT_EXPIRY_DAYS),
   )
-  const [first, setFirst] = useState<LegInput>(
-    amendTarget ? legOf(amendTarget.first, initialSides[0]) : EMPTY_LEG(initialSides[0]),
+  const [first, setFirst] = useState<LegInput>(() =>
+    resumed
+      ? legFromRequest(resumed.first, singleAmendSide)
+      : amendTarget
+        ? legOf(amendTarget.first, singleAmendSide)
+        : EMPTY_LEG(initialSides[0]),
   )
-  const [second, setSecond] = useState<LegInput>(
-    amendTarget ? legOf(amendTarget.second, initialSides[1]) : EMPTY_LEG(initialSides[1]),
+  const [second, setSecond] = useState<LegInput>(() =>
+    resumed
+      ? legFromRequest(resumed.second, initialSides[1])
+      : amendTarget
+        ? legOf(amendTarget.second, initialSides[1])
+        : EMPTY_LEG(initialSides[1]),
   )
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<{ text: string; isLocking: boolean } | null>(null)
   const [result, setResult] = useState<ApiConditionalOrderPlacement | null>(null)
-  const [unresolved, setUnresolved] = useState<ApiConditionalOrderRequest | null>(null)
-  const submissionKey = useRef<string | null>(null)
+  // 결과 모름은 store 에 있고, 폼은 그 요청을 같은 키로만 다시 보냄
+  const unresolved = pending?.state === 'unresolved' ? pending.request : null
+  const isSendingElsewhere = pending?.state === 'sending' && !busy
+  const submissionKey = useRef<string | null>(resumed?.clientOrderId ?? null)
 
   const hasSecond = type !== 'SINGLE'
-  const isInputLocked = busy || result !== null || unresolved !== null
+  const isInputLocked = busy || isSendingElsewhere || result !== null || unresolved !== null
   const isSubmitLocked = isInputLocked || error?.isLocking === true
 
   function changeType(next: ConditionalType) {
@@ -122,6 +156,7 @@ export function ConditionalOrderForm({
   }
 
   function validate(): string | null {
+    if (first.side === '') return 'SINGLE 조건의 매매 방향을 고르세요(조회 결과에는 방향이 없음)'
     if (!/^\d+$/.test(quantity.trim()) || /^0+$/.test(quantity.trim()))
       return '수량은 1주 이상 정수여야 합니다'
     if (!/^\d{4}-\d{2}-\d{2}$/.test(expireDate)) return '만료일은 YYYY-MM-DD 꼴이어야 합니다'
@@ -138,7 +173,8 @@ export function ConditionalOrderForm({
   function buildRequest(confirmedRules: string[] = []): ApiConditionalOrderRequest {
     submissionKey.current ??= newUlid()
     const toLeg = (leg: LegInput): ApiConditionLeg => ({
-      side: leg.side,
+      // validate 가 먼저 막으므로 여기서 '' 은 오지 않음
+      side: leg.side === '' ? 'SELL' : leg.side,
       triggerPrice: { amount: leg.triggerPrice.trim(), currency },
       orderPrice: { amount: leg.orderPrice.trim(), currency },
     })
@@ -172,26 +208,26 @@ export function ConditionalOrderForm({
 
   async function send(request: ApiConditionalOrderRequest) {
     const key = pendingKey('conditional', request.clientOrderId)
-    useOrderUiStore.getState().begin({ kind: 'conditional', key, request, state: 'sending' })
+    useOrderUiStore
+      .getState()
+      .begin({ kind: 'conditional', key, request, amendTargetId, state: 'sending' })
     setBusy(true)
     setError(null)
     try {
       const api = tradingApi(localClient)
       const placement =
-        amendTarget === null
+        amendTargetId === null
           ? await api.registerConditional(request)
-          : await api.amendConditional(amendTarget.conditionalOrderId, request)
+          : await api.amendConditional(amendTargetId, request)
       useOrderUiStore.getState().resolve(key)
       submissionKey.current = null
-      setUnresolved(null)
       setConfirmation(null)
       setResult(placement)
       onChanged()
     } catch (e) {
-      // 데몬이 답했으면 요청은 기록돼 있으므로 보내는 중 상태를 풂. 답이 없으면 같은 키로만 다시 확인함
-      useOrderUiStore.getState().resolve(key)
       if (!(e instanceof ApiError)) {
-        setUnresolved(request)
+        // 데몬이 받았는지 모름. store 에 남겨 탭 전환·모달 닫힘 뒤에도 같은 키로만 다시 확인함
+        useOrderUiStore.getState().markUnresolved(key)
         setConfirmation(null)
         setError({
           text: '응답을 받지 못했습니다. 등록됐을 수 있으니 같은 요청으로 결과를 확인하세요.',
@@ -199,10 +235,13 @@ export function ConditionalOrderForm({
         })
         return
       }
-      setUnresolved(null)
+      // 데몬이 답했으면 요청은 나가지 않았거나 기록돼 있으므로 보내는 중 상태를 풂
+      useOrderUiStore.getState().resolve(key)
       if (e.status === 428 && e.code === 'ConfirmationRequiredException') {
         setConfirmation({ request, notes: e.details.notes ?? [] })
       } else if (e.code === 'GuardrailViolationException') {
+        // 확인 창을 닫아 같은 요청이 다시 나가지 않게 함. 입력을 고치면 잠금이 풀림
+        setConfirmation(null)
         setError({
           text: `가드레일이 막았습니다: ${(e.details.violations ?? [e.message]).join(' · ')}`,
           isLocking: true,
@@ -215,12 +254,17 @@ export function ConditionalOrderForm({
     }
   }
 
-  const actionLabel = amendTarget === null ? '조건주문 등록' : '조건주문 수정'
+  const actionLabel = isAmend ? '조건주문 수정' : '조건주문 등록'
   return (
     <div className="conditional-form" aria-label={actionLabel}>
-      {amendTarget !== null && (
+      {isAmend && (
         <p className="small" role="status">
-          조건주문 {amendTarget.conditionalOrderId} 수정 중 · 토스는 수정에 새 번호를 발급함
+          조건주문 {amendTargetId} 수정 중 · 토스는 수정에 새 번호를 발급함
+        </p>
+      )}
+      {isSendingElsewhere && (
+        <p className="small" role="status">
+          조건주문 요청을 보내는 중입니다. 결과가 올 때까지 기다리세요
         </p>
       )}
       <div className="order-form">
@@ -228,7 +272,7 @@ export function ConditionalOrderForm({
           <span className="field-label">타입</span>
           <select
             value={type}
-            disabled={isInputLocked || amendTarget !== null}
+            disabled={isInputLocked || isAmend}
             onChange={(e) => changeType(e.target.value as ConditionalType)}
           >
             {(Object.keys(CONDITIONAL_TYPE_LABEL) as ConditionalType[]).map((option) => (
@@ -328,7 +372,7 @@ export function ConditionalOrderForm({
             </ul>
           )}
           <div className="actions">
-            <button type="button" disabled={busy} onClick={confirmAndSend}>
+            <button type="button" disabled={isSubmitLocked} onClick={confirmAndSend}>
               {confirmation.notes.length > 0 ? `확인하고 ${actionLabel}` : actionLabel}
             </button>
             <button type="button" disabled={busy} onClick={() => setConfirmation(null)}>
@@ -343,14 +387,14 @@ export function ConditionalOrderForm({
           <button type="button" className="primary" disabled={isSubmitLocked} onClick={submit}>
             {actionLabel}
           </button>
-          {amendTarget !== null && (
+          {isAmend && (
             <button type="button" disabled={busy} onClick={onCancelAmend}>
               수정 취소
             </button>
           )}
         </div>
       )}
-      {result !== null && amendTarget !== null && (
+      {result !== null && isAmend && (
         <div className="actions">
           <button type="button" onClick={onCancelAmend}>
             새 조건주문
@@ -394,8 +438,9 @@ function LegFields({
             value={leg.side}
             disabled={disabled || !canChooseSide}
             aria-label={`${title} 방향`}
-            onChange={(e) => onChange({ ...leg, side: e.target.value as Side })}
+            onChange={(e) => onChange({ ...leg, side: e.target.value as Side | '' })}
           >
+            {leg.side === '' && <option value="">방향 선택</option>}
             <option value="BUY">매수</option>
             <option value="SELL">매도</option>
           </select>

@@ -42,10 +42,11 @@ export function ActiveOrderModal() {
   if (active.kind === 'order') {
     return (
       <PlaceOrder
-        key={`${active.side}:${symbolKey(active.symbol)}:${active.resume?.key ?? ''}`}
+        key={`${active.side}:${symbolKey(active.symbol)}:${active.resume?.key ?? ''}:${active.resumeConditional?.key ?? ''}`}
         symbol={active.symbol}
         side={active.side}
         resume={active.resume}
+        initialTab={active.resumeConditional === undefined ? 'plain' : 'conditional'}
         onClose={close}
         onPlaced={refreshOrders}
       />
@@ -69,12 +70,14 @@ function PlaceOrder({
   symbol,
   side,
   resume,
+  initialTab,
   onClose,
   onPlaced,
 }: {
   readonly symbol: StreamSymbol
   readonly side: OrderSide
   readonly resume: PendingPlace | undefined
+  readonly initialTab: 'plain' | 'conditional'
   readonly onClose: () => void
   readonly onPlaced: () => void
 }) {
@@ -91,6 +94,7 @@ function PlaceOrder({
       side={side}
       ticket={ticket.data ?? null}
       resume={resume}
+      initialTab={initialTab}
       onClose={onClose}
       onPlaced={() => {
         void queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.ticket(symbol) })

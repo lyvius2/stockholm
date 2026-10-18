@@ -19,6 +19,8 @@ export const conditionalOrdersQueryKey = (symbol: StreamSymbol) =>
 
 interface ConditionalOrderListProps {
   readonly symbol: StreamSymbol
+  /** 보내는 중·결과 모름 요청이 있으면 수정 대상을 바꿀 수 없음. */
+  readonly isAmendLocked: boolean
   readonly onAmend: (order: ApiConditionalOrder) => void
 }
 
@@ -26,7 +28,11 @@ interface ConditionalOrderListProps {
  * 이 종목의 열린 조건주문(토스 앱에서 등록한 것도 보임)과 수정·취소.
  * 취소는 가드레일 없이 확인 한 번. 결과를 모르면 데몬이 "확인 중"으로 돌려주고 목록으로 확정됨.
  */
-export function ConditionalOrderList({ symbol, onAmend }: ConditionalOrderListProps) {
+export function ConditionalOrderList({
+  symbol,
+  isAmendLocked,
+  onAmend,
+}: ConditionalOrderListProps) {
   const queryClient = useQueryClient()
   const orders = useQuery({
     queryKey: conditionalOrdersQueryKey(symbol),
@@ -83,7 +89,7 @@ export function ConditionalOrderList({ symbol, onAmend }: ConditionalOrderListPr
             <button
               type="button"
               className="link"
-              disabled={busy}
+              disabled={busy || isAmendLocked}
               onClick={() => onAmend(order)}
               aria-label={`조건주문 ${order.conditionalOrderId} 수정`}
             >

@@ -9,6 +9,7 @@ import type { StreamSymbol } from '@renderer/data/stream/MarketStream'
 import { useLiveQuote } from '@renderer/data/stream/useLivePrices'
 import {
   pendingKey,
+  useIsSending,
   useOrderUiStore,
   type OrderSide,
   type PendingPlace,
@@ -25,6 +26,8 @@ interface OrderModalProps {
   readonly ticket: ApiOrderTicket | null
   /** 응답을 못 받았던 요청을 이어서 확인할 때. 같은 멱등 키만 씀. */
   readonly resume?: PendingPlace | undefined
+  /** 결과를 모르는 조건주문을 이어서 확인할 때 조건주문 탭으로 엶. */
+  readonly initialTab?: 'plain' | 'conditional' | undefined
   readonly onClose: () => void
   readonly onPlaced: (placement: ApiOrderPlacement) => void
 }
@@ -58,10 +61,20 @@ const STATE_LABEL: Record<ApiOrderPlacement['state'], string> = {
  * 즉시 주문도 가드레일을 우회하지 못함: 데몬이 확인을 요구하면(428) 확인 창이 뜨고 같은 멱등 키로 다시 냄.
  * 보내는 중·결과 모름 요청은 모달 밖 store 에 남아 모달이 닫혀도 같은 키로만 확인함.
  */
-export function OrderModal({ symbol, side, ticket, resume, onClose, onPlaced }: OrderModalProps) {
+export function OrderModal({
+  symbol,
+  side,
+  ticket,
+  resume,
+  initialTab = 'plain',
+  onClose,
+  onPlaced,
+}: OrderModalProps) {
   const live = useLiveQuote(symbol)
   // 일반 주문과 조건주문(F1 조건 주문 탭)은 같은 모달의 두 탭. 결과 모름을 이어서 확인할 때는 일반 탭
-  const [tab, setTab] = useState<'plain' | 'conditional'>('plain')
+  const [tab, setTab] = useState<'plain' | 'conditional'>(initialTab)
+  // 보내는 동안 탭을 바꾸면 폼이 내려가 멱등 키·전송 상태를 잃으므로 탭을 잠금
+  const isSending = useIsSending()
   const currency = symbol.market === 'KR' ? 'KRW' : 'USD'
   const [price, setPrice] = useState('')
   const [quantity, setQuantity] = useState(resume?.request.quantity ?? '')
@@ -143,6 +156,8 @@ export function OrderModal({ symbol, side, ticket, resume, onClose, onPlaced }: 
       if (e.status === 428 && e.code === 'ConfirmationRequiredException') {
         setConfirmation({ request, notes: e.details.notes ?? [] })
       } else if (e.code === 'GuardrailViolationException') {
+        // 확인 창을 닫아 같은 요청이 다시 나가지 않게 함. 입력을 고치면 잠금이 풀림
+        setConfirmation(null)
         setError({
           text: `가드레일이 막았습니다: ${(e.details.violations ?? [e.message]).join(' · ')}`,
           isLocking: true,
@@ -221,6 +236,7 @@ export function OrderModal({ symbol, side, ticket, resume, onClose, onPlaced }: 
         <button
           type="button"
           role="tab"
+          disabled={isSending}
           aria-selected={tab === 'plain'}
           className={tab === 'plain' ? 'active' : undefined}
           onClick={() => setTab('plain')}
@@ -230,6 +246,7 @@ export function OrderModal({ symbol, side, ticket, resume, onClose, onPlaced }: 
         <button
           type="button"
           role="tab"
+          disabled={isSending}
           aria-selected={tab === 'conditional'}
           className={tab === 'conditional' ? 'active' : undefined}
           onClick={() => setTab('conditional')}
@@ -358,7 +375,7 @@ export function OrderModal({ symbol, side, ticket, resume, onClose, onPlaced }: 
               </ul>
             )}
             <div className="actions">
-              <button type="button" disabled={busy} onClick={confirmAndSend}>
+              <button type="button" disabled={isSubmitLocked} onClick={confirmAndSend}>
                 {confirmation.notes.length > 0 ? '확인하고 주문' : `${label} 주문`}
               </button>
               <button type="button" disabled={busy} onClick={() => setConfirmation(null)}>

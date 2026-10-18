@@ -39,24 +39,52 @@ const openOrders: ApiConditionalOrders = {
   nextCursor: null,
 }
 
+const singleOrder: ApiConditionalOrders = {
+  conditionalOrders: [
+    {
+      conditionalOrderId: 'S-1',
+      createdAt: '2026-10-17T00:00:00Z',
+      expireDate: '2026-11-16',
+      kind: 'LIMIT',
+      quantity: '1',
+      status: 'WATCHING',
+      symbol: samsung,
+      type: 'SINGLE',
+      first: {
+        isPriceTrigger: true,
+        status: 'WATCHING',
+        triggeredOrderId: null,
+        triggerPrice: { amount: '72000', currency: 'KRW' },
+        orderPrice: { amount: '72100', currency: 'KRW' },
+      },
+      second: null,
+    },
+  ],
+  nextCursor: null,
+}
+
 describe('조건주문 탭', () => {
   const requests: ApiRequest[] = []
-  let registerReply: (body: ApiConditionalOrderRequest) => ReturnType<typeof ok>
+  let registerReply: (
+    body: ApiConditionalOrderRequest,
+  ) => ReturnType<typeof ok> | Promise<ReturnType<typeof ok>>
+  let listReply: ApiConditionalOrders
 
   beforeEach(() => {
     requests.length = 0
     useOrderUiStore.getState().reset()
     useStreamStore.getState().reset()
+    listReply = openOrders
     registerReply = () => ok({ clientOrderId: 'x', state: 'REGISTERED', conditionalOrderId: 'C-9' })
     installBridge((request) => {
       requests.push(request)
       if (request.method === 'GET' && request.path.startsWith('/conditional-orders'))
-        return ok(openOrders)
+        return ok(listReply)
       if (request.method === 'POST' && request.path === '/conditional-orders')
         return registerReply(request.body as ApiConditionalOrderRequest)
       if (request.method === 'POST' && request.path === '/conditional-orders/C-1/cancel')
         return ok({ state: 'CANCELED' })
-      if (request.method === 'POST' && request.path === '/conditional-orders/C-1/amend')
+      if (request.method === 'POST' && request.path.endsWith('/amend'))
         return ok({ clientOrderId: 'y', state: 'REGISTERED', conditionalOrderId: 'C-2' })
       return status(404)
     })
@@ -179,5 +207,80 @@ describe('조건주문 탭', () => {
       ?.body as ApiConditionalOrderRequest
     expect(body.first.triggerPrice.amount).toBe('81000')
     expect(body.expireDate).toBe('2026-11-16')
+  })
+
+  it('보내는 동안 탭이 잠기고, 응답이 없으면 탭을 오가도 같은 멱등 키로만 다시 보냄', async () => {
+    let release: () => void = () => undefined
+    const held = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    let calls = 0
+    registerReply = async () => {
+      calls += 1
+      if (calls === 1) {
+        await held
+        throw new Error('IPC 끊김')
+      }
+      return ok({ clientOrderId: 'x', state: 'REGISTERED', conditionalOrderId: 'C-9' })
+    }
+    renderConditional()
+    fillOco()
+    fireEvent.click(screen.getByRole('button', { name: '조건주문 등록' }))
+    fireEvent.click(screen.getByRole('button', { name: '조건주문 등록' }))
+    await waitFor(() => expect(calls).toBe(1))
+    expect(screen.getByRole('tab', { name: '일반 주문' })).toHaveProperty('disabled', true)
+
+    release()
+    expect((await screen.findByRole('alert')).textContent).toContain('응답을 받지 못했습니다')
+    expect(screen.getByRole('tab', { name: '일반 주문' })).toHaveProperty('disabled', false)
+    fireEvent.click(screen.getByRole('tab', { name: '일반 주문' }))
+    fireEvent.click(screen.getByRole('tab', { name: '조건주문' }))
+    // 돌아와도 새 폼이 아니라 결과를 모르는 요청이 그대로 보이고 등록 버튼은 없음
+    expect(screen.queryByRole('button', { name: '조건주문 등록' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '같은 요청으로 결과 확인' }))
+    await waitFor(() => expect(calls).toBe(2))
+    const posts = requests.filter((r) => r.method === 'POST')
+    expect((posts[1]?.body as ApiConditionalOrderRequest).clientOrderId).toBe(
+      (posts[0]?.body as ApiConditionalOrderRequest).clientOrderId,
+    )
+    expect((await screen.findByRole('status')).textContent).toContain('등록됨')
+    expect(Object.keys(useOrderUiStore.getState().pending)).toEqual([])
+  })
+
+  it('SINGLE 수정은 조회에 방향이 없어 사람이 고르기 전에는 보내지 않음', async () => {
+    listReply = singleOrder
+    renderConditional()
+    await screen.findByText('열린 조건주문 1')
+    fireEvent.click(screen.getByRole('button', { name: '조건주문 S-1 수정' }))
+    expect(screen.getByLabelText('조건 방향')).toHaveProperty('value', '')
+    fireEvent.click(screen.getByRole('button', { name: '조건주문 수정' }))
+    expect((await screen.findByRole('alert')).textContent).toContain('방향을 고르세요')
+    expect(requests.some((r) => r.path.endsWith('/amend'))).toBe(false)
+
+    fireEvent.change(screen.getByLabelText('조건 방향'), { target: { value: 'BUY' } })
+    fireEvent.click(screen.getByRole('button', { name: '조건주문 수정' }))
+    fireEvent.click(screen.getByRole('button', { name: '조건주문 수정' }))
+    await waitFor(() => expect(requests.some((r) => r.path.endsWith('/amend'))).toBe(true))
+    const body = requests.find((r) => r.path.endsWith('/amend'))?.body as ApiConditionalOrderRequest
+    expect(body.first.side).toBe('BUY')
+    expect(body.first.triggerPrice.amount).toBe('72000')
+  })
+
+  it('가드레일이 거부하면(422) 확인 창이 닫히고 등록 버튼이 잠기며, 입력을 고치면 풀림', async () => {
+    registerReply = () =>
+      status(422, {
+        code: 'GuardrailViolationException',
+        message: '위반',
+        violations: ['ConditionalHighValue: 30억원 초과'],
+      })
+    renderConditional()
+    fillOco()
+    fireEvent.click(screen.getByRole('button', { name: '조건주문 등록' }))
+    fireEvent.click(screen.getByRole('button', { name: '조건주문 등록' }))
+    expect((await screen.findByRole('alert')).textContent).toContain('ConditionalHighValue')
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+    expect(screen.getByRole('button', { name: '조건주문 등록' })).toHaveProperty('disabled', true)
+    fireEvent.change(screen.getByLabelText('수량 (주)'), { target: { value: '1' } })
+    expect(screen.getByRole('button', { name: '조건주문 등록' })).toHaveProperty('disabled', false)
   })
 })

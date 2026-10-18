@@ -30,11 +30,16 @@ export interface PendingCancel {
   readonly brokerOrderId: string
   readonly state: PendingState
 }
-/** 조건주문 등록·수정. 보내는 동안 다른 모달을 막는 데만 쓰고, 결과 모름은 모달 안에서 같은 키로 확인함. */
+/**
+ * 조건주문 등록·수정. 요청·멱등 키·수정 대상·상태를 폼 밖에 두어 탭 전환·모달 닫힘에도 잃지 않음.
+ * 데몬의 30초 확인은 같은 키만 중복 제거하므로 새 키로 다시 보내면 두 건이 됨.
+ */
 export interface PendingConditional {
   readonly kind: 'conditional'
   readonly key: string
   readonly request: ApiConditionalOrderRequest
+  /** 수정이면 원 조건주문 번호. 등록이면 null. */
+  readonly amendTargetId: string | null
   readonly state: PendingState
 }
 export type PendingChange = PendingPlace | PendingAmend | PendingCancel | PendingConditional
@@ -46,6 +51,8 @@ export type ActiveModal =
       readonly symbol: StreamSymbol
       readonly side: OrderSide
       readonly resume?: PendingPlace
+      /** 결과를 모르는 조건주문을 이어서 확인할 때. 조건주문 탭으로 열림. */
+      readonly resumeConditional?: PendingConditional
     }
   | { readonly kind: 'amend'; readonly order: ApiOrderListing; readonly resume?: PendingAmend }
   | { readonly kind: 'cancel'; readonly order: ApiOrderListing }
@@ -129,6 +136,29 @@ export function useUnresolvedPlaces(): PendingPlace[] {
     () =>
       Object.values(pending).filter(
         (p): p is PendingPlace => p.kind === 'place' && p.state === 'unresolved',
+      ),
+    [pending],
+  )
+}
+
+/** 이 종목의 보내는 중·결과 모름 조건주문 요청. 한 종목에 하나만 있음(보내는 동안 새 요청을 막음). */
+export function usePendingConditional(symbol: StreamSymbol): PendingConditional | undefined {
+  return useOrderUiStore((s) =>
+    Object.values(s.pending).find(
+      (p): p is PendingConditional =>
+        p.kind === 'conditional' &&
+        p.request.symbol.market === symbol.market &&
+        p.request.symbol.code === symbol.code,
+    ),
+  )
+}
+
+export function useUnresolvedConditionals(): PendingConditional[] {
+  const pending = useOrderUiStore((s) => s.pending)
+  return useMemo(
+    () =>
+      Object.values(pending).filter(
+        (p): p is PendingConditional => p.kind === 'conditional' && p.state === 'unresolved',
       ),
     [pending],
   )

@@ -190,6 +190,23 @@ describe('OrderModal', () => {
     expect((await screen.findByRole('status')).textContent).toContain('B-9')
   })
 
+  it('지정가 확인 뒤 가드레일이 거부하면 확인 창이 닫히고 같은 요청을 다시 낼 수 없음', async () => {
+    reply = () =>
+      status(422, {
+        code: 'GuardrailViolationException',
+        message: '위반',
+        violations: ['DailyLimit: 한도'],
+      })
+    renderModal()
+    fireEvent.change(screen.getByLabelText('수량 (주)'), { target: { value: '1' } })
+    fireEvent.click(screen.getByRole('button', { name: '지정가 매수' }))
+    fireEvent.click(screen.getByRole('button', { name: '매수 주문' }))
+    expect((await screen.findByRole('alert')).textContent).toContain('DailyLimit')
+    expect(screen.queryByRole('alertdialog', { name: '주문 확인' })).toBeNull()
+    expect(screen.getByRole('button', { name: '지정가 매수' })).toHaveProperty('disabled', true)
+    expect(placed).toHaveLength(1)
+  })
+
   it('가드레일 거부 뒤에도 입력은 열려 있어 고칠 수 있음', async () => {
     reply = () =>
       status(422, {

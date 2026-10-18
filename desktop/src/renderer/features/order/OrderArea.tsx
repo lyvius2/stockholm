@@ -7,8 +7,10 @@ import { useStockStore } from '@renderer/data/store/stock'
 import {
   useIsSending,
   useOrderUiStore,
+  useUnresolvedConditionals,
   useUnresolvedPlaces,
   type OrderSide,
+  type PendingConditional,
   type PendingPlace,
 } from '@renderer/data/store/orderUi'
 import type { StreamSymbol } from '@renderer/data/stream/MarketStream'
@@ -142,13 +144,33 @@ function OrderOf({ symbol }: { readonly symbol: StreamSymbol }) {
   )
 }
 
-/** 응답을 못 받은 주문 안내. 모달을 닫았어도 같은 멱등 키로만 결과를 확인하게 함. */
+/** 응답을 못 받은 주문·조건주문 안내. 모달을 닫았어도 같은 멱등 키로만 결과를 확인하게 함. */
 function UnresolvedPlacesBanner() {
   const unresolved = useUnresolvedPlaces()
+  const unresolvedConditionals = useUnresolvedConditionals()
   const open = useOrderUiStore((s) => s.open)
-  if (unresolved.length === 0) return null
+  if (unresolved.length === 0 && unresolvedConditionals.length === 0) return null
   return (
     <>
+      {unresolvedConditionals.map((pending) => (
+        <div key={pending.key} className="unresolved-banner" role="status">
+          <span>{describeConditional(pending)} — 결과를 모릅니다</span>
+          <span className="spacer" />
+          <button
+            type="button"
+            onClick={() =>
+              open({
+                kind: 'order',
+                symbol: pending.request.symbol,
+                side: pending.request.first.side,
+                resumeConditional: pending,
+              })
+            }
+          >
+            결과 확인
+          </button>
+        </div>
+      ))}
       {unresolved.map((pending) => (
         <div key={pending.key} className="unresolved-banner" role="status">
           <span>{describe(pending)} — 결과를 모릅니다</span>
@@ -170,6 +192,12 @@ function UnresolvedPlacesBanner() {
       ))}
     </>
   )
+}
+
+function describeConditional(pending: PendingConditional): string {
+  const { symbol, type, quantity } = pending.request
+  const action = pending.amendTargetId === null ? '등록' : '수정'
+  return `${symbol.code} 조건주문 ${type} ${formatDecimal(quantity)}주 ${action}`
 }
 
 function describe(pending: PendingPlace): string {
