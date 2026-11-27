@@ -1,23 +1,13 @@
 import { useState } from 'react'
-import type { ApiCredentialKind } from '@renderer/generated/api-credential-kind'
 import type { ApiSetupState } from '@renderer/generated/api-setup-state'
 import type { setupApi } from '@renderer/data/api/setup'
 import { CredentialRow } from './CredentialRow'
+import { TOSS_KIND } from './tossKind'
 
 interface TossStepProps {
   readonly api: ReturnType<typeof setupApi>
   readonly state: ApiSetupState
   readonly onDone: () => void
-}
-
-const TOSS_KIND: ApiCredentialKind = {
-  kind: 'TOSS',
-  group: 'BROKER',
-  scope: 'USER',
-  required: true,
-  fields: ['CLIENT_ID', 'CLIENT_SECRET'],
-  isSecret: true,
-  isLlm: false,
 }
 
 /** ③ 토스증권 키 안내. 지금 등록(검증 뒤 "다음") 또는 나중에(조회 제한 모드). */

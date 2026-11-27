@@ -170,6 +170,8 @@ data class OrderListingResponse(
     val orderedAt: Instant,
     val updatedAt: Instant,
     val closedAt: Instant?,
+    val fee: MoneyDto?,
+    val tax: MoneyDto?,
 ) {
     companion object {
         fun of(listing: OrderListing) =
@@ -195,6 +197,8 @@ data class OrderListingResponse(
                 orderedAt = listing.orderedAt,
                 updatedAt = listing.updatedAt,
                 closedAt = listing.closedAt,
+                fee = listing.fee?.let(MoneyDto::of),
+                tax = listing.tax?.let(MoneyDto::of),
             )
     }
 }

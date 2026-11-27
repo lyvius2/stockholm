@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import type { ApiUser } from '@renderer/generated/api-user'
+import { useAppModalsStore } from '@renderer/data/store/appModals'
 import { useDrawersStore } from '@renderer/data/store/drawers'
+import { usePanelsStore } from '@renderer/data/store/panels'
 import { useStockStore } from '@renderer/data/store/stock'
 import { IndexTicker } from '@renderer/features/ticker/IndexTicker'
+import { RESTRICTED_BANNER_TEXT, isRestricted } from '@renderer/features/restricted/restrictedMode'
 
 interface TopBarProps {
   readonly user: ApiUser | null
@@ -21,6 +24,11 @@ export function TopBar({ user, onLogout, onSearch }: TopBarProps) {
   const toggleDrawer = useDrawersStore((s) => s.toggle)
   const isWatchlistOpen = openDrawers.includes('watchlist')
   const isMoversOpen = openDrawers.includes('movers')
+  const openAppModal = useAppModalsStore((s) => s.open)
+  const openPanels = usePanelsStore((s) => s.open)
+  const togglePanel = usePanelsStore((s) => s.toggle)
+  const isPortfolioOpen = openPanels.includes('portfolio')
+  const isHistoryOpen = openPanels.includes('history')
   return (
     <header className="topbar">
       <div className="topbar-row">
@@ -61,8 +69,24 @@ export function TopBar({ user, onLogout, onSearch }: TopBarProps) {
           {symbolLabel}
         </button>
         <button type="button">💬 커뮤니티</button>
-        <button type="button">💰 보유주식 평가금액</button>
-        <button type="button">📒 거래내역</button>
+        <button
+          type="button"
+          aria-pressed={isPortfolioOpen}
+          className={isPortfolioOpen ? 'active' : undefined}
+          disabled={user === null}
+          onClick={() => togglePanel('portfolio')}
+        >
+          💰 보유주식 평가금액
+        </button>
+        <button
+          type="button"
+          aria-pressed={isHistoryOpen}
+          className={isHistoryOpen ? 'active' : undefined}
+          disabled={user === null}
+          onClick={() => togglePanel('history')}
+        >
+          📒 거래내역
+        </button>
         <span className="spacer" />
         <span className="chip">KR 장 —</span>
         <span className="chip">US 장 —</span>
@@ -79,13 +103,63 @@ export function TopBar({ user, onLogout, onSearch }: TopBarProps) {
             </button>
             {menuOpen && (
               <ul role="menu">
-                <li role="menuitem">자산 조회</li>
-                <li role="menuitem">회원정보 변경</li>
-                <li role="menuitem">알림 설정</li>
-                {user.role === 'ADMIN' && <li role="menuitem">회원 관리 · 공유 키</li>}
-                <li role="menuitem">
-                  <button type="button" className="link" onClick={onLogout}>
-                    로그아웃
+                <li>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="link"
+                    onClick={() => {
+                      setMenuOpen(false)
+                      openAppModal('asset')
+                    }}
+                  >
+                    💰 자산 조회
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="link"
+                    onClick={() => {
+                      setMenuOpen(false)
+                      openAppModal('profile')
+                    }}
+                  >
+                    👤 회원정보 변경
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="link"
+                    onClick={() => {
+                      setMenuOpen(false)
+                      openAppModal('notifications')
+                    }}
+                  >
+                    🔔 알림 설정
+                  </button>
+                </li>
+                {user.role === 'ADMIN' && (
+                  <li>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="link"
+                      onClick={() => {
+                        setMenuOpen(false)
+                        openAppModal('admin')
+                      }}
+                    >
+                      👥 회원 관리 · 공유 키
+                    </button>
+                  </li>
+                )}
+                <li>
+                  <button type="button" role="menuitem" className="link" onClick={onLogout}>
+                    ⏏ 로그아웃
                   </button>
                 </li>
               </ul>
@@ -93,6 +167,14 @@ export function TopBar({ user, onLogout, onSearch }: TopBarProps) {
           </div>
         )}
       </div>
+      {isRestricted(user) && (
+        <div className="topbar-row restricted-banner" role="alert">
+          <span>{RESTRICTED_BANNER_TEXT}</span>
+          <button type="button" className="link" onClick={() => openAppModal('tossKey')}>
+            지금 등록
+          </button>
+        </div>
+      )}
     </header>
   )
 }

@@ -40,6 +40,41 @@ data class UserSummaryResponse(
     }
 }
 
+/**
+ * 본인 프로필(`/me`).
+ * 로그인 전 사용자 목록·회원 관리 표가 쓰는 [UserSummaryResponse] 와 달리 이메일·Slack 계정 같은 개인정보가 있어 본인 세션에만 돌려줌.
+ */
+data class ProfileResponse(
+    val userId: String,
+    val displayName: String,
+    val role: String,
+    val status: String,
+    val isTotpEnrolled: Boolean,
+    val tossKeyDecision: String,
+    val lockedUntil: Instant?,
+    val createdAt: Instant,
+    val email: String?,
+    val slackUserId: String?,
+    val autoStopOnLogout: Boolean,
+) {
+    companion object {
+        fun from(user: UserSummary) =
+            ProfileResponse(
+                user.userId.value,
+                user.displayName,
+                user.role.name,
+                user.status.name,
+                user.isTotpEnrolled,
+                user.tossKeyDecision.name,
+                user.lockedUntil,
+                user.createdAt,
+                user.email,
+                user.slackUserId,
+                user.autoStopOnLogout,
+            )
+    }
+}
+
 data class LoginRequest(
     val userId: String,
     val password: String,
@@ -68,7 +103,10 @@ data class RegisteredResponse(
 
 data class ConfirmTotpRequest(val userId: String, val code: String)
 
-/** 로그인 모달·세션·구성원 가입. 비밀번호는 요청 처리 뒤 지움. */
+/**
+ * 로그인 모달·세션·구성원 가입.
+ * 비밀번호는 요청 처리 뒤 지움.
+ */
 @RestController
 @RequestMapping("/session")
 @Profile(RuntimeProfiles.ENGINE)

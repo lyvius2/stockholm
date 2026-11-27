@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useIsRestricted } from '@renderer/data/store/session'
 import { localClient } from '../client/LocalClient'
 import type { Client } from '../client/Client'
 import { marketApi } from '../api/market'
@@ -21,6 +22,8 @@ export function useCurrentStock(
   debounceMs: number = LAST_VIEWED_DEBOUNCE_MS,
 ): void {
   const current = useStockStore((s) => s.current)
+  // 조회 제한 모드에서는 종목 시세를 구독하지 않음(지수 티커는 종목 없이도 옴)
+  const restricted = useIsRestricted()
 
   useEffect(() => {
     if (!isActive) return undefined
@@ -43,7 +46,7 @@ export function useCurrentStock(
   useEffect(() => {
     if (!isActive || current === null) return undefined
     let isCancelled = false
-    useStreamStore.getState().setWatched([current])
+    useStreamStore.getState().setWatched(restricted ? [] : [current])
     marketApi(client)
       .findStock(current)
       .then((summary) => {
@@ -61,5 +64,5 @@ export function useCurrentStock(
       isCancelled = true
       clearTimeout(timer)
     }
-  }, [isActive, current, client, debounceMs])
+  }, [isActive, current, client, debounceMs, restricted])
 }

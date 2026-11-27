@@ -1,11 +1,16 @@
 import type { ReactNode } from 'react'
 import { useRef } from 'react'
+import { DRAWER_SIDE, useDrawersStore, type DrawerKind } from '@renderer/data/store/drawers'
 import {
-  DRAWER_SIDE,
-  DEFAULT_DRAWER_WIDTH,
-  useDrawersStore,
-  type DrawerKind,
-} from '@renderer/data/store/drawers'
+  DEFAULT_LAYOUT_VIEW,
+  MAX_DRAWER_PERCENT,
+  MIN_DRAWER_PERCENT,
+  clampDrawer,
+  commitDrawerWidth,
+  resetDrawerWidth,
+  useDrawerWidth,
+  useLayoutViewStore,
+} from '@renderer/data/store/layoutView'
 
 interface DrawerFrameProps {
   readonly kind: DrawerKind
@@ -18,50 +23,71 @@ interface DrawerFrameProps {
 /**
  * 서랍 한 개의 틀: 제목 줄(✕) · 내용 · 바닥 줄 · 폭 조절 구분선.
  * 폭은 작업 영역의 %이고 구분선을 끌어 15~50% 로 바꾸며 더블클릭으로 기본값.
+ * 끄는 동안은 미리보기로 그리고 놓을 때 한 번만 사용자 설정에 저장함.
  * 네 영역을 덮지 않고 밀어내는 배치는 MainShell 의 작업 영역이 함.
  */
 export function DrawerFrame({ kind, title, subtitle, children, footer }: DrawerFrameProps) {
-  const width = useDrawersStore((s) => s.widths[kind])
+  const savedWidth = useDrawerWidth(kind)
+  const previewWidth = useDrawersStore((s) => s.previewWidths[kind])
+  const setPreviewWidth = useDrawersStore((s) => s.setPreviewWidth)
+  const width = previewWidth ?? savedWidth
   const closeDrawer = useDrawersStore((s) => s.closeDrawer)
-  const setWidth = useDrawersStore((s) => s.setWidth)
-  const resetWidth = useDrawersStore((s) => s.resetWidth)
+  // 설정을 읽기 전에는 저장할 수 없으므로 폭 조절을 잠금. 읽기 실패면 그 사실을 보임
+  const isLoaded = useLayoutViewStore((s) => s.isLoaded)
+  const isLoadFailed = useLayoutViewStore((s) => s.isLoadFailed)
   const frameRef = useRef<HTMLElement | null>(null)
   const side = DRAWER_SIDE[kind]
 
   function startResize(e: React.PointerEvent<HTMLDivElement>) {
+    if (!isLoaded) return
     const workspace = frameRef.current?.parentElement
     if (workspace === null || workspace === undefined) return
     const total = workspace.getBoundingClientRect().width
     if (total === 0) return
     const startX = e.clientX
     const startWidth = width
+    let latest = startWidth
     const handle = e.currentTarget
     handle.setPointerCapture(e.pointerId)
     const onMove = (move: PointerEvent) => {
       // 왼쪽 서랍은 오른쪽으로 끌수록 넓어지고, 오른쪽 서랍은 반대
       const delta = ((move.clientX - startX) / total) * 100
-      setWidth(kind, side === 'left' ? startWidth + delta : startWidth - delta)
+      latest = clampDrawer(side === 'left' ? startWidth + delta : startWidth - delta)
+      setPreviewWidth(kind, latest)
     }
     const onUp = () => {
       handle.removeEventListener('pointermove', onMove)
       handle.removeEventListener('pointerup', onUp)
+      handle.removeEventListener('pointercancel', onUp)
+      setPreviewWidth(kind, null)
+      void commitDrawerWidth(kind, latest)
     }
     handle.addEventListener('pointermove', onMove)
     handle.addEventListener('pointerup', onUp)
+    handle.addEventListener('pointercancel', onUp)
   }
 
   const handle = (
     <div
-      className="drawer-splitter"
+      className={`drawer-splitter${isLoaded ? '' : ' locked'}`}
       role="separator"
       aria-orientation="vertical"
       aria-label={`${labelOf(kind)} 폭 조절`}
       aria-valuenow={width}
-      aria-valuemin={15}
-      aria-valuemax={50}
-      title={`드래그로 폭 조절 · 더블클릭으로 ${DEFAULT_DRAWER_WIDTH[kind]}% 복원`}
+      aria-valuemin={MIN_DRAWER_PERCENT}
+      aria-valuemax={MAX_DRAWER_PERCENT}
+      aria-disabled={!isLoaded}
+      title={
+        isLoadFailed
+          ? '배치 설정을 읽지 못해 폭을 저장할 수 없습니다'
+          : isLoaded
+            ? `드래그로 폭 조절 · 더블클릭으로 ${DEFAULT_LAYOUT_VIEW.drawers[kind]}% 복원`
+            : '배치 설정을 읽는 중'
+      }
       onPointerDown={startResize}
-      onDoubleClick={() => resetWidth(kind)}
+      onDoubleClick={() => {
+        if (isLoaded) void resetDrawerWidth(kind)
+      }}
     />
   )
   return (

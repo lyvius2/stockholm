@@ -1,5 +1,7 @@
 import { useMemo } from 'react'
 import { create } from 'zustand'
+import { closeOtherModals, registerModalCloser } from './modalExclusion'
+import type { ApiConditionalOrderRequest } from '@renderer/generated/api-conditional-order-request'
 import type { ApiOrderAmendment } from '@renderer/generated/api-order-amendment'
 import type { ApiOrderListing } from '@renderer/generated/api-order-listing'
 import type { ApiOrderRequest } from '@renderer/generated/api-order-request'
@@ -28,7 +30,19 @@ export interface PendingCancel {
   readonly brokerOrderId: string
   readonly state: PendingState
 }
-export type PendingChange = PendingPlace | PendingAmend | PendingCancel
+/**
+ * 조건주문 등록·수정. 요청·멱등 키·수정 대상·상태를 폼 밖에 두어 탭 전환·모달 닫힘에도 잃지 않음.
+ * 데몬의 30초 확인은 같은 키만 중복 제거하므로 새 키로 다시 보내면 두 건이 됨.
+ */
+export interface PendingConditional {
+  readonly kind: 'conditional'
+  readonly key: string
+  readonly request: ApiConditionalOrderRequest
+  /** 수정이면 원 조건주문 번호. 등록이면 null. */
+  readonly amendTargetId: string | null
+  readonly state: PendingState
+}
+export type PendingChange = PendingPlace | PendingAmend | PendingCancel | PendingConditional
 
 /** 한 번에 하나만 열리는 모달(주문·정정·취소 확인). */
 export type ActiveModal =
@@ -37,6 +51,8 @@ export type ActiveModal =
       readonly symbol: StreamSymbol
       readonly side: OrderSide
       readonly resume?: PendingPlace
+      /** 결과를 모르는 조건주문을 이어서 확인할 때. 조건주문 탭으로 열림. */
+      readonly resumeConditional?: PendingConditional
     }
   | { readonly kind: 'amend'; readonly order: ApiOrderListing; readonly resume?: PendingAmend }
   | { readonly kind: 'cancel'; readonly order: ApiOrderListing }
@@ -58,6 +74,8 @@ interface OrderUiState {
   reset(): void
 }
 
+const ORDER_MODAL_OWNER = 'orderUi'
+
 export const pendingKey = (kind: PendingChange['kind'], id: string): string => `${kind}:${id}`
 
 function isSettledByRefresh(change: PendingChange, openOrderIds: readonly string[]): boolean {
@@ -71,6 +89,8 @@ export const useOrderUiStore = create<OrderUiState>((set, get) => ({
   pending: {},
   open: (modal) => {
     if (Object.values(get().pending).some((p) => p.state === 'sending')) return false
+    // 모달은 한 번에 하나: 사용자 메뉴 모달(회원정보·알림·회원 관리·자산)도 닫힘
+    closeOtherModals(ORDER_MODAL_OWNER)
     set({ active: modal })
     return true
   },
@@ -121,6 +141,31 @@ export function useUnresolvedPlaces(): PendingPlace[] {
   )
 }
 
+/** 이 종목의 보내는 중·결과 모름 조건주문 요청. 한 종목에 하나만 있음(보내는 동안 새 요청을 막음). */
+export function usePendingConditional(symbol: StreamSymbol): PendingConditional | undefined {
+  return useOrderUiStore((s) =>
+    Object.values(s.pending).find(
+      (p): p is PendingConditional =>
+        p.kind === 'conditional' &&
+        p.request.symbol.market === symbol.market &&
+        p.request.symbol.code === symbol.code,
+    ),
+  )
+}
+
+export function useUnresolvedConditionals(): PendingConditional[] {
+  const pending = useOrderUiStore((s) => s.pending)
+  return useMemo(
+    () =>
+      Object.values(pending).filter(
+        (p): p is PendingConditional => p.kind === 'conditional' && p.state === 'unresolved',
+      ),
+    [pending],
+  )
+}
+
 export function useIsSending(): boolean {
   return useOrderUiStore((s) => Object.values(s.pending).some((p) => p.state === 'sending'))
 }
+
+registerModalCloser(ORDER_MODAL_OWNER, () => useOrderUiStore.getState().close())

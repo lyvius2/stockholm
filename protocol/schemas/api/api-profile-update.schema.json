@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockholm.banghak/protocol/api/api-profile-update.schema.json",
+  "title": "ApiProfileUpdate",
+  "description": "PUT /me/profile 본문. 표시 이름(1~20자, 설치 안에서 유일)·이메일(선택)·Slack 수신 계정(선택)·로그아웃 시 자동화 정지. 응답은 api-profile.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["displayName", "email", "slackUserId", "autoStopOnLogout"],
+  "properties": {
+    "displayName": { "type": "string", "minLength": 1, "maxLength": 20 },
+    "email": { "type": ["string", "null"] },
+    "slackUserId": { "type": ["string", "null"] },
+    "autoStopOnLogout": { "type": "boolean" }
+  }
+}

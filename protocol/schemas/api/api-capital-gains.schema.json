@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockholm.banghak/protocol/api/api-capital-gains.schema.json",
+  "title": "ApiCapitalGains",
+  "description": "GET /history/capital-gains?year 응답. 해외주식 양도세 안내(정보 표시). 대상 금액 = 미국 종목 원화 실현손익 합 − 기본공제(0 미만이면 0), 예상 부과액 = 대상 금액 × 세율. 환율을 모르는 거래가 있으면 금액은 null.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["year", "gainKrw", "taxableKrw", "estimatedTaxKrw", "basicDeductionKrw", "taxRate"],
+  "properties": {
+    "year": { "type": "integer" },
+    "gainKrw": { "oneOf": [{ "$ref": "../common/_values.schema.json#/$defs/money" }, { "type": "null" }] },
+    "taxableKrw": { "oneOf": [{ "$ref": "../common/_values.schema.json#/$defs/money" }, { "type": "null" }] },
+    "estimatedTaxKrw": { "oneOf": [{ "$ref": "../common/_values.schema.json#/$defs/money" }, { "type": "null" }] },
+    "basicDeductionKrw": { "$ref": "../common/_values.schema.json#/$defs/money" },
+    "taxRate": { "$ref": "../common/_values.schema.json#/$defs/decimal" }
+  }
+}

@@ -77,6 +77,43 @@ describe('useChartViewStore', () => {
     expect(puts()).toHaveLength(2)
   })
 
+  it('이전 사용자의 저장이 밀린 채 다음 사용자가 바꾸면 그 변경은 잃지 않고 보냄', async () => {
+    const pendingSaves: Deferred[] = []
+    let generation = 0
+    installBridge((request) => {
+      requests.push(request)
+      if (request.path !== '/session/chart-view') return status(404)
+      if (request.method === 'GET')
+        return ok({
+          isDetailed: false,
+          simpleRange: generation === 0 ? 'INTRADAY' : 'WEEK_1',
+          detailedResolution: 'DAY',
+        })
+      return new Promise((resolve) => {
+        pendingSaves.push({ resolve: () => resolve(ok(request.body)) })
+      })
+    })
+    const store = useChartViewStore.getState()
+    await store.load()
+    const first = store.change({ isDetailed: true })
+    store.reset()
+    generation = 1
+    await store.load()
+    const second = store.change({ detailedResolution: 'MINUTE_5' })
+
+    pendingSaves[0]?.resolve()
+    await vi.waitFor(() => expect(pendingSaves).toHaveLength(2))
+    pendingSaves[1]?.resolve()
+    await Promise.all([first, second])
+    const puts = requests.filter((r) => r.method === 'PUT')
+    expect(puts).toHaveLength(2)
+    expect(puts[1]?.body).toEqual({
+      isDetailed: false,
+      simpleRange: 'WEEK_1',
+      detailedResolution: 'MINUTE_5',
+    })
+  })
+
   it('저장이 밀려 있는 동안 로그아웃하면 다음 사용자에게 저장하지 않음', async () => {
     const pendingSaves: Deferred[] = []
     installBridge((request) => {

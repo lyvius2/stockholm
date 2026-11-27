@@ -98,6 +98,32 @@ object TradingFixtures {
             canceledAt = null,
         )
 
+    /**
+     * 화면 목록용 주문 한 줄.
+     * 국내 삼성전자 지정가 매수 10주, 4주 체결.
+     */
+    fun orderListing(brokerOrderId: String = "B-1"): OrderListing =
+        OrderListing(
+            brokerOrderId = brokerOrderId,
+            replacesBrokerOrderId = null,
+            symbol = samsung,
+            side = OrderSide.BUY,
+            kind = OrderKind.LIMIT,
+            timeInForce = TimeInForce.DAY,
+            limitPrice = Money.of("74200", Currency.KRW),
+            quantity = Quantity.of(10),
+            orderAmount = null,
+            status = OrderStatus.PARTIALLY_FILLED,
+            filledQuantity = Quantity.of(4),
+            averageFilledPrice = Money.of("74200", Currency.KRW),
+            filledAmount = Money.of("296800", Currency.KRW),
+            origin = OrderOrigin.MANUAL,
+            isPlacedByStockholm = true,
+            orderedAt = now,
+            updatedAt = now,
+            closedAt = null,
+        )
+
     fun brokerOrder(
         intent: OrderIntent = limitBuy(),
         status: OrderStatus = OrderStatus.PENDING,

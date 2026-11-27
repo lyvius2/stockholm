@@ -30,9 +30,17 @@ JSON Schema(draft 2020-12)가 원본이고, 타입은 `generate.sh`가 quicktype
 |---|---|---|
 | `GET /setup/state` 등 마법사 | — | `api-setup-state`·`api-credential-check`·`api-totp-enrollment` |
 | `POST /session/login`, `GET /session/users`, `GET /me` | — | `api-login`·`api-user` |
+| `GET /me` · `PUT /me/profile` | — · `api-profile-update` | `api-profile`(본인만, 개인정보 포함) |
+| `GET /me/notifications` · `PUT /me/notifications` | — · `api-notification-preferences` | `api-notification-preferences` |
 | `GET /session/start-stock` | — | `api-start-stock` |
 | `PUT /session/last-viewed-stock` | `api-last-viewed-stock` | — |
 | `GET /session/chart-view` · `PUT /session/chart-view` | — · `api-chart-view` | `api-chart-view` |
+| `GET /session/panel-view` · `PUT /session/panel-view` | — · `api-panel-view` | `api-panel-view` |
+| `GET /session/layout-view` · `PUT /session/layout-view` | — · `api-layout-view` | `api-layout-view` |
+| `GET /history/realized?from&to&unit&market`(from·to 는 YYYY-MM-DD, 국내 KST·미국 ET 로 해석) | — | `api-realized-history` |
+| `GET /history/orders?from&to&market` | — | `api-order-listing`(배열, 열린 주문 전부 + 기간 안 닫힌 주문) |
+| `GET /history/trades?from&to&unit&market` | — | `api-trade-history` |
+| `GET /history/capital-gains?year` | — | `api-capital-gains` |
 | `GET /market/chart?market&code&resolution&before&count` | — | `api-chart` |
 | `GET /market/movers?market` | — | `api-mover-board` |
 | `GET /market/quote?market&code` · `GET /market/order-book?market&code` | — | `api-quote` · `api-order-book`(스트림 끊김 시 폴링) |
@@ -78,4 +86,8 @@ JSON Schema(draft 2020-12)가 원본이고, 타입은 `generate.sh`가 quicktype
 | 2026-10-07 | `api-order-listing`: `canChange` → `canAmend`(지정가만)·`canCancel`, `closedAt` 추가(오늘 분류 기준) |
 | 2026-10-13 | `api-chart-view` 추가(자세한 차트 토글·모드별 기간 탭, 사용자 설정) |
 | 2026-10-13 | 관심종목 스키마 6개 추가(`api-watchlist`·그룹·종목·요청 셋) |
+| 2026-10-13 | `api-order-listing` 에 `fee`·`tax` 추가. `api-realized-history`·`api-trade-history`·`api-capital-gains`·`api-panel-view` 추가(F18·F20 패널) |
+| 2026-10-13 | `api-profile`(본인 프로필, 개인정보 포함) 추가 — `api-user` 는 로그인 전에도 보이므로 개인정보 없음. `api-profile-update`·`api-notification-preferences` 추가(F21) |
 | 2026-10-05 | `schemas/api/` 15개 추가(차트·급등락·지수·평가·시작 종목·주문·조건주문), `api-error` 에 주문 경로 상세 필드. 로컬 REST 경로 표 |
+| 2026-10-13 | `api-asset-snapshot` 에 `totals`(요약 3칸 + 부채 + 미조회 건수, 데몬 합산) 추가 |
+| 2026-10-17 | `api-layout-view` 추가(네 영역 구분선 비율·서랍 폭, 사용자 설정) |

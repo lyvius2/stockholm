@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockholm.banghak/protocol/api/api-profile.schema.json",
+  "title": "ApiProfile",
+  "description": "GET /me · PUT /me/profile 응답. 본인 세션에만 돌려주는 프로필(이메일·Slack 수신 계정 포함). 비밀·키 값 없음.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["userId", "displayName", "role", "status", "isTotpEnrolled", "tossKeyDecision", "lockedUntil", "createdAt", "email", "slackUserId", "autoStopOnLogout"],
+  "properties": {
+    "userId": { "type": "string" },
+    "displayName": { "type": "string" },
+    "role": { "type": "string", "enum": ["ADMIN", "MEMBER"] },
+    "status": { "type": "string", "enum": ["ACTIVE", "SUSPENDED"] },
+    "isTotpEnrolled": { "type": "boolean" },
+    "tossKeyDecision": { "type": "string", "enum": ["NONE", "REGISTERED", "LATER"] },
+    "lockedUntil": { "type": ["string", "null"] },
+    "createdAt": { "type": "string" },
+    "email": { "type": ["string", "null"] },
+    "slackUserId": { "description": "Slack 사용자 ID 또는 표시 이름. 비밀값 아님", "type": ["string", "null"] },
+    "autoStopOnLogout": { "type": "boolean" }
+  }
+}

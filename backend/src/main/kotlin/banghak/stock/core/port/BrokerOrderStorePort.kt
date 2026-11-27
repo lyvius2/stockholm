@@ -2,6 +2,7 @@ package banghak.stock.core.port
 
 import banghak.stock.core.domain.identity.UserId
 import banghak.stock.core.domain.market.Market
+import banghak.stock.core.domain.portfolio.HistoryRange
 import banghak.stock.core.domain.trading.BrokerOrder
 import banghak.stock.core.domain.trading.BrokerOrderRecord
 import banghak.stock.core.domain.trading.FillSummary
@@ -53,4 +54,10 @@ interface BrokerOrderStorePort {
 
     /** [since] 이후에 갱신된 닫힌 주문 목록(화면용). */
     fun findClosedSince(userId: UserId, since: Instant): List<OrderListing>
+
+    /**
+     * 종료 시각(없으면 수집 시각)이 [range] 안인 닫힌 주문.
+     * UNKNOWN 제외, 최신순.
+     */
+    fun findClosedBetween(userId: UserId, range: HistoryRange): List<OrderListing>
 }

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockholm.banghak/protocol/api/api-notification-preferences.schema.json",
+  "title": "ApiNotificationPreferences",
+  "description": "GET/PUT /me/notifications. 알림 종류마다 켠 채널, 긴급(방해 금지 통과) 종류, 야간 방해 금지, Slack 수량·금액 포함. 끌 수 없는 칸(앱 안 고정·킬 스위치 긴급)은 데몬이 되돌림.",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "kind": { "type": "string", "enum": ["FILL", "GUARDRAIL", "APPROVAL", "KILL_SWITCH", "DEBATE_DONE", "DATA_UPDATE", "REPORT", "KEY_ISSUE", "LLM_BUDGET"] },
+    "channel": { "type": "string", "enum": ["APP", "MACOS", "SLACK"] }
+  },
+  "required": ["channels", "urgent", "quietHours", "slackIncludesAmounts"],
+  "properties": {
+    "channels": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/kind" },
+      "additionalProperties": { "type": "array", "items": { "$ref": "#/$defs/channel" } }
+    },
+    "urgent": { "type": "array", "items": { "$ref": "#/$defs/kind" } },
+    "quietHours": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["isEnabled", "from", "to"],
+      "properties": {
+        "isEnabled": { "type": "boolean" },
+        "from": { "description": "HH:mm, 한국 시간", "type": "string" },
+        "to": { "type": "string" }
+      }
+    },
+    "slackIncludesAmounts": { "type": "boolean" }
+  }
+}

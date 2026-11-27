@@ -8,9 +8,11 @@ import banghak.stock.core.domain.money.Currency
 import banghak.stock.core.domain.money.ExchangeRate
 import banghak.stock.core.domain.money.Money
 import banghak.stock.core.domain.portfolio.BuyOrigin
+import banghak.stock.core.domain.portfolio.HistoryRange
 import banghak.stock.core.domain.portfolio.Lot
 import banghak.stock.core.domain.portfolio.LotDisposal
 import banghak.stock.core.domain.portfolio.LotId
+import banghak.stock.core.domain.portfolio.RealizedTrade
 import banghak.stock.core.domain.trading.BrokerOrder
 import banghak.stock.core.domain.trading.BrokerOrderRecord
 import banghak.stock.core.domain.trading.ClientOrderId
@@ -169,6 +171,16 @@ class JpaBrokerOrderStore(private val repository: BrokerOrderRepository) : Broke
             .findByUserIdAndStatusesSince(userId.value, CLOSED_STATUSES, since)
             .map(::listingOf)
 
+    override fun findClosedBetween(userId: UserId, range: HistoryRange): List<OrderListing> =
+        repository
+            .findByUserIdAndStatusesBetween(
+                userId.value,
+                CLOSED_STATUSES,
+                range.from,
+                range.toExclusive,
+            )
+            .map(::listingOf)
+
     // 화면 목록은 의도·트리거를 복원하지 않고 행의 사실만 옮김(외부 주문도 같은 모양)
     private fun listingOf(row: BrokerOrderEntity): OrderListing =
         OrderListing(
@@ -190,6 +202,8 @@ class JpaBrokerOrderStore(private val repository: BrokerOrderRepository) : Broke
             orderedAt = row.orderedAt,
             updatedAt = row.updatedAt,
             closedAt = row.canceledAt ?: row.filledAt,
+            fee = row.feeAmount?.let { Money.of(it, Market.valueOf(row.market).currency) },
+            tax = row.taxAmount?.let { Money.of(it, Market.valueOf(row.market).currency) },
         )
 
     private fun recordedOf(row: BrokerOrderEntity): RecordedOrder {
@@ -351,6 +365,37 @@ class JpaLotStore(
         at: Instant,
     ) {
         this.disposals.saveAll(disposals.map { disposalRowOf(userId, symbol, it, at) })
+    }
+
+    override fun findDisposals(
+        userId: UserId,
+        range: HistoryRange,
+        market: Market?,
+    ): List<RealizedTrade> =
+        disposals
+            .findByUserIdBetween(userId.value, range.from, range.toExclusive)
+            .filter { market == null || it.market == market.name }
+            .map(::realizedOf)
+
+    private fun realizedOf(row: LotDisposalEntity): RealizedTrade {
+        val currency = Currency.valueOf(row.realizedCurrency)
+        return RealizedTrade(
+            disposalId = row.disposalId,
+            symbol = Symbol(Market.valueOf(row.market), row.code),
+            brokerOrderId = row.brokerOrderId,
+            quantity = Quantity.of(row.quantity),
+            sellPrice = Money.of(row.sellPriceAmount, Currency.valueOf(row.sellPriceCurrency)),
+            buyUnitCost =
+                Money.of(row.buyUnitCostAmount, Currency.valueOf(row.buyUnitCostCurrency)),
+            fee = Money.of(row.feeAmount, currency),
+            tax = Money.of(row.taxAmount, currency),
+            realized = Money.of(row.realizedAmount, currency),
+            realizedKrw = row.realizedKrw?.let { Money.of(it, Currency.KRW) },
+            fxPnlKrw = row.fxPnlKrw?.let { Money.of(it, Currency.KRW) },
+            holdingDays = row.holdingDays,
+            lotOrigin = BuyOrigin.valueOf(row.lotOrigin),
+            disposedAt = row.disposedAt,
+        )
     }
 
     private fun disposalRowOf(userId: UserId, symbol: Symbol, disposal: LotDisposal, at: Instant) =

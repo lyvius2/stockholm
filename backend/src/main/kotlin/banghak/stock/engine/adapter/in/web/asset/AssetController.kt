@@ -3,6 +3,7 @@ package banghak.stock.engine.adapter.`in`.web.asset
 import banghak.stock.core.domain.account.Principal
 import banghak.stock.core.domain.asset.AssetConsent
 import banghak.stock.core.domain.asset.AssetSnapshot
+import banghak.stock.core.domain.asset.AssetTotals
 import banghak.stock.core.domain.asset.ExternalAsset
 import banghak.stock.core.domain.error.DomainException
 import banghak.stock.core.usecase.AssetConsentUseCase
@@ -42,8 +43,28 @@ data class AssetDto(
     }
 }
 
+data class AssetTotalsDto(
+    val assetTotal: MoneyDto,
+    val cash: MoneyDto,
+    val investment: MoneyDto,
+    val debt: MoneyDto,
+    val uncountedAccounts: Int,
+) {
+    companion object {
+        fun of(totals: AssetTotals) =
+            AssetTotalsDto(
+                MoneyDto.of(totals.assetTotal),
+                MoneyDto.of(totals.cash),
+                MoneyDto.of(totals.investment),
+                MoneyDto.of(totals.debt),
+                totals.uncountedAccounts,
+            )
+    }
+}
+
 data class AssetSnapshotResponse(
     val assets: List<AssetDto>,
+    val totals: AssetTotalsDto,
     val fetchedAt: Instant,
     @get:JsonProperty("isStale") val isStale: Boolean,
 ) {
@@ -51,6 +72,7 @@ data class AssetSnapshotResponse(
         fun of(snapshot: AssetSnapshot) =
             AssetSnapshotResponse(
                 snapshot.assets.map(AssetDto::of),
+                AssetTotalsDto.of(snapshot.totals),
                 snapshot.fetchedAt,
                 snapshot.isStale,
             )

@@ -9,12 +9,14 @@ import type { StreamSymbol } from '@renderer/data/stream/MarketStream'
 import { useLiveQuote } from '@renderer/data/stream/useLivePrices'
 import {
   pendingKey,
+  useIsSending,
   useOrderUiStore,
   type OrderSide,
   type PendingPlace,
 } from '@renderer/data/store/orderUi'
 import { formatDecimal, formatMoney } from '@renderer/shared/format/decimal'
 import { newUlid } from '@renderer/shared/id/ulid'
+import { ConditionalOrderPanel } from './ConditionalOrderPanel'
 
 export type { OrderSide }
 
@@ -24,6 +26,8 @@ interface OrderModalProps {
   readonly ticket: ApiOrderTicket | null
   /** 응답을 못 받았던 요청을 이어서 확인할 때. 같은 멱등 키만 씀. */
   readonly resume?: PendingPlace | undefined
+  /** 결과를 모르는 조건주문을 이어서 확인할 때 조건주문 탭으로 엶. */
+  readonly initialTab?: 'plain' | 'conditional' | undefined
   readonly onClose: () => void
   readonly onPlaced: (placement: ApiOrderPlacement) => void
 }
@@ -57,8 +61,20 @@ const STATE_LABEL: Record<ApiOrderPlacement['state'], string> = {
  * 즉시 주문도 가드레일을 우회하지 못함: 데몬이 확인을 요구하면(428) 확인 창이 뜨고 같은 멱등 키로 다시 냄.
  * 보내는 중·결과 모름 요청은 모달 밖 store 에 남아 모달이 닫혀도 같은 키로만 확인함.
  */
-export function OrderModal({ symbol, side, ticket, resume, onClose, onPlaced }: OrderModalProps) {
+export function OrderModal({
+  symbol,
+  side,
+  ticket,
+  resume,
+  initialTab = 'plain',
+  onClose,
+  onPlaced,
+}: OrderModalProps) {
   const live = useLiveQuote(symbol)
+  // 일반 주문과 조건주문(F1 조건 주문 탭)은 같은 모달의 두 탭. 결과 모름을 이어서 확인할 때는 일반 탭
+  const [tab, setTab] = useState<'plain' | 'conditional'>(initialTab)
+  // 보내는 동안 탭을 바꾸면 폼이 내려가 멱등 키·전송 상태를 잃으므로 탭을 잠금
+  const isSending = useIsSending()
   const currency = symbol.market === 'KR' ? 'KRW' : 'USD'
   const [price, setPrice] = useState('')
   const [quantity, setQuantity] = useState(resume?.request.quantity ?? '')
@@ -140,6 +156,8 @@ export function OrderModal({ symbol, side, ticket, resume, onClose, onPlaced }: 
       if (e.status === 428 && e.code === 'ConfirmationRequiredException') {
         setConfirmation({ request, notes: e.details.notes ?? [] })
       } else if (e.code === 'GuardrailViolationException') {
+        // 확인 창을 닫아 같은 요청이 다시 나가지 않게 함. 입력을 고치면 잠금이 풀림
+        setConfirmation(null)
         setError({
           text: `가드레일이 막았습니다: ${(e.details.violations ?? [e.message]).join(' · ')}`,
           isLocking: true,
@@ -214,155 +232,191 @@ export function OrderModal({ symbol, side, ticket, resume, onClose, onPlaced }: 
         </button>
       </header>
 
-      <div className="order-form">
-        <label className="field">
-          <span className="field-label">지정가 ({currency})</span>
-          <input
-            inputMode="decimal"
-            placeholder={
-              currentPrice === null ? '현재가 대기' : `비우면 현재가 ${formatDecimal(currentPrice)}`
-            }
-            value={price}
-            disabled={isInputLocked}
-            onChange={(e) => {
-              setPrice(e.target.value)
-              onInputChanged()
-            }}
-          />
-        </label>
-        <label className="field">
-          <span className="field-label">수량 (주)</span>
-          <input
-            inputMode="numeric"
-            value={quantity}
-            disabled={isInputLocked}
-            onChange={(e) => {
-              setQuantity(e.target.value)
-              onInputChanged()
-            }}
-          />
-          {ticket !== null && side === 'SELL' && (
-            <span className="field-hint">매도 가능 {formatDecimal(ticket.sellableQuantity)}주</span>
-          )}
-          {ticket !== null && side === 'BUY' && (
-            <span className="field-hint">
-              매수 가능 {formatMoney(ticket.buyingPower.amount, currency)}
-            </span>
-          )}
-        </label>
-        <label className="field">
-          <span className="field-label">유효 조건</span>
-          <select
-            value={timeInForce}
-            disabled={isInputLocked}
-            onChange={(e) => {
-              setTimeInForce(e.target.value as TimeInForce)
-              onInputChanged()
-            }}
-          >
-            {TIME_IN_FORCE_OPTIONS[symbol.market].map((option) => (
-              <option key={option} value={option}>
-                {TIME_IN_FORCE_LABEL[option]} ({option})
-              </option>
-            ))}
-          </select>
-        </label>
-        {suggestions.length > 0 && (
-          <div className="suggestions" aria-label="호가 단위 제안">
-            {suggestions.map((amount) => (
-              <button
-                key={amount}
-                type="button"
-                className="chip"
-                disabled={isInputLocked}
-                onClick={() => {
-                  setPrice(amount)
-                  onInputChanged()
-                }}
-              >
-                {formatDecimal(amount)}
-              </button>
-            ))}
-          </div>
-        )}
+      <div className="tab-bar order-modal-tabs" role="tablist" aria-label="주문 종류">
+        <button
+          type="button"
+          role="tab"
+          disabled={isSending}
+          aria-selected={tab === 'plain'}
+          className={tab === 'plain' ? 'active' : undefined}
+          onClick={() => setTab('plain')}
+        >
+          일반 주문
+        </button>
+        <button
+          type="button"
+          role="tab"
+          disabled={isSending}
+          aria-selected={tab === 'conditional'}
+          className={tab === 'conditional' ? 'active' : undefined}
+          onClick={() => setTab('conditional')}
+        >
+          조건주문
+        </button>
       </div>
-
-      {error !== null && (
-        <p className="warn" role="alert">
-          {error.text}
-        </p>
-      )}
-      {result !== null && (
-        <p className="order-result" role="status">
-          {STATE_LABEL[result.state]}
-          {result.brokerOrderId !== null && ` · 주문번호 ${result.brokerOrderId}`}
-        </p>
-      )}
-
-      {unresolved !== null && result === null && (
-        <div className="actions">
-          <button type="button" disabled={busy} onClick={() => void place(unresolved)}>
-            같은 주문으로 결과 확인
-          </button>
-        </div>
-      )}
-
-      {confirmation !== null && result === null && unresolved === null && (
-        <div className="confirm-box" role="alertdialog" aria-label="주문 확인">
-          <p>
-            {label} {formatDecimal(confirmation.request.quantity ?? '')}주 ·{' '}
-            {formatMoney(confirmation.request.limitPrice?.amount ?? '', currency)} ·{' '}
-            {TIME_IN_FORCE_LABEL[confirmation.request.timeInForce ?? 'DAY']}
-          </p>
-          {confirmation.notes.length > 0 && (
-            <ul className="confirm-notes">
-              {confirmation.notes.map((note) => (
-                <li key={note}>{note}</li>
-              ))}
-            </ul>
-          )}
-          <div className="actions">
-            <button type="button" disabled={busy} onClick={confirmAndSend}>
-              {confirmation.notes.length > 0 ? '확인하고 주문' : `${label} 주문`}
-            </button>
-            <button type="button" disabled={busy} onClick={() => setConfirmation(null)}>
-              돌아가기
-            </button>
-          </div>
-        </div>
-      )}
-
-      {confirmation === null && result === null && unresolved === null && (
-        <div className="actions order-actions">
-          <button
-            type="button"
-            className={side === 'BUY' ? 'buy' : 'sell'}
-            disabled={isSubmitLocked}
-            onClick={submitLimit}
-          >
-            지정가 {label}
-          </button>
-          <button
-            type="button"
-            className="outline"
-            disabled={isSubmitLocked || !live.isFresh}
-            onClick={submitNow}
-          >
-            현재가 즉시 {label}
-          </button>
-        </div>
-      )}
-      {result !== null && (
-        <div className="actions">
-          <button type="button" onClick={onClose}>
-            닫기
-          </button>
-        </div>
-      )}
-      <p className="small">
-        즉시 주문은 시장가가 아니라 이 순간의 현재가 지정가로 나갑니다. 체결되지 않으면 미체결로
-        남습니다.
-      </p>
+      {tab === 'conditional' && <ConditionalOrderPanel symbol={symbol} side={side} />}
+      {tab === 'plain' && renderPlainBody()}
     </div>
   )
+
+  // 컴포넌트가 아니라 조각을 돌려주는 함수여야 함. 안에서 컴포넌트를 정의하면 렌더마다 입력이 다시 마운트돼 포커스를 잃음
+  function renderPlainBody() {
+    return (
+      <>
+        <div className="order-form">
+          <label className="field">
+            <span className="field-label">지정가 ({currency})</span>
+            <input
+              inputMode="decimal"
+              placeholder={
+                currentPrice === null
+                  ? '현재가 대기'
+                  : `비우면 현재가 ${formatDecimal(currentPrice)}`
+              }
+              value={price}
+              disabled={isInputLocked}
+              onChange={(e) => {
+                setPrice(e.target.value)
+                onInputChanged()
+              }}
+            />
+          </label>
+          <label className="field">
+            <span className="field-label">수량 (주)</span>
+            <input
+              inputMode="numeric"
+              value={quantity}
+              disabled={isInputLocked}
+              onChange={(e) => {
+                setQuantity(e.target.value)
+                onInputChanged()
+              }}
+            />
+            {ticket !== null && side === 'SELL' && (
+              <span className="field-hint">
+                매도 가능 {formatDecimal(ticket.sellableQuantity)}주
+              </span>
+            )}
+            {ticket !== null && side === 'BUY' && (
+              <span className="field-hint">
+                매수 가능 {formatMoney(ticket.buyingPower.amount, currency)}
+              </span>
+            )}
+          </label>
+          <label className="field">
+            <span className="field-label">유효 조건</span>
+            <select
+              value={timeInForce}
+              disabled={isInputLocked}
+              onChange={(e) => {
+                setTimeInForce(e.target.value as TimeInForce)
+                onInputChanged()
+              }}
+            >
+              {TIME_IN_FORCE_OPTIONS[symbol.market].map((option) => (
+                <option key={option} value={option}>
+                  {TIME_IN_FORCE_LABEL[option]} ({option})
+                </option>
+              ))}
+            </select>
+          </label>
+          {suggestions.length > 0 && (
+            <div className="suggestions" aria-label="호가 단위 제안">
+              {suggestions.map((amount) => (
+                <button
+                  key={amount}
+                  type="button"
+                  className="chip"
+                  disabled={isInputLocked}
+                  onClick={() => {
+                    setPrice(amount)
+                    onInputChanged()
+                  }}
+                >
+                  {formatDecimal(amount)}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {error !== null && (
+          <p className="warn" role="alert">
+            {error.text}
+          </p>
+        )}
+        {result !== null && (
+          <p className="order-result" role="status">
+            {STATE_LABEL[result.state]}
+            {result.brokerOrderId !== null && ` · 주문번호 ${result.brokerOrderId}`}
+          </p>
+        )}
+
+        {unresolved !== null && result === null && (
+          <div className="actions">
+            <button type="button" disabled={busy} onClick={() => void place(unresolved)}>
+              같은 주문으로 결과 확인
+            </button>
+          </div>
+        )}
+
+        {confirmation !== null && result === null && unresolved === null && (
+          <div className="confirm-box" role="alertdialog" aria-label="주문 확인">
+            <p>
+              {label} {formatDecimal(confirmation.request.quantity ?? '')}주 ·{' '}
+              {formatMoney(confirmation.request.limitPrice?.amount ?? '', currency)} ·{' '}
+              {TIME_IN_FORCE_LABEL[confirmation.request.timeInForce ?? 'DAY']}
+            </p>
+            {confirmation.notes.length > 0 && (
+              <ul className="confirm-notes">
+                {confirmation.notes.map((note) => (
+                  <li key={note}>{note}</li>
+                ))}
+              </ul>
+            )}
+            <div className="actions">
+              <button type="button" disabled={isSubmitLocked} onClick={confirmAndSend}>
+                {confirmation.notes.length > 0 ? '확인하고 주문' : `${label} 주문`}
+              </button>
+              <button type="button" disabled={busy} onClick={() => setConfirmation(null)}>
+                돌아가기
+              </button>
+            </div>
+          </div>
+        )}
+
+        {confirmation === null && result === null && unresolved === null && (
+          <div className="actions order-actions">
+            <button
+              type="button"
+              className={side === 'BUY' ? 'buy' : 'sell'}
+              disabled={isSubmitLocked}
+              onClick={submitLimit}
+            >
+              지정가 {label}
+            </button>
+            <button
+              type="button"
+              className="outline"
+              disabled={isSubmitLocked || !live.isFresh}
+              onClick={submitNow}
+            >
+              현재가 즉시 {label}
+            </button>
+          </div>
+        )}
+        {result !== null && (
+          <div className="actions">
+            <button type="button" onClick={onClose}>
+              닫기
+            </button>
+          </div>
+        )}
+        <p className="small">
+          즉시 주문은 시장가가 아니라 이 순간의 현재가 지정가로 나갑니다. 체결되지 않으면 미체결로
+          남습니다.
+        </p>
+      </>
+    )
+  }
 }

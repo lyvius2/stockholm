@@ -26,7 +26,9 @@
     "updatedAt",
     "canAmend",
     "canCancel",
-    "closedAt"
+    "closedAt",
+    "fee",
+    "tax"
   ],
   "properties": {
     "brokerOrderId": {
@@ -164,6 +166,19 @@
     "canCancel": {
       "type": "boolean",
       "description": "취소 버튼을 열 수 있는지(열려 있고 처리 중 아님)"
+    },
+    "fee": {
+      "description": "수수료. 증권사가 아직 주지 않았으면 null",
+      "oneOf": [
+        { "$ref": "../common/_values.schema.json#/$defs/money" },
+        { "type": "null" }
+      ]
+    },
+    "tax": {
+      "oneOf": [
+        { "$ref": "../common/_values.schema.json#/$defs/money" },
+        { "type": "null" }
+      ]
     },
     "closedAt": {
       "oneOf": [

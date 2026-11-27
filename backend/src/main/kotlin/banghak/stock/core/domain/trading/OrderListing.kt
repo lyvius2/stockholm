@@ -33,6 +33,12 @@ data class OrderListing(
      * 거부·정정됨처럼 시각이 없으면 null.
      */
     val closedAt: Instant?,
+    /**
+     * 수수료·세금.
+     * 증권사가 아직 주지 않았으면 null.
+     */
+    val fee: Money? = null,
+    val tax: Money? = null,
 ) {
     init {
         if (brokerOrderId.isBlank()) throw InvalidValueException("주문 번호가 비어 있음")

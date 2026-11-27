@@ -2,6 +2,7 @@ package banghak.stock.core.domain.account
 
 import banghak.stock.core.domain.error.InvalidValueException
 import banghak.stock.core.domain.market.Market
+import banghak.stock.core.domain.portfolio.PeriodUnit
 import banghak.stock.core.domain.trading.ChartResolution
 import banghak.stock.core.domain.trading.TradingFixtures
 import java.time.Instant
@@ -23,6 +24,30 @@ class UserSettingCodecTest {
         assertThat(UserSettingCodec.parseLastViewedStock(json)).isEqualTo(viewed)
         assertThat(UserSettingCodec.parseDefaultMarket(UserSettingCodec.defaultMarket(Market.US)))
             .isEqualTo(Market.US)
+    }
+
+    @Test
+    @DisplayName("배치는 세 비율과 서랍 폭 넷을 JSON 으로 적고 같은 값으로 읽으며, 빠진 서랍은 거부함")
+    fun roundTripsLayoutView() {
+        val view = LayoutView(55, 65, 45, Drawer.entries.associateWith { 20 })
+
+        val json = UserSettingCodec.layoutView(view)
+
+        assertThat(json)
+            .isEqualTo(
+                """{"leftColumn":55,"leftChart":65,"rightPrice":45,"drawers":{"COMMUNITY":20,"WATCHLIST":20,"STOCK_INFO":20,"MOVERS":20}}"""
+            )
+        assertThat(UserSettingCodec.parseLayoutView(json)).isEqualTo(view)
+        assertThat(
+                UserSettingCodec.parseLayoutView(UserSettingCodec.layoutView(LayoutView.DEFAULT))
+            )
+            .isEqualTo(LayoutView.DEFAULT)
+        assertThatThrownBy {
+                UserSettingCodec.parseLayoutView(
+                    """{"leftColumn":60,"leftChart":70,"rightPrice":40,"drawers":{"COMMUNITY":28}}"""
+                )
+            }
+            .isInstanceOf(InvalidValueException::class.java)
     }
 
     @Test
@@ -49,6 +74,23 @@ class UserSettingCodecTest {
                 )
             }
             .isInstanceOf(InvalidValueException::class.java)
+    }
+
+    @Test
+    @DisplayName("패널 보기는 다섯 값을 JSON 으로 적고 같은 값으로 읽음")
+    fun roundTripsPanelView() {
+        val view =
+            PanelView(
+                true,
+                PortfolioMarketTab.KR,
+                HistoryTab.ORDERS,
+                PeriodUnit.QUARTER,
+                DisplayCurrency.LOCAL,
+            )
+        val json = UserSettingCodec.panelView(view)
+        assertThat(UserSettingCodec.parsePanelView(json)).isEqualTo(view)
+        assertThat(UserSettingCodec.parsePanelView(UserSettingCodec.panelView(PanelView.DEFAULT)))
+            .isEqualTo(PanelView.DEFAULT)
     }
 
     @Test
