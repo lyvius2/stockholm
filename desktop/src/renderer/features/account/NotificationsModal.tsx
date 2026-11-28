@@ -15,7 +15,7 @@ import { ME_QUERY_KEY } from './ProfileModal'
 type Kind = UrgentElement
 type Channel = ChannelElement
 
-/** 설계 표의 행. 앱 안 고정·긴급 고정은 데몬도 되돌리지만 화면에서도 잠가 둠. */
+/** 설계 표의 행. 앱 안 고정·긴급 고정은 데몬도 되돌리지만 화면에서도 잠금. */
 const KINDS: ReadonlyArray<{
   id: Kind
   label: string
@@ -104,9 +104,9 @@ export function NotificationsModal({ user }: { readonly user: ApiUser }) {
   return (
     <AppModal kind="notifications" title={`🔔 알림 설정 · ${user.displayName}`}>
       {loaded.isError ? (
-        <p className="error">알림 설정을 받지 못했습니다</p>
+        <p className="error">알림 설정을 불러오지 못했습니다</p>
       ) : loaded.data === undefined ? (
-        <p className="placeholder">받는 중…</p>
+        <p className="placeholder">불러오는 중…</p>
       ) : (
         <NotificationsForm
           key={loaded.dataUpdatedAt}
@@ -134,7 +134,7 @@ function NotificationsForm({
   const [draft, setDraft] = useState<ApiNotificationPreferences>(initial)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null)
-  // 저장 버튼은 바뀐 것이 있을 때만. 파생값이라 state 로 두지 않음
+  // 저장 버튼은 바뀐 것이 있을 때만 활성화함. 파생값이므로 state로 관리하지 않음
   const isDirty = JSON.stringify(draft) !== JSON.stringify(initial)
 
   function hasChannel(kind: Kind, channel: Channel): boolean {
@@ -176,8 +176,8 @@ function NotificationsForm({
     <div className="step">
       <p className="lead small">
         앱 안 알림(토스트 + 알림 센터)은 항상 켜져 있고, macOS 알림은 창이 닫혀 트레이만 있을 때
-        옵니다. Slack DM 은 내 수신 계정과 admin 의 봇 토큰이 모두 있어야 갑니다
-        {hasSlackAccount ? '' : ' (회원정보에서 Slack 수신 계정을 먼저 넣으세요)'}.
+        옵니다. Slack DM은 내 수신 계정과 admin의 봇 토큰이 모두 있어야 보냅니다
+        {hasSlackAccount ? '' : '(회원정보에서 Slack 수신 계정을 먼저 등록하세요)'}.
       </p>
       <table className="notify-table" aria-label="알림 항목">
         <thead>
@@ -186,7 +186,7 @@ function NotificationsForm({
             {CHANNELS.map((c) => (
               <th key={c.id}>{c.label}</th>
             ))}
-            <th title="야간 방해 금지 중에도 통과">긴급</th>
+            <th title="야간 방해 금지 중에도 알립니다">긴급</th>
           </tr>
         </thead>
         <tbody>
@@ -202,7 +202,7 @@ function NotificationsForm({
                       aria-label={`${kind.label} ${channel.label}`}
                       checked={isFixed || hasChannel(kind.id, channel.id)}
                       disabled={isFixed || busy}
-                      title={isFixed ? '끌 수 없음' : undefined}
+                      title={isFixed ? '끌 수 없습니다' : undefined}
                       onChange={() => toggleChannel(kind.id, channel.id)}
                     />
                   </td>
@@ -214,7 +214,7 @@ function NotificationsForm({
                   aria-label={`${kind.label} 긴급`}
                   checked={kind.isUrgentFixed || draft.urgent.includes(kind.id)}
                   disabled={kind.isUrgentFixed || busy}
-                  title={kind.isUrgentFixed ? '끌 수 없음' : undefined}
+                  title={kind.isUrgentFixed ? '끌 수 없습니다' : undefined}
                   onChange={() => toggleUrgent(kind.id)}
                 />
               </td>
@@ -239,13 +239,13 @@ function NotificationsForm({
           <span>
             <b>켜기</b>
             <span className="small">
-              켜져 있으면 "긴급" 인 알림만 통과합니다. 미국 장 시간과 겹치니 주의
+              켜져 있으면 "긴급" 알림만 통과합니다. 미국 장 시간과 겹칠 수 있으니 주의하세요
             </span>
           </span>
         </label>
         <div className="actions">
           <label className="field">
-            <span className="field-label">시작 (KST)</span>
+            <span className="field-label">시작(KST)</span>
             <input
               type="time"
               aria-label="방해 금지 시작"
@@ -257,7 +257,7 @@ function NotificationsForm({
             />
           </label>
           <label className="field">
-            <span className="field-label">끝 (KST)</span>
+            <span className="field-label">끝(KST)</span>
             <input
               type="time"
               aria-label="방해 금지 끝"
@@ -282,7 +282,7 @@ function NotificationsForm({
           <span>
             <b>수량·금액 포함</b>
             <span className="small">
-              끄면 종목·방향·건수만 보냅니다(기본). relay 를 붙여도 서버가 읽을 수 있는 최소 정보만
+              끄면 종목·방향·건수만 보냅니다(기본). relay를 붙여도 서버가 읽을 수 있는 최소 정보만
               나갑니다
             </span>
           </span>

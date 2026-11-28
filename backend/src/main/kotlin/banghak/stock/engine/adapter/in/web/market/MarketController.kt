@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController
 
 /**
  * 공용 시세 조회(차트·급등락·지수 티커).
- * 사용자 데이터가 아니라 세션만 있으면 누구나 같은 값을 봄.
+ * 사용자 데이터가 아니라 세션만 있으면 누구나 같은 값을 받음.
  */
 @RestController
 @RequestMapping("/market")
@@ -63,7 +63,7 @@ class MarketController(
     fun indexTicker(): IndexTickerDto = IndexTickerDto.of(indexTicker.current())
 
     companion object {
-        // 화면 폭 하나를 채우고도 이동평균 120 을 구할 수 있는 양
+        // 화면 폭 하나를 채우고도 이동평균 120을 구할 수 있는 양
         private const val DEFAULT_BAR_COUNT = "300"
     }
 }

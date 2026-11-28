@@ -2,7 +2,12 @@ package banghak.stock.core.domain.money
 
 import java.math.BigDecimal
 
-/** 비율. 0.9 = 90%. 백분율 표시 변환은 화면이 함. 자릿수는 정규화해 0.9 와 0.90 이 같은 값임. */
+/**
+ * 비율.
+ * 0.9 = 90%.
+ * 백분율 표시 변환은 화면이 함.
+ * 자릿수는 정규화해 0.9와 0.90이 같은 값임.
+ */
 @JvmInline
 value class Percent private constructor(val ratio: BigDecimal) : Comparable<Percent> {
     fun isAtLeast(other: Percent): Boolean = this >= other

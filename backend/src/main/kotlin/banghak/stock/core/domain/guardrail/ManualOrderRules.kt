@@ -16,7 +16,7 @@ import java.time.Instant
 
 /**
  * 오래된 스냅샷으로는 주문하지 않음.
- * 정확히 [maxAge] 만큼 지난 스냅샷은 아직 씀.
+ * 정확히 [maxAge]만큼 지난 스냅샷은 아직 유효함.
  */
 class SnapshotFreshness(private val maxAge: Duration = GuardrailDefaults.SNAPSHOT_MAX_AGE) :
     Guardrail {
@@ -24,22 +24,22 @@ class SnapshotFreshness(private val maxAge: Duration = GuardrailDefaults.SNAPSHO
 
     override fun check(context: GuardrailContext): GuardrailFinding =
         if (context.snapshot.isStale(context.now, maxAge))
-            Violation(name, "계좌 스냅샷이 ${maxAge.seconds}초보다 오래됨")
+            Violation(name, "계좌 스냅샷이 ${maxAge.seconds}초보다 오래되었습니다")
         else Clear
 }
 
 /**
  * 장이 열려 있어야 주문함.
- * 정규장 밖(데이마켓·프리·애프터)에서는 지정가만 냄.
+ * 정규장 밖(데이마켓·프리·애프터)에서는 지정가만 허용함.
  */
 class SessionOpen : Guardrail {
     override val name = "SessionOpen"
 
     override fun check(context: GuardrailContext): GuardrailFinding {
         val session = context.tradingDay.sessionAt(context.now)
-        if (session == MarketSession.CLOSED) return Violation(name, "장이 열려 있지 않음")
+        if (session == MarketSession.CLOSED) return Violation(name, "장이 열려 있지 않습니다")
         if (session != MarketSession.REGULAR && context.intent.kind != OrderKind.LIMIT)
-            return Violation(name, "정규장 밖에서는 지정가만 낼 수 있음: $session")
+            return Violation(name, "정규장 밖에서는 지정가 주문만 낼 수 있습니다: $session")
         return Clear
     }
 }
@@ -56,22 +56,22 @@ class MarketOrderScope : Guardrail {
 
     override fun check(context: GuardrailContext): GuardrailFinding {
         val intent = context.intent
-        if (intent.isAutomatic) return Violation(name, "자동 주문은 시장가를 낼 수 없음")
-        if (intent.market != Market.US) return Violation(name, "시장가는 미국 시장에서만 낼 수 있음")
+        if (intent.isAutomatic) return Violation(name, "자동 주문은 시장가로 낼 수 없습니다")
+        if (intent.market != Market.US) return Violation(name, "시장가 주문은 미국 시장에서만 낼 수 있습니다")
         if (intent.side == OrderSide.SELL && intent.quantity?.isWholeShares != false)
-            return Violation(name, "미국 시장가 매도는 소수점 보유분에만 씀. 정수 주수는 지정가로 냄")
+            return Violation(name, "미국 시장가 매도는 소수점 보유분에만 쓸 수 있습니다. 정수 주수는 지정가로 내세요")
         val regular =
             context.tradingDay.window(MarketSession.REGULAR)
-                ?: return Violation(name, "오늘은 정규장이 없음")
+                ?: return Violation(name, "오늘은 정규장이 없습니다")
         // 종료 정확히 1시간 전까지는 접수하고 그 뒤는 거부함
         val lastAccepted = regular.end.minus(GuardrailDefaults.MARKET_ORDER_CLOSING_MARGIN)
         if (context.now.isBefore(regular.start) || context.now.isAfter(lastAccepted))
-            return Violation(name, "시장가는 정규장 시작부터 종료 1시간 전까지만 접수함")
+            return Violation(name, "시장가 주문은 정규장 시작부터 종료 1시간 전까지만 낼 수 있습니다")
         return Clear
     }
 }
 
-/** 같은 종목의 반대 방향 미체결이 있으면 토스가 409 로 거부하므로 미리 막음. */
+/** 같은 종목의 반대 방향 미체결이 있으면 토스가 409로 거부하므로 미리 막음. */
 class OppositeSideOpenOrder : Guardrail {
     override val name = "OppositeSideOpenOrder"
 
@@ -81,7 +81,7 @@ class OppositeSideOpenOrder : Guardrail {
             context.snapshot.openOrders.any {
                 it.isOpen && it.symbol == intent.symbol && it.side != intent.side
             }
-        return if (opposite) Violation(name, "같은 종목의 반대 방향 미체결 주문이 있음") else Clear
+        return if (opposite) Violation(name, "같은 종목에 반대 방향 미체결 주문이 있습니다") else Clear
     }
 }
 
@@ -96,28 +96,28 @@ class DuplicateIntent : Guardrail {
     override fun check(context: GuardrailContext): GuardrailFinding {
         val intent = context.intent
         val sameKey = context.todayOrders.any { it.clientOrderId == context.clientOrderId }
-        if (sameKey) return Violation(name, "같은 멱등 키(${context.clientOrderId})의 주문이 오늘 이미 있음")
+        if (sameKey) return Violation(name, "같은 멱등 키(${context.clientOrderId})로 낸 주문이 오늘 이미 있습니다")
         val sameSideOpen =
             context.snapshot.openOrders.any {
                 it.isOpen && it.symbol == intent.symbol && it.side == intent.side
             }
         if (!sameSideOpen) return Clear
-        return if (intent.isAutomatic) Violation(name, "같은 종목·방향의 미체결 주문이 이미 있음")
-        else Note(name, "같은 종목·방향의 미체결 주문이 이미 있음")
+        return if (intent.isAutomatic) Violation(name, "같은 종목·방향의 미체결 주문이 이미 있습니다")
+        else Note(name, "같은 종목·방향의 미체결 주문이 이미 있습니다")
     }
 }
 
 /**
  * 고액 주문.
  * 원화 환산 1억원 이상이면 확인 노트(토스 `confirmHighValueOrder` 필수), 30억원을 넘으면 거부함.
- * 해외 주문은 환율이 있어야 판정할 수 있고, 시장가 매도는 현재가가 있어야 금액을 앎.
+ * 해외 주문은 환율이 있어야 판정할 수 있고, 시장가 매도는 현재가가 있어야 금액을 알 수 있음.
  */
 class HighValueOrder : Guardrail {
     override val name = NAME
 
     override fun check(context: GuardrailContext): GuardrailFinding = judge(notionalInKrw(context))
 
-    // 오래된 현재가·환율로 금액을 낮게 잡으면 확인 노트나 30억 제한을 놓치므로 신선한 값만 씀
+    // 오래된 현재가·환율로 금액을 낮게 잡으면 확인 노트나 30억 제한을 놓치므로 신선한 값만 사용함
     private fun notionalInKrw(context: GuardrailContext): Money? {
         val intent = context.intent
         val needsQuote = intent.kind == OrderKind.MARKET && intent.side == OrderSide.SELL
@@ -136,16 +136,16 @@ class HighValueOrder : Guardrail {
          * 금액을 모르면(신선한 현재가·환율 없음) 거부함.
          */
         fun judge(notionalKrw: Money?): GuardrailFinding {
-            if (notionalKrw == null) return Violation(NAME, "주문 금액을 판정할 신선한 현재가·환율이 없음")
+            if (notionalKrw == null) return Violation(NAME, "주문 금액을 계산할 최신 현재가·환율이 없습니다")
             if (notionalKrw > GuardrailDefaults.MAX_ORDER_VALUE)
                 return Violation(
                     NAME,
-                    "30억원을 넘는 주문은 낼 수 없음",
+                    "30억원을 넘는 주문은 낼 수 없습니다",
                     GuardrailDefaults.MAX_ORDER_VALUE,
                     notionalKrw,
                 )
             if (notionalKrw >= GuardrailDefaults.HIGH_VALUE_ORDER)
-                return Note(NAME, "1억원 이상 고액 주문. 확인이 필요함")
+                return Note(NAME, "1억원 이상 고액 주문입니다. 확인이 필요합니다")
             return Clear
         }
 

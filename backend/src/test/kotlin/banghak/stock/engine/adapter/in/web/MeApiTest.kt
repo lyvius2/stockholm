@@ -33,7 +33,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 
-/** 회원정보 변경·알림 설정 API 가 세션 사용자로 usecase 를 부르고 스키마에 맞는 응답을 줌. */
+/** 회원정보 변경·알림 설정 API가 세션 사용자로 usecase를 부르고 스키마에 맞는 응답을 돌려줌. */
 class MeApiTest {
     private var profile =
         UserSummary(

@@ -8,13 +8,13 @@ import java.time.Instant
 
 /**
  * 실시간 체결 틱.
- * 시세 채널은 유실될 수 있어 화면은 최신값만 씀.
+ * 시세 채널은 유실될 수 있으므로 화면은 최신값만 사용함.
  */
 data class TradeTick(val symbol: Symbol, val price: Money, val volume: Quantity, val at: Instant)
 
 /**
  * 내 주문 실시간 이벤트 종류.
- * 토스가 새 값을 더할 수 있어 모르는 값은 [UNKNOWN] 임.
+ * 토스가 새 값을 더할 수 있으므로 모르는 값은 [UNKNOWN]으로 받음.
  */
 enum class OrderEventType {
     PENDING,
@@ -32,7 +32,7 @@ enum class OrderEventType {
 
 /**
  * 내 주문 실시간 이벤트.
- * [record] 는 그 시점의 주문 상태임.
+ * [record]는 그 시점의 주문 상태임.
  */
 data class OrderEvent(val userId: UserId, val type: OrderEventType, val record: BrokerOrderRecord)
 
@@ -50,10 +50,10 @@ sealed interface FeedTopic {
 
 /**
  * 실시간 연결 상태.
- * CONNECTED 는 연결만이 아니라 선언한 구독을 증권사가 승인한 뒤에만 옴.
- * [accepted]·[rejected] 는 그 승인의 결과이며, 내 주문 스트림이 살아 있는지는 [accepted] 에 그 사용자의 [FeedTopic.MyOrders] 가
- * 있는지로 봄.
- * [recovered] 가 true 면 끊겼다가 다시 승인된 것이라, 끊긴 동안의 내 주문 이벤트를 받으려면 미체결 주문을 다시 조회해야 함.
+ * CONNECTED는 연결만으로는 오지 않고, 선언한 구독을 증권사가 승인한 뒤에만 전달됨.
+ * [accepted]·[rejected]는 그 승인의 결과임.
+ * 내 주문 스트림이 살아 있는지는 [accepted]에 그 사용자의 [FeedTopic.MyOrders]가 있는지로 판정함.
+ * [recovered]가 true면 끊겼다가 다시 승인된 것이라, 끊긴 동안의 내 주문 이벤트를 받으려면 미체결 주문을 다시 조회해야 함.
  */
 data class FeedState(
     val owner: UserId,
@@ -67,7 +67,7 @@ data class FeedState(
             status != FeedStatus.CONNECTED &&
                 (recovered || accepted.isNotEmpty() || rejected.isNotEmpty())
         )
-            throw InvalidValueException("복구·승인 결과는 CONNECTED 에만 담음: $status")
+            throw InvalidValueException("복구·승인 결과는 CONNECTED 상태에만 담을 수 있습니다: $status")
     }
 
     fun isOrderStreamLive(userId: UserId): Boolean =

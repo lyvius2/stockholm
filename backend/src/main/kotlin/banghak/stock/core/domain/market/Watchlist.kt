@@ -21,16 +21,16 @@ data class WatchlistGroup(
         const val MAX_NAME_LENGTH = 20
 
         fun validateName(name: String) {
-            if (name.isBlank()) throw InvalidValueException("그룹 이름이 비어 있음")
+            if (name.isBlank()) throw InvalidValueException("그룹 이름이 비어 있습니다")
             if (name.length > MAX_NAME_LENGTH)
-                throw InvalidValueException("그룹 이름은 ${MAX_NAME_LENGTH}자까지: $name")
+                throw InvalidValueException("그룹 이름은 ${MAX_NAME_LENGTH}자까지 쓸 수 있습니다: $name")
         }
     }
 }
 
 /**
  * 그룹에 담긴 종목 하나.
- * [name] 은 종목 마스터의 이름이며 마스터에 없으면 null.
+ * [name]은 종목 마스터의 이름이며 마스터에 없으면 null임.
  */
 data class WatchlistItem(
     val groupId: String,
@@ -52,13 +52,13 @@ data class Watchlist(val groups: List<WatchlistGroup>, val items: List<Watchlist
     companion object {
         /**
          * 그룹 수 상한.
-         * 서랍의 그룹 탭 한 줄에 들어가는 양.
+         * 서랍의 그룹 탭 한 줄에 들어가는 개수임.
          */
         const val MAX_GROUPS = 10
 
         /**
          * 그룹당 종목 상한.
-         * 실시간 구독은 화면당 20종목이라 그 너머는 현재가 없이 보임.
+         * 실시간 구독은 화면당 20종목이므로 그 너머의 종목은 현재가 없이 표시됨.
          */
         const val MAX_ITEMS_PER_GROUP = 50
 

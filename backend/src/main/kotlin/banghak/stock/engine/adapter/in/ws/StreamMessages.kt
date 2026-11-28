@@ -13,7 +13,7 @@ import java.time.Instant
 
 /**
  * 로컬 WebSocket 메시지.
- * 모양은 `protocol/schemas/stream` 의 JSON Schema 가 원본이며 화면 타입은 거기서 생성함.
+ * 모양은 `protocol/schemas/stream`의 JSON Schema가 원본이며 화면 타입은 거기서 생성함.
  */
 data class StreamClientMessage(val type: String = "", val symbols: List<SymbolDto> = emptyList())
 

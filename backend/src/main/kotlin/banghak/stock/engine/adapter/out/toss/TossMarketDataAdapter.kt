@@ -26,8 +26,8 @@ import org.springframework.stereotype.Component
 
 /**
  * 토스 시세 어댑터.
- * 공용 시세라 admin 의 키로 부름.
- * 그룹별 초당 한도는 RateLimiter 설정(application-engine.yml)에 둠.
+ * 공용 시세라 admin의 키로 부름.
+ * 그룹별 초당 한도는 RateLimiter 설정(application-engine.yml)에 정의함.
  */
 @Component
 @Profile(RuntimeProfiles.ENGINE)
@@ -43,7 +43,7 @@ class TossMarketDataAdapter(
         if (symbols.isEmpty()) return emptyList()
         if (symbols.size > MarketDataPort.MAX_SYMBOLS)
             throw InvalidValueException(
-                "현재가는 한 번에 ${MarketDataPort.MAX_SYMBOLS}개까지 조회함: ${symbols.size}"
+                "현재가는 한 번에 ${MarketDataPort.MAX_SYMBOLS}개까지만 조회할 수 있습니다: ${symbols.size}개"
             )
         val byCode = symbols.associateBy { it.code }
         val result =
@@ -67,7 +67,7 @@ class TossMarketDataAdapter(
         count: Int,
     ): CandlePage {
         if (count !in 1..MarketDataPort.MAX_CANDLES)
-            throw InvalidValueException("봉 개수는 1~${MarketDataPort.MAX_CANDLES}: $count")
+            throw InvalidValueException("봉 개수는 1~${MarketDataPort.MAX_CANDLES} 사이여야 합니다: $count")
         val page =
             TossResponses.marketResultOf(
                 charts
@@ -176,11 +176,11 @@ class TossMarketDataAdapter(
         cause: Throwable,
     ): ExchangeRate = TossResponses.marketFallback(cause)
 
-    // 요청과 다른 통화쌍이 오면 잘못 환산되므로 조회 실패로 봄
+    // 요청과 다른 통화쌍이 오면 잘못 환산되므로 조회 실패로 처리함
     private fun rateOf(from: Currency, to: Currency, rate: TossExchangeRate): ExchangeRate {
         if (rate.baseCurrency != from.name || rate.quoteCurrency != to.name)
             throw MarketDataUnavailableException(
-                "요청한 환율 ${from}→${to} 와 다른 ${rate.baseCurrency}→${rate.quoteCurrency} 가 옴"
+                "${from}→${to} 환율을 요청했는데 ${rate.baseCurrency}→${rate.quoteCurrency} 환율이 왔습니다"
             )
         return ExchangeRate(
             from,
@@ -190,8 +190,8 @@ class TossMarketDataAdapter(
         )
     }
 
-    // 가격이 빠진 종목은 0원으로 읽지 않고 그 종목만 뺌(호출자는 현재가 없음으로 다룸).
-    // 시각이 없는 현재가는 가장 오래된 시각으로 둬 신선도 검사에서 걸러지게 함
+    // 가격이 빠진 종목은 0원으로 읽지 않고 그 종목만 제외함(호출자는 현재가 없음으로 다룸).
+    // 시각이 없는 현재가는 가장 오래된 시각으로 두어 신선도 검사에서 걸러냄
     private fun quoteOrNull(symbol: Symbol, price: TossPrice): Quote? {
         val last = price.lastPrice ?: return null
         return Quote(
@@ -201,7 +201,7 @@ class TossMarketDataAdapter(
         )
     }
 
-    // 토스 1분봉 timestamp 는 봉 종료 시각, 일봉은 그날 00:00(KST)임
+    // 토스 1분봉 timestamp는 봉 종료 시각, 일봉은 그날 00:00(KST)임
     private fun toCandle(symbol: Symbol, interval: CandleInterval, candle: TossCandle): Candle {
         val openTime = openTimeOf(interval, parseInstant(candle.timestamp))
         val currency = requireMarketCurrency(symbol, candle.currency)
@@ -217,7 +217,7 @@ class TossMarketDataAdapter(
         )
     }
 
-    // 토스 봉 시각(`timestamp`·`before`·`nextBefore`)은 1분봉이면 종료 시각이라 시작 시각과 1분 차이 남
+    // 토스 봉 시각(`timestamp`·`before`·`nextBefore`)은 1분봉이면 종료 시각이라 시작 시각과 1분 차이가 있음
     private fun openTimeOf(interval: CandleInterval, stamp: Instant): Instant =
         if (interval == CandleInterval.MINUTE_1) stamp.minus(interval.length) else stamp
 
@@ -225,11 +225,13 @@ class TossMarketDataAdapter(
         if (interval == CandleInterval.MINUTE_1) openTime.plus(interval.length) else openTime
 
     // 응답 통화를 종목 통화로 덮어쓰지 않음.
-    // 다르면 환산 없이 잘못된 금액이 가드레일로 가므로 조회 실패로 봄
+    // 다르면 환산 없이 잘못된 금액이 가드레일로 가므로 조회 실패로 처리함
     private fun requireMarketCurrency(symbol: Symbol, currency: String): Currency {
         val expected = symbol.market.currency
         if (currency != expected.name)
-            throw MarketDataUnavailableException("$symbol 는 $expected 인데 토스가 $currency 로 줌")
+            throw MarketDataUnavailableException(
+                "${symbol}의 통화는 ${expected}인데 토스가 ${currency}로 보냈습니다"
+            )
         return expected
     }
 
@@ -239,7 +241,7 @@ class TossMarketDataAdapter(
             CandleInterval.DAY_1 -> "1d"
         }
 
-    // OffsetDateTime.toString() 은 0초를 생략하므로(23:30+09:00) 초를 늘 쓰는 ISO 형식으로 보냄(RFC 3339)
+    // OffsetDateTime.toString()은 0초를 생략하므로(23:30+09:00) 초를 늘 쓰는 ISO 형식으로 보냄(RFC 3339)
     private fun toKst(instant: Instant): String = ISO_WITH_SECONDS.format(instant.atOffset(KST))
 
     private fun parseInstant(text: String): Instant = OffsetDateTime.parse(text).toInstant()

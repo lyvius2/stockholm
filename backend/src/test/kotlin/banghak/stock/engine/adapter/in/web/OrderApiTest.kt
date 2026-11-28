@@ -48,7 +48,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPat
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 
 /**
- * 수동 주문 REST 가 요청을 세션 사용자·디바이스의 주문 의도로 바꾸고, 주문 경로의 예외를 화면이 쓸 상세와 함께 돌려줌.
+ * 수동 주문 REST가 요청을 세션 사용자·디바이스의 주문 의도로 바꾸고, 주문 경로의 예외를 화면이 쓸 상세와 함께 돌려줌.
  * 증권사는 부르지 않음(usecase 가짜).
  */
 class OrderApiTest {

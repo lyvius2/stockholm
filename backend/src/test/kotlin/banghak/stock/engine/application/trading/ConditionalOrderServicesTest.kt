@@ -46,7 +46,7 @@ import org.junit.jupiter.api.Test
 
 /**
  * 조건주문 등록·수정·취소와 결과 모름 확인.
- * 실제 주문 API 대신 가짜 포트를 씀.
+ * 실제 주문 API 대신 가짜 포트를 사용함.
  */
 class ConditionalOrderServicesTest {
     private val clock = MutableClock(TradingFixtures.now)

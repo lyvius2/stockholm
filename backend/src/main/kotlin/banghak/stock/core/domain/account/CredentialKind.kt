@@ -20,10 +20,11 @@ enum class CredentialGroup {
 }
 
 /**
- * 자격(키) 종류. 값은 필드마다 Keychain 항목 하나(`{kind}_{field}` 또는 필드가 하나면 `{kind}`).
+ * 자격(키) 종류.
+ * 값은 필드마다 Keychain 항목 하나에 저장함(`{kind}_{field}`, 필드가 하나면 `{kind}`).
  *
  * @property fields 입력 필드 이름. 대부분 하나(`VALUE`)이며 id·secret 쌍은 둘
- * @property required 필수 여부. LLM 은 그룹 전체에서 1개 이상이 필수라 개별로는 false
+ * @property required 필수 항목인지. LLM은 그룹 전체에서 1개 이상만 있으면 되므로 개별 항목은 false
  */
 enum class CredentialKind(
     val group: CredentialGroup,
@@ -81,7 +82,7 @@ enum class CredentialKind(
 
     /** 필드별 Keychain 항목 이름. */
     fun secretName(field: String): String {
-        require(field in fields) { "$this 에 없는 필드: $field" }
+        require(field in fields) { "${this}에 없는 필드입니다: $field" }
         return if (fields.size == 1) name else "${name}_$field"
     }
 

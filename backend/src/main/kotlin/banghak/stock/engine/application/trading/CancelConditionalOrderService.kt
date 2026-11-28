@@ -29,7 +29,7 @@ class CancelConditionalOrderService(
     private val ulids: UlidGenerator,
 ) : CancelConditionalOrderUseCase {
     override fun cancel(request: CancelConditionalOrderRequest): ConditionalCancelPlacement {
-        // 토스 취소에는 멱등 키가 없어 이 키는 이벤트끼리 잇는 데만 씀
+        // 토스 취소에는 멱등 키가 없으므로 이 키는 이벤트끼리 잇는 데만 사용함
         val key = ClientOrderId.from(ulids.next())
         journal.recordEvent(
             request.userId,

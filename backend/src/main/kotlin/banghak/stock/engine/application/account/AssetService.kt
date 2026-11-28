@@ -27,7 +27,7 @@ import org.springframework.stereotype.Service
 /**
  * 자산 조회와 금융결제원 동의 흐름.
  * 조회 결과는 메모리에만 두고 저장·동기화하지 않음.
- * 콜백은 세션 없이 오므로 10분짜리 1회용 state 로만 사용자를 찾음.
+ * 콜백은 세션 없이 오므로 10분짜리 1회용 state로만 사용자를 찾음.
  */
 @Service
 @Profile(RuntimeProfiles.ENGINE)
@@ -56,9 +56,9 @@ class AssetService(
                 audit.record(AuditEntry(now, userId, null, AuditAction.ASSET_VIEWED, null, "OK"))
             }
         } catch (e: AssetUnavailableException) {
-            // 직전 결과가 있으면 그것을 stale 로 돌려주고, 없으면 그대로 올림
+            // 직전 결과가 있으면 그것을 stale로 표시해 돌려주고, 없으면 예외를 그대로 올림
             val previous = snapshots[userId] ?: throw e
-            log.warn("자산 조회 실패({}). 직전 결과를 보임", e::class.simpleName)
+            log.warn("자산 조회에 실패해({}) 직전 결과를 보여준다", e::class.simpleName)
             previous.markStale()
         }
     }
@@ -81,12 +81,12 @@ class AssetService(
         return ConsentStart(consents.authorizeUrl(principal.userId, state))
     }
 
-    // state 는 꺼내는 즉시 지워 두 번 쓰지 못함
+    // state는 꺼내는 즉시 지워 두 번 쓰지 못하게 함
     override fun complete(state: String, code: String): UserId {
         val now = clock.instant()
-        val claim = pending.remove(state) ?: throw InvalidValueException("모르거나 이미 쓴 동의 요청")
+        val claim = pending.remove(state) ?: throw InvalidValueException("알 수 없거나 이미 사용한 동의 요청입니다")
         if (Duration.between(claim.issuedAt, now) > STATE_VALIDITY)
-            throw InvalidValueException("동의 요청이 만료됨. 다시 시작할 것")
+            throw InvalidValueException("동의 요청이 만료되었습니다. 다시 시작하세요")
         consents.completeConsent(claim.userId, code)
         snapshots.remove(claim.userId)
         audit.record(AuditEntry(now, claim.userId, null, AuditAction.ASSET_CONSENTED, null, "OK"))

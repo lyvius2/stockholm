@@ -29,7 +29,7 @@ import org.junit.jupiter.api.TestMethodOrder
  * 토큰 발급 → 계좌 → 보유·매수 가능 금액 → 종목·시세·랭킹·달력·환율·지표 → WebSocket 순서로 실제 응답의 필드 이름을
  * 규격(docs/external/toss/openapi.json v1.2.17)과 대조함.
  * 주문·정정·취소는 절대 부르지 않음(`/orders` 경로 차단).
- * 응답 원문은 build/learning/toss/ 에 계좌번호를 가려 저장하고, 개인 정보가 없는 응답만 WireMock 픽스처로 남김.
+ * 응답 원문은 build/learning/toss/에 계좌번호를 가려 저장하고, 개인 정보가 없는 응답만 WireMock 픽스처로 남김.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation::class)
@@ -169,7 +169,7 @@ class TossLearningTest : LearningTestSupport() {
             val types =
                 listed.path("result").groupingBy { it.path("securityType").asText() }.eachCount()
             println("학습: $board 종목 수 = ${listed.path("result").size()}, 종류 = $types")
-            // STOCK_ALL 은 초당 1회라 간격을 둠
+            // STOCK_ALL은 초당 1회 한도라 호출 사이에 간격을 넣음
             Thread.sleep(700)
         }
     }
@@ -347,7 +347,7 @@ class TossLearningTest : LearningTestSupport() {
             val text = response.body.string()
             val json = mapper.readTree(text)
             // 실패해도 본문은 남기지 않음(계좌·주문 정보가 들어 있을 수 있음).
-            // 오류 코드만 봄
+            // 오류 코드만 확인함
             assertThat(response.code)
                 .describedAs(
                     "$path → HTTP ${response.code} code=${json.path("error").path("code").asText()}"
@@ -375,7 +375,7 @@ class TossLearningTest : LearningTestSupport() {
         )
     }
 
-    // 커밋된 픽스처가 실행마다 바뀌지 않게 파일이 없을 때만 씀.
+    // 커밋된 픽스처가 실행마다 바뀌지 않게 파일이 없을 때만 저장함.
     // 갱신하려면 지우고 다시 돌림
     private fun savePublicFixture(name: String, json: JsonNode) {
         val dir = Path.of("src/test/resources/wiremock/toss")

@@ -38,8 +38,8 @@ import org.springframework.stereotype.Service
 
 /**
  * 지수 티커를 만듦(5분마다).
- * 세트는 장 달력으로 고르고, 국내는 토스 시장 지표, 미국 장중은 토스 ETF 프록시(SPY·QQQ·DIA), 미국·일본 종가는 FRED 에서 받음.
- * 지수마다 새로 받지 못하면 마지막 값을 두고 지연으로 표시함.
+ * 세트는 장 달력으로 고르고, 국내는 토스 시장 지표, 미국 장중은 토스 ETF 프록시(SPY·QQQ·DIA), 미국·일본 종가는 FRED에서 받음.
+ * 새 값을 받지 못한 지수는 마지막 값을 그대로 유지하고 지연으로 표시함.
  * 정보 표시일 뿐 자동 주문의 입력이 아님.
  */
 @Service
@@ -110,7 +110,7 @@ class IndexTickerService(
         } catch (e: SecretMissingException) {
             Fetch.Unconfigured
         } catch (e: MarketDataUnavailableException) {
-            log.warn("{} 를 받지 못해 마지막 값을 둠({})", code, e::class.simpleName)
+            log.warn("{}를 가져오지 못해 마지막 값을 그대로 둔다({})", code, e::class.simpleName)
             Fetch.Failed
         }
 
@@ -144,7 +144,7 @@ class IndexTickerService(
                 usIndex(code, Symbol(Market.US, "SPY"), MacroSeries.SP500, choice, now)
         }
 
-    // 장중은 현재가 + 전일 종가, 장 밖은 일봉의 마지막 종가 + 그 전 종가
+    // 장중에는 현재가와 전일 종가를, 장 밖에는 일봉의 마지막 종가와 그 전 종가를 사용함
     private fun koreanIndex(
         code: IndexCode,
         indicator: MarketIndicator,
@@ -178,7 +178,7 @@ class IndexTickerService(
         )
     }
 
-    // 장중·개장 전은 ETF 현재가를 프록시로, 장 밖은 FRED 지수 종가
+    // 장중·개장 전에는 ETF 현재가를 프록시로, 장 밖에는 FRED 지수 종가를 사용함
     private fun usIndex(
         code: IndexCode,
         proxy: Symbol,
@@ -235,7 +235,7 @@ class IndexTickerService(
         private const val SOURCE_TOSS_ETF = "TOSS_ETF"
         private const val SOURCE_FRED = "FRED"
 
-        // 오늘 봉과 전일 봉, 휴장이 끼어도 찾도록 몇 개 더
+        // 오늘 봉과 전일 봉에 더해, 휴장이 끼어도 찾을 수 있게 몇 개 더 받음
         private const val RECENT_DAILY = 5
 
         // 가장 최근에 닫힌 장을 찾을 때 되돌아보는 날수(추석·크리스마스 연휴를 덮음)

@@ -21,7 +21,7 @@ import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class OrderTicketServiceTest {
-    // KST 2026-10-01 00:30 (UTC 로는 아직 9월 30일)
+    // KST 2026-10-01 00:30 (UTC로는 아직 9월 30일)
     private val clock = MutableClock(Instant.parse("2026-09-30T15:30:00Z"))
     private val user = TradingFixtures.user
     private val samsung = TradingFixtures.samsung

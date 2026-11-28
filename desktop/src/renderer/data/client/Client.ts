@@ -17,7 +17,7 @@ export class ApiError extends Error {
   }
 }
 
-/** 로컬(IPC 경유)·원격(7단계) 모드를 가르는 한 겹. 화면은 이 인터페이스만 봄. */
+/** 로컬(IPC 경유)·원격(7단계) 모드를 가르는 한 겹. 화면은 이 인터페이스만 바라봄. */
 export interface Client {
   request<T>(method: ApiMethod, path: string, body?: unknown): Promise<T>
 }

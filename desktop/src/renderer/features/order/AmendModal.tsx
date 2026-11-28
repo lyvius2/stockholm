@@ -12,7 +12,7 @@ import { newUlid } from '@renderer/shared/id/ulid'
 
 interface AmendModalProps {
   readonly order: ApiOrderListing
-  /** 응답을 못 받았던 정정을 이어서 확인할 때. 같은 멱등 키만 씀. */
+  /** 응답을 받지 못했던 정정을 이어서 확인할 때 넘김. 같은 멱등 키만 사용함. */
   readonly resume?: PendingAmend | undefined
   readonly onClose: () => void
   readonly onChanged: (placement: ApiOrderPlacement) => void
@@ -26,16 +26,16 @@ interface Confirmation {
 
 const SIDE_LABEL = { BUY: '매수', SELL: '매도' } as const
 const STATE_LABEL: Record<ApiOrderPlacement['state'], string> = {
-  ACCEPTED: '정정 주문 접수됨',
+  ACCEPTED: '정정 주문이 접수되었습니다',
   PENDING: '확인 중 — 결과를 조회하고 있습니다',
-  NEEDS_REVIEW: '사람 확인 필요 — 토스에서 주문 여부를 확인하세요',
+  NEEDS_REVIEW: '직접 확인이 필요합니다 — 토스 앱에서 정정이 들어갔는지 확인하세요',
 }
 
 /**
  * 정정 모달(F14).
  * 주문 모달과 같은 틀이며 지정가만, 국내는 가격·수량, 미국은 가격만(토스 규격), 항상 확인 창을 거침.
- * "현재가로 정정" 은 누르는 순간의 현재가를 새 지정가에 넣고 확인 창에 고정해 그 값으로 보냄.
- * 응답을 못 받은 정정은 모달 밖 store 에 남아 탭을 바꾸거나 닫아도 같은 키로만 결과를 확인함.
+ * "현재가로 정정"은 누르는 순간의 현재가를 새 지정가에 넣고 확인 창에 고정해 그 값으로 보냄.
+ * 응답을 받지 못한 정정은 모달 밖 store에 남아 탭을 바꾸거나 닫아도 같은 키로만 결과를 확인함.
  */
 export function AmendModal({ order, resume, onClose, onChanged }: AmendModalProps) {
   const live = useLiveQuote(order.symbol)
@@ -116,12 +116,12 @@ export function AmendModal({ order, resume, onClose, onChanged }: AmendModalProp
         setUnresolved(request)
         setConfirmation(null)
         setError({
-          text: '응답을 받지 못했습니다. 정정이 접수됐을 수 있으니 같은 요청으로 결과를 확인하세요.',
+          text: '응답이 오지 않았습니다. 정정이 접수됐을 수 있으니 같은 요청으로 다시 보내 결과를 확인하세요.',
           isLocking: false,
         })
         return
       }
-      // 데몬이 답했으면 정정은 나가지 않은 것이라 결과 모름 상태를 풂
+      // 데몬이 답했으면 정정은 나가지 않은 것이므로 "결과를 알 수 없음" 상태를 해제함
       useOrderUiStore.getState().resolve(key)
       setUnresolved(null)
       if (e.status === 428 && e.code === 'ConfirmationRequiredException') {
@@ -142,7 +142,7 @@ export function AmendModal({ order, resume, onClose, onChanged }: AmendModalProp
     }
   }
 
-  // 정정 주문: 입력한 가격(과 국내는 수량)으로 확인 창
+  // 정정 주문: 입력한 가격(국내는 수량도)으로 확인 창을 띄움
   function submitTyped() {
     const newQuantity = isUs ? null : quantity.trim()
     const problem = validate(price.trim(), newQuantity)
@@ -154,11 +154,11 @@ export function AmendModal({ order, resume, onClose, onChanged }: AmendModalProp
     setConfirmation({ request: buildRequest(price.trim(), newQuantity), notes: [] })
   }
 
-  // 현재가로 정정: 그 순간의 현재가를 고정해 확인 창으로. 값이 지금 것이 아니면 막음
+  // 현재가로 정정: 그 순간의 현재가를 고정해 확인 창을 띄움. 값이 지금 것이 아니면 막음
   function submitAtCurrent() {
     if (!live.isFresh || currentPrice === null) {
       setError({
-        text: '현재가가 지연돼 현재가 정정을 낼 수 없습니다. 가격을 직접 넣으세요.',
+        text: '현재가가 지연되어 현재가로 정정할 수 없습니다. 가격을 직접 입력하세요.',
         isLocking: false,
       })
       return
@@ -238,7 +238,7 @@ export function AmendModal({ order, resume, onClose, onChanged }: AmendModalProp
           <span className="field-hint">
             {isUs
               ? '미국 주문은 가격만 정정할 수 있습니다(토스 규격)'
-              : `잔량 ${formatDecimal(order.remaining)}주까지`}
+              : `잔량 ${formatDecimal(order.remaining)}주까지 정정할 수 있습니다`}
           </span>
         </label>
         {suggestions.length > 0 && (
@@ -329,7 +329,8 @@ export function AmendModal({ order, resume, onClose, onChanged }: AmendModalProp
         </div>
       )}
       <p className="small">
-        정정은 지정가만, 시장가로 바꿀 수 없습니다. 토스는 정정에 새 주문번호를 발급합니다.
+        정정은 지정가로만 할 수 있고 시장가로 바꿀 수 없습니다. 토스는 정정 주문에 새 주문번호를
+        발급합니다.
       </p>
     </div>
   )

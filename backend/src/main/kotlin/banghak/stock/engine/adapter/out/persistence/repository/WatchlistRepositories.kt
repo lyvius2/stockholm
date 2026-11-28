@@ -20,7 +20,7 @@ interface WatchlistGroupRepository : JpaRepository<WatchlistGroupEntity, String>
 }
 
 /**
- * 그룹 id 로만 닿음.
+ * 그룹 id로만 접근함.
  * 호출자가 그 그룹이 사용자의 것인지 먼저 확인함.
  */
 interface WatchlistItemRepository : JpaRepository<WatchlistItemEntity, WatchlistItemKey> {

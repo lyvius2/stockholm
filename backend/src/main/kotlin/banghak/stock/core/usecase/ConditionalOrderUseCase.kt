@@ -9,8 +9,8 @@ import banghak.stock.core.domain.trading.ConditionalOrdersQuery
 
 /**
  * 사람이 조건주문을 등록하는 요청.
- * [clientOrderId] 는 화면이 등록 버튼을 누를 때 한 번 만든 값이며 토스 멱등 키로도 씀.
- * [confirmedRules] 는 확인 창에서 사람이 확인한 가드레일 노트의 규칙 이름임.
+ * [clientOrderId]는 화면이 등록 버튼을 누를 때 한 번 만든 값이며 토스 멱등 키로도 사용함.
+ * [confirmedRules]는 확인 창에서 사람이 확인한 가드레일 노트의 규칙 이름임.
  */
 data class RegisterConditionalOrderRequest(
     val clientOrderId: ClientOrderId,
@@ -20,7 +20,7 @@ data class RegisterConditionalOrderRequest(
 
 /**
  * 사람이 조건주문을 다시 설정하는 요청.
- * 토스 수정 요청에는 멱등 키가 없어 [clientOrderId] 는 이중 클릭을 막는 로컬 키로만 씀.
+ * 토스 수정 요청에는 멱등 키가 없으므로 [clientOrderId]는 이중 클릭을 막는 로컬 키로만 사용함.
  */
 data class AmendConditionalOrderRequest(
     val clientOrderId: ClientOrderId,
@@ -45,7 +45,7 @@ sealed interface ConditionalPlacement {
     ) : ConditionalPlacement
 
     /**
-     * 접수 여부를 모름.
+     * 접수됐는지 알 수 없음.
      * 조건주문 목록을 읽어 확인하는 동안 화면은 "확인 중"으로 잠금.
      */
     data class Pending(override val clientOrderId: ClientOrderId) : ConditionalPlacement
@@ -62,8 +62,8 @@ sealed interface ConditionalCancelPlacement {
     data object Canceled : ConditionalCancelPlacement
 
     /**
-     * 받았는지 모름.
-     * 조건주문 목록에 남아 있는지로 확인함.
+     * 증권사가 받았는지 알 수 없음.
+     * 조건주문 목록에 남아 있는지 보고 확인함.
      */
     data object Pending : ConditionalCancelPlacement
 }
@@ -122,7 +122,7 @@ interface CancelConditionalOrderUseCase {
 
 /**
  * 조건주문 목록.
- * 토스 앱에서 등록한 조건주문도 함께 보임.
+ * 토스 앱에서 등록한 조건주문도 함께 나옴.
  */
 interface ListConditionalOrdersUseCase {
     fun list(userId: UserId, query: ConditionalOrdersQuery): ConditionalOrdersPage

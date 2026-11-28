@@ -32,7 +32,7 @@ export const LEG_STATUS_LABEL: Record<ApiConditionLegRecordStatus, string> = {
 }
 
 export const PLACEMENT_STATE_LABEL: Record<ApiConditionalOrderPlacement['state'], string> = {
-  REGISTERED: '등록됨',
+  REGISTERED: '조건주문이 등록되었습니다',
   PENDING: '확인 중 — 조건주문 목록에서 결과를 확인하고 있습니다',
-  NEEDS_REVIEW: '사람 확인 필요 — 토스 앱에서 조건주문을 확인하세요',
+  NEEDS_REVIEW: '직접 확인이 필요합니다 — 토스 앱에서 조건주문이 등록됐는지 확인하세요',
 }

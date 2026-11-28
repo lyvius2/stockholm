@@ -116,6 +116,6 @@ describe('OrderArea', () => {
 
     await waitFor(() => expect(placed).toHaveLength(2))
     expect((placed[1]?.body as Body).clientOrderId).toBe((placed[0]?.body as Body).clientOrderId)
-    await waitFor(() => expect(screen.queryByText(/결과를 모릅니다/)).toBeNull())
+    await waitFor(() => expect(screen.queryByText(/결과를 알 수 없습니다/)).toBeNull())
   })
 })

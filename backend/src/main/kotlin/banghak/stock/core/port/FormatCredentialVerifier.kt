@@ -6,20 +6,20 @@ import banghak.stock.core.domain.account.SecretValue
 
 /**
  * 형식만 검사하는 검증기.
- * 실제 API 를 부르는 어댑터가 없는 종류(SEC 이메일·금융결제원 앱·캐시 서버)의 기본값임.
+ * 실제 API를 부르는 어댑터가 없는 종류(SEC 이메일·금융결제원 앱·캐시 서버)의 기본값임.
  * 외부 호출이 없으므로 주문 엔드포인트를 부를 일도 없음.
  */
 class FormatCredentialVerifier(override val kind: CredentialKind) : CredentialVerifier {
     override fun verify(fields: Map<String, SecretValue>): CredentialCheck {
         val missing = kind.fields.filterNot { it in fields }
         if (missing.isNotEmpty())
-            return CredentialCheck.Rejected("입력이 빠짐: ${missing.joinToString()}")
+            return CredentialCheck.Rejected("입력하지 않은 항목이 있습니다: ${missing.joinToString()}")
         return when (kind) {
-            CredentialKind.SEC_CONTACT_EMAIL -> check(fields, EMAIL, "이메일 형식이 아님")
+            CredentialKind.SEC_CONTACT_EMAIL -> check(fields, EMAIL, "이메일 형식이 아닙니다")
             CredentialKind.OLLAMA,
             CredentialKind.CACHE_SERVER ->
-                check(fields, URL_OR_HOST, "주소 형식이 아님(예: http://127.0.0.1:11434)")
-            else -> check(fields, TOKEN, "키는 공백 없이 ${MIN_TOKEN}자 이상이어야 함")
+                check(fields, URL_OR_HOST, "주소 형식이 아닙니다(예: http://127.0.0.1:11434)")
+            else -> check(fields, TOKEN, "키는 공백 없이 ${MIN_TOKEN}자 이상이어야 합니다")
         }
     }
 

@@ -22,7 +22,7 @@ import java.time.format.DateTimeParseException
 
 /**
  * 조건주문 등록·수정 요청(F1 조건 주문 탭).
- * 지정가만 받으며 clientOrderId 는 화면이 버튼을 누를 때 한 번 만든 ULID 임.
+ * 지정가만 받으며 clientOrderId는 화면이 버튼을 누를 때 한 번 만든 ULID임.
  */
 data class ConditionalOrderRequest(
     val clientOrderId: String = "",
@@ -51,7 +51,7 @@ data class ConditionalOrderRequest(
         try {
             LocalDate.parse(text)
         } catch (e: DateTimeParseException) {
-            throw InvalidValueException("만료일이 날짜(YYYY-MM-DD)가 아님: '$text'")
+            throw InvalidValueException("만료일은 YYYY-MM-DD 형식의 날짜여야 합니다: '$text'")
         }
 }
 
@@ -102,7 +102,7 @@ data class ConditionalCancelResponse(val state: String) {
 
 /**
  * 조건주문 목록 한 쪽.
- * nextCursor 가 null 이면 끝.
+ * nextCursor가 null이면 끝.
  */
 data class ConditionalOrdersResponse(
     val conditionalOrders: List<ConditionalOrderDto>,
@@ -147,7 +147,7 @@ data class ConditionalOrderDto(
 }
 
 /**
- * 토스 조회에는 매매 방향이 없어 방향 필드가 없음.
+ * 토스 조회 응답에 매매 방향이 없으므로 이 타입에도 방향 필드를 두지 않음.
  * 가격이 아닌 조건(앱 전용)은 감시가가 null.
  */
 data class ConditionLegRecordDto(

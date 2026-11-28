@@ -5,7 +5,7 @@ import java.time.LocalTime
 
 /**
  * 알림 종류(F21 알림 설정 표의 행).
- * [isAppFixed] 는 앱 안 알림을 끌 수 없는 종류, [isUrgentFixed] 는 긴급을 끌 수 없는 종류.
+ * [isAppFixed]는 앱 안 알림을 끌 수 없는 종류, [isUrgentFixed]는 긴급을 끌 수 없는 종류임.
  * 기본값은 설계 표 그대로임.
  */
 enum class NotificationKind(
@@ -57,7 +57,7 @@ enum class NotificationChannel(val code: Char) {
     companion object {
         fun ofCode(code: Char): NotificationChannel =
             entries.firstOrNull { it.code == code }
-                ?: throw InvalidValueException("모르는 알림 채널 부호: $code")
+                ?: throw InvalidValueException("알 수 없는 알림 채널 부호입니다: $code")
     }
 }
 
@@ -73,7 +73,7 @@ data class QuietHours(val isEnabled: Boolean, val from: LocalTime, val to: Local
 
 /**
  * 사용자별 알림 설정.
- * 끌 수 없는 칸(앱 안 고정·킬 스위치 긴급)은 [normalized] 가 되돌려 놓으므로 어떤 입력도 규칙을 깨지 못함.
+ * 끌 수 없는 칸(앱 안 고정·킬 스위치 긴급)은 [normalized]가 되돌려 놓으므로 어떤 입력도 규칙을 깨지 못함.
  */
 data class NotificationPreferences(
     val channels: Map<NotificationKind, Set<NotificationChannel>>,
@@ -119,8 +119,8 @@ data class NotificationPreferences(
 }
 
 /**
- * 설정 JSON 의 모양(손으로 쓰고 읽음, core 는 JSON 라이브러리를 모름).
- * 채널은 종류마다 부호 묶음("AMS"), 긴급은 종류 이름을 쉼표로 이음.
+ * 설정 JSON의 모양(core는 JSON 라이브러리를 쓰지 않으므로 손으로 쓰고 읽음).
+ * 채널은 종류마다 부호 묶음("AMS")으로, 긴급은 종류 이름을 쉼표로 이어 적음.
  */
 object NotificationPreferencesCodec {
     fun encode(preferences: NotificationPreferences): String {
@@ -160,7 +160,7 @@ object NotificationPreferencesCodec {
                         .filter { it.isNotBlank() }
                         .map { name ->
                             NotificationKind.entries.firstOrNull { it.name == name }
-                                ?: throw InvalidValueException("모르는 알림 종류: $name")
+                                ?: throw InvalidValueException("알 수 없는 알림 종류입니다: $name")
                         }
                         .toSet(),
                 quietHours =
@@ -180,6 +180,6 @@ object NotificationPreferencesCodec {
         when (Regex("\"$name\"\\s*:\\s*(true|false)").find(json)?.groupValues?.get(1)) {
             "true" -> true
             "false" -> false
-            else -> throw InvalidValueException("알림 설정에 $name 이 없음")
+            else -> throw InvalidValueException("알림 설정에 $name 항목이 없습니다")
         }
 }

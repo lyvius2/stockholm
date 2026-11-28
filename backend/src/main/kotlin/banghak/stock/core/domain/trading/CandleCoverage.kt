@@ -8,8 +8,8 @@ import java.time.Instant
 /**
  * 저장해 둔 봉이 빠짐없이 이어지는 구간.
  * 시작 시각이 [from] 이상 [to] 이하인 봉은 증권사에 있는 것을 모두 갖고 있음.
- * 장이 닫힌 시간에는 봉이 없어 저장된 봉만 봐서는 빠진 구간을 알 수 없으므로 받은 범위를 따로 적어 둠.
- * [reachedStart] 가 true 면 [from] 보다 과거의 봉은 증권사에도 없음.
+ * 장이 닫힌 시간에는 봉이 없어 저장된 봉만으로는 빠진 구간을 알 수 없으므로, 받은 범위를 따로 기록함.
+ * [reachedStart]가 true면 [from]보다 과거의 봉은 증권사에도 없음.
  */
 data class CandleCoverage(
     val symbol: Symbol,
@@ -19,7 +19,7 @@ data class CandleCoverage(
     val reachedStart: Boolean,
 ) {
     init {
-        if (from.isAfter(to)) throw InvalidValueException("봉 보유 구간의 시작이 끝보다 늦음: $from > $to")
+        if (from.isAfter(to)) throw InvalidValueException("봉 보유 구간의 시작이 끝보다 늦습니다: $from > $to")
     }
 
     /** 경계(정확히 [from]·[to])를 포함함. */
@@ -48,7 +48,7 @@ data class CandleCoverage(
     }
 
     /**
-     * [olderCursor] 로 받은 더 과거 페이지를 합침.
+     * [olderCursor]로 받은 더 과거 페이지를 합침.
      * 빈 페이지면 더 받을 과거가 없는 것임.
      */
     fun mergeOlder(page: CandlePage): CandleCoverage {

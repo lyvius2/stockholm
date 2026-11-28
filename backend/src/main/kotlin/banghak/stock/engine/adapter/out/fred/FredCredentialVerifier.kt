@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component
 
 /**
  * SP500 최근 1건으로 키를 확인함.
- * FRED 는 잘못된 키에 400 을 돌려줌.
+ * FRED는 잘못된 키에 400을 돌려줌.
  * 키가 쿼리에 실리므로 예외 메시지를 내지 않음.
  */
 @Component
@@ -39,9 +39,9 @@ class FredCredentialVerifier(private val client: FredObservationsClient) : Crede
             in 200..299 -> CredentialCheck.Ok(mapOf("series" to SERIES))
             400,
             401,
-            403 -> CredentialCheck.Rejected("키가 틀렸거나 등록되지 않음")
+            403 -> CredentialCheck.Rejected("키가 틀렸거나 등록되지 않은 키입니다")
             429 -> CredentialChecks.rateLimited()
-            else -> CredentialCheck.Unreachable("HTTP ${response.code()}")
+            else -> CredentialCheck.Unreachable("서버가 HTTP ${response.code()}로 응답했습니다")
         }
     }
 

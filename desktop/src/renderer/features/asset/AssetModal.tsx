@@ -28,7 +28,7 @@ const KIND_LABELS: Record<Kind, string> = {
 }
 const DEBT_KINDS: ReadonlySet<Kind> = new Set<Kind>(['CARD', 'LOAN'])
 const FOOT_NOTE =
-  '금융결제원 동의 범위 안의 계좌만 보입니다 · 계좌번호 끝 4자리만 표시 · 이 화면의 데이터는 저장·동기화하지 않습니다 · 동의 철회는 회원정보 변경에서'
+  '금융결제원 동의 범위 안의 계좌만 보입니다 · 계좌번호는 끝 4자리만 표시합니다 · 이 화면의 데이터는 저장·동기화하지 않습니다 · 동의 철회는 회원정보 변경에서 할 수 있습니다'
 
 function isConsentRequired(error: unknown): boolean {
   return error instanceof ApiError && error.status === 428
@@ -53,13 +53,13 @@ export function AssetModal({ user }: { readonly user: ApiUser }) {
   async function refresh() {
     const previousFetchedAt = snapshot.data?.fetchedAt
     const result = await snapshot.refetch()
-    // 조회 실패(오류·stale 직전 결과)는 1분 캐시가 아니므로 안내하지 않음. 그 경우는 오류문·직전 결과 칩이 말함
+    // 조회 실패(오류·stale인 직전 결과)는 1분 캐시가 아니므로 안내하지 않음. 그때는 오류문·직전 결과 칩이 상황을 알림
     const isUnchangedCache =
       !result.isError &&
       result.data !== undefined &&
       !result.data.isStale &&
       result.data.fetchedAt === previousFetchedAt
-    setRefreshNotice(isUnchangedCache ? '1분 안에는 직전 결과를 보입니다' : null)
+    setRefreshNotice(isUnchangedCache ? '1분 안에 다시 조회하면 직전 결과를 보여줍니다' : null)
   }
 
   const needsConsent =
@@ -74,7 +74,7 @@ export function AssetModal({ user }: { readonly user: ApiUser }) {
       <div className="asset-toolbar">
         <ConsentChip consent={consent.data} />
         {snapshot.data?.isStale === true && (
-          <span className="chip warn-chip" title="이번 조회가 실패해 직전 결과를 보입니다">
+          <span className="chip warn-chip" title="이번 조회에 실패해 직전 결과를 보여줍니다">
             직전 결과
           </span>
         )}
@@ -144,8 +144,8 @@ function ConsentCard({
     <section className="consent-card" aria-label="금융결제원 동의">
       <p className="lead">{lead}</p>
       <p className="small">
-        토큰은 이 Mac 의 Keychain 에만 저장되고 화면에는 나오지 않습니다. 동의 범위 밖의 계좌는
-        보이지 않습니다.
+        토큰은 이 Mac의 Keychain에만 저장되고 화면에는 나오지 않습니다. 동의 범위 밖의 계좌는 보이지
+        않습니다.
       </p>
       <div className="actions">
         <button type="button" className="primary" onClick={onStart}>
@@ -179,7 +179,7 @@ function AssetBody({
         {errorText(snapshot.error)}
       </p>
     )
-  if (snapshot.data === undefined) return <p className="placeholder">자산을 받는 중…</p>
+  if (snapshot.data === undefined) return <p className="placeholder">자산을 불러오는 중…</p>
   return (
     <>
       <Totals totals={snapshot.data.totals} />

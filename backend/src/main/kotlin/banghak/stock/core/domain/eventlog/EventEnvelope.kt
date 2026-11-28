@@ -6,7 +6,8 @@ import banghak.stock.core.domain.identity.UserId
 import java.time.Instant
 
 /**
- * 저장·동기화되는 이벤트 한 건. `seq`는 (사용자, 디바이스) 쌍마다 1부터 단조 증가함.
+ * 저장·동기화되는 이벤트 한 건.
+ * `seq`는 (사용자, 디바이스) 쌍마다 1부터 단조 증가함.
  *
  * @property type 이벤트 클래스 이름. 직렬화·색인 키
  */
@@ -19,9 +20,9 @@ data class EventEnvelope(
     val payload: DomainEvent,
 ) {
     init {
-        if (seq < 1) throw InvalidValueException("seq 는 1 이상이어야 함: $seq")
+        if (seq < 1) throw InvalidValueException("seq는 1 이상이어야 합니다: $seq")
         if (type != typeOf(payload))
-            throw InvalidValueException("type '$type' 이 payload 의 종류 '${typeOf(payload)}' 와 다름")
+            throw InvalidValueException("type '$type'이 payload의 종류 '${typeOf(payload)}'와 다릅니다")
     }
 
     val syncScope: SyncScope
@@ -43,6 +44,6 @@ data class EventEnvelope(
             EventEnvelope(userId, deviceId, seq, occurredAt, typeOf(payload), payload)
 
         fun typeOf(payload: DomainEvent): String =
-            payload::class.simpleName ?: error("이벤트 클래스에 이름이 없음")
+            payload::class.simpleName ?: error("이벤트 클래스에 이름이 없습니다")
     }
 }

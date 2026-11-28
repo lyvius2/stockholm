@@ -23,14 +23,14 @@ const MARKET_LABEL: Record<PortfolioMarket, string> = { ALL: '전체', KR: '국�
 
 /**
  * 보유주식 평가금액 패널(F18).
- * 숫자는 모두 데몬이 계산한 문자열이며 여기서는 표기만 함(금액 숨김은 •••• 로 가림, 수익률은 보임).
+ * 숫자는 모두 데몬이 계산한 문자열이며 여기서는 표기만 함(금액 숨김은 ••••로 가리고 수익률은 그대로 표시함).
  * 종목을 바꿔도 패널은 유지됨(계좌 단위 정보).
  */
 export function PortfolioPanel() {
   const view = usePanelViewStore((s) => s.view)
   const change = usePanelViewStore((s) => s.change)
   const [isTodayOpen, setTodayOpen] = useState(false)
-  // 조회 제한 모드(토스 키 없음)에서는 계좌를 조회하지 않고 같은 안내만 보임
+  // 조회 제한 모드(토스 키 없음)에서는 계좌를 조회하지 않고 같은 안내만 표시함
   const restricted = useIsRestricted()
   const valuation = useQuery({
     queryKey: VALUATION_QUERY_KEY,
@@ -50,7 +50,7 @@ export function PortfolioPanel() {
           평가금액{' '}
           <span
             className="hint"
-            title="보유 주식의 현재가 × 수량 합. 미국 주식은 실시간 환율로 원화 환산"
+            title="보유 주식의 현재가 × 수량을 합한 값입니다. 미국 주식은 실시간 환율로 원화 환산합니다"
           >
             ?
           </span>
@@ -82,14 +82,14 @@ export function PortfolioPanel() {
           </label>
         </>
       }
-      footer="토스 계좌·보유·매수 가능 금액 API + 시세 · 미국 주식은 환율 원화 환산 · 본인 계좌만 · 계좌번호는 표시하지 않음"
+      footer="토스 계좌·보유·매수 가능 금액 API와 시세로 계산합니다 · 미국 주식은 환율로 원화 환산 · 본인 계좌만 보이고 계좌번호는 표시하지 않습니다"
     >
       {restricted ? (
         <RestrictedNotice />
       ) : valuation.isError ? (
         <p className="warn">{errorText(valuation.error)}</p>
       ) : data === undefined ? (
-        <p className="placeholder">평가를 받는 중…</p>
+        <p className="placeholder">평가금액을 불러오는 중…</p>
       ) : (
         <ValuationBody
           valuation={data}
@@ -106,7 +106,7 @@ export function PortfolioPanel() {
 function errorText(error: unknown): string {
   if (error instanceof ApiError && (error.status === 403 || error.status === 428))
     return '본인 토스 키를 등록해야 합니다'
-  return '평가를 받지 못했습니다'
+  return '평가금액을 불러오지 못했습니다'
 }
 
 function ValuationBody({
@@ -195,7 +195,8 @@ function ValuationBody({
               ? '—'
               : maskIf(hide, formatMoney(total.todayChange.amount, total.todayChange.currency))}
           </b>{' '}
-          · 오른 종목 {risers} · 내린 종목 {fallers} · 실현손익·체결 건수·자동 매수 노출은 준비 중
+          · 오른 종목 {risers} · 내린 종목 {fallers} · 실현손익·체결 건수·자동 매수 노출은 준비
+          중입니다
         </p>
       )}
     </>

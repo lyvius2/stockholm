@@ -65,7 +65,7 @@ class JpaFillQueue(private val repository: FillQueueRepository, private val ulid
         reason: String?,
         at: Instant,
     ) {
-        val row = repository.findOwned(userId.value, fillId) ?: error("체결 대기열 $fillId 이 없음")
+        val row = repository.findOwned(userId.value, fillId) ?: error("체결 대기열 ${fillId}이 없습니다")
         row.state = state.name
         row.reason = reason
         row.updatedAt = at

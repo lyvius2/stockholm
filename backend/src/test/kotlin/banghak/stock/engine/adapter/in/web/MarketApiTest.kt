@@ -41,7 +41,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 
-/** 공용 시세 REST 가 질의를 usecase 에 그대로 넘기고 응답이 protocol 스키마에 맞음. */
+/** 공용 시세 REST가 질의를 usecase에 그대로 넘기고 응답이 protocol 스키마에 맞음. */
 class MarketApiTest {
     private val queries = mutableListOf<ChartQuery>()
     private var chart: Chart = Chart(emptyList(), emptyMap(), emptyList(), null)

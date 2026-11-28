@@ -60,7 +60,7 @@ export type ActiveModal =
 interface OrderUiState {
   readonly active: ActiveModal | null
   readonly pending: Readonly<Record<string, PendingChange>>
-  /** 모달을 엶. 다른 요청을 보내는 중이면 열지 않고 false. 열리면 이전 모달은 닫힘. */
+  /** 모달을 여는 함수. 다른 요청을 보내는 중이면 열지 않고 false를 돌려줌. 열리면 이전 모달은 닫힘. */
   open(modal: ActiveModal): boolean
   close(): void
   begin(change: PendingChange): void
@@ -129,7 +129,7 @@ export function usePendingCancel(brokerOrderId: string): PendingCancel | undefin
   })
 }
 
-// 선택자가 매번 새 배열을 만들면 다시 그리기가 반복되므로 pending 을 고른 뒤 useMemo 로 거름
+// 선택자가 매번 새 배열을 만들면 다시 그리기가 반복되므로 pending을 고른 뒤 useMemo로 거름
 export function useUnresolvedPlaces(): PendingPlace[] {
   const pending = useOrderUiStore((s) => s.pending)
   return useMemo(

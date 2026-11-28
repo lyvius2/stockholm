@@ -7,7 +7,7 @@ import banghak.stock.core.domain.guardrail.HighValueOrder
 
 /**
  * 가드레일 판정을 보내도 되는 요청으로 바꾸는 규칙.
- * 새 주문·정정·조건주문이 함께 씀.
+ * 새 주문·정정·조건주문이 함께 사용함.
  */
 internal object GuardrailApproval {
     /**

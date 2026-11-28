@@ -12,22 +12,22 @@ import java.time.Instant
 
 /**
  * 시세 포트.
- * 공용 시세는 admin 의 토스 키로 받음(구성원 계좌와 무관).
- * 실패는 [banghak.stock.core.domain.error.MarketDataUnavailableException] 으로 올리고, 호출자는 마지막 캐시와 지연 표시로
+ * 공용 시세는 admin의 토스 키로 받음(구성원 계좌와 무관).
+ * 실패는 [banghak.stock.core.domain.error.MarketDataUnavailableException]으로 올리고, 호출자는 마지막 캐시와 지연 표시로
  * 대신함.
  */
 interface MarketDataPort {
     /**
      * 현재가 여러 건.
-     * 한 번에 [MAX_SYMBOLS] 개까지.
+     * 한 번에 [MAX_SYMBOLS]개까지 조회함.
      */
     fun quotes(symbols: List<Symbol>): List<Quote>
 
     /**
      * 봉 한 페이지(최신순).
-     * [before] 가 null 이면 가장 최근 봉부터, 있으면 시작 시각이 [before] 이하인 봉부터 줌.
-     * [count] 는 [MAX_CANDLES] 까지.
-     * 돌려준 [CandlePage.nextBefore] 를 그대로 넘기면 이어지는 과거 봉을 받음.
+     * [before]가 null이면 가장 최근 봉부터, 있으면 시작 시각이 [before] 이하인 봉부터 돌려줌.
+     * [count]는 [MAX_CANDLES]까지 가능함.
+     * 돌려준 [CandlePage.nextBefore]를 그대로 넘기면 이어지는 과거 봉을 받음.
      */
     fun candlePage(
         symbol: Symbol,
@@ -52,7 +52,7 @@ interface MarketDataPort {
 
     /**
      * [at] 시점의 환율.
-     * 해외 체결의 원화 환산(매수·매도 시점 환율)에 씀.
+     * 해외 체결을 원화로 환산할 때(매수·매도 시점 환율) 사용함.
      */
     fun exchangeRateAt(from: Currency, to: Currency, at: Instant): ExchangeRate
 

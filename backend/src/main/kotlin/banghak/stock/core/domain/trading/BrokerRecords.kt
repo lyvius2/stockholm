@@ -10,18 +10,18 @@ import java.time.LocalDate
 
 /**
  * 주문 접수 결과.
- * 토스는 접수·정정·취소 응답에 주문 번호만 줌(상태·체결량 없음).
- * 정정·취소는 새 주문 번호를 발급하므로 [brokerOrderId] 는 원주문과 다름.
+ * 토스는 접수·정정·취소 응답에 주문 번호만 돌려줌(상태·체결량 없음).
+ * 정정·취소는 새 주문 번호를 발급하므로 [brokerOrderId]는 원주문과 다름.
  */
 data class OrderReceipt(val brokerOrderId: String, val clientOrderId: ClientOrderId?) {
     init {
-        if (brokerOrderId.isBlank()) throw InvalidValueException("주문 번호가 비어 있음")
+        if (brokerOrderId.isBlank()) throw InvalidValueException("주문 번호가 비어 있습니다")
     }
 }
 
 /**
  * 증권사에 보낼 주문.
- * 가드레일을 지난 의도와 멱등 키, 1억원 이상 주문의 사람 확인 여부를 함께 담음.
+ * 가드레일을 통과한 의도와 멱등 키, 1억원 이상 주문을 사람이 확인했는지를 함께 담음.
  */
 data class OrderSubmission(
     val intent: OrderIntent,
@@ -43,16 +43,16 @@ data class OrderAmendRequest(
     val isHighValueConfirmed: Boolean,
 ) {
     init {
-        if (brokerOrderId.isBlank()) throw InvalidValueException("정정할 주문 번호가 비어 있음")
+        if (brokerOrderId.isBlank()) throw InvalidValueException("정정할 주문 번호가 비어 있습니다")
         if (limitPrice.currency != symbol.market.currency || !limitPrice.isPositive)
-            throw InvalidValueException("정정 가격은 ${symbol.market.currency} 양수여야 함: $limitPrice")
+            throw InvalidValueException("정정 가격은 ${symbol.market.currency} 양수여야 합니다: $limitPrice")
         when (symbol.market) {
             Market.KR -> {
-                val shares = quantity ?: throw InvalidValueException("국내 정정은 수량도 보내야 함")
+                val shares = quantity ?: throw InvalidValueException("국내 주문을 정정할 때는 수량도 보내야 합니다")
                 if (shares.isZero || !shares.isWholeShares)
-                    throw InvalidValueException("국내 정정 수량은 1 이상 정수여야 함: $shares")
+                    throw InvalidValueException("국내 정정 수량은 1 이상의 정수여야 합니다: $shares")
             }
-            Market.US -> if (quantity != null) throw InvalidValueException("미국 주문은 가격만 정정할 수 있음")
+            Market.US -> if (quantity != null) throw InvalidValueException("미국 주문은 가격만 정정할 수 있습니다")
         }
     }
 }
@@ -60,8 +60,8 @@ data class OrderAmendRequest(
 /**
  * 증권사가 아는 주문 한 건.
  * 출처·트리거는 증권사가 모르므로 없음.
- * engine 이 로컬 주문 기록과 합쳐 [BrokerOrder] 를 만듦.
- * 토스는 체결을 건별로 주지 않아 주문 한 건에 체결 요약(평균가·금액·수수료·세금) 하나가 붙음.
+ * engine이 로컬 주문 기록과 합쳐 [BrokerOrder]를 만듦.
+ * 토스는 체결을 건별로 알려 주지 않으므로 주문 한 건에 체결 요약(평균가·금액·수수료·세금) 하나가 붙음.
  */
 data class BrokerOrderRecord(
     val brokerOrderId: String,
@@ -83,7 +83,7 @@ data class BrokerOrderRecord(
     val canceledAt: Instant?,
 ) {
     init {
-        if (brokerOrderId.isBlank()) throw InvalidValueException("주문 번호가 비어 있음")
+        if (brokerOrderId.isBlank()) throw InvalidValueException("주문 번호가 비어 있습니다")
     }
 
     val isOpen: Boolean
@@ -91,7 +91,7 @@ data class BrokerOrderRecord(
 
     /**
      * 잔량.
-     * 금액 주문(수량 없음)은 잔량 개념이 없어 0 임.
+     * 금액 주문(수량 없음)은 잔량 개념이 없으므로 0임.
      */
     fun remaining(): Quantity = quantity?.minus(filledQuantity) ?: Quantity.ZERO
 
@@ -101,11 +101,11 @@ data class BrokerOrderRecord(
      * 잔량보다 많이 보내지 않으므로 토스가 수량을 어떻게 해석해도 의도보다 많이 사거나 팔지 않음.
      */
     fun requireAmendable(amendment: OrderAmendment) {
-        if (kind != OrderKind.LIMIT) throw InvalidValueException("지정가 주문만 정정할 수 있음: $kind")
-        if (!status.isChangeable) throw InvalidValueException("정정할 수 없는 상태임: $status")
+        if (kind != OrderKind.LIMIT) throw InvalidValueException("지정가 주문만 정정할 수 있습니다: $kind")
+        if (!status.isChangeable) throw InvalidValueException("정정할 수 없는 상태입니다: $status")
         val newQuantity = amendment.newQuantity ?: return
         if (newQuantity.isGreaterThan(remaining()))
-            throw InvalidValueException("정정 수량 $newQuantity 이 잔량 ${remaining()} 을 넘음")
+            throw InvalidValueException("정정 수량(${newQuantity})이 잔량(${remaining()})을 넘습니다")
     }
 }
 
@@ -120,12 +120,12 @@ data class ClosedOrdersQuery(
     val cursor: String?,
 ) {
     init {
-        if (from.isAfter(to)) throw InvalidValueException("조회 시작일이 종료일보다 늦음: $from~$to")
+        if (from.isAfter(to)) throw InvalidValueException("조회 시작일이 종료일보다 늦습니다: $from~$to")
     }
 }
 
 /**
  * 종료 주문 한 페이지.
- * [nextCursor] 가 null 이면 끝.
+ * [nextCursor]가 null이면 마지막 페이지임.
  */
 data class ClosedOrdersPage(val orders: List<BrokerOrderRecord>, val nextCursor: String?)

@@ -58,12 +58,12 @@ class StartStockService(
         return StartStock(StartStockResolver.defaultSymbol(market), StartStockReason.DEFAULT)
     }
 
-    // 설정 조회와 상장 확인을 합쳐 한 후보의 제한 시간 안에서 함
+    // 설정 조회와 상장 확인을 묶어 한 후보의 제한 시간 안에서 처리함
     private fun listedLastViewed(userId: UserId): Symbol? =
         settings.lastViewedStock(userId)?.symbol?.takeIf { stockMaster.isListed(it) }
 
     // 토스 보유 조회의 평가금액을 그대로 쓰고, 미국은 현재 환율로 원화 환산함.
-    // 환율을 받지 못하면 미국 보유만 후보에서 빼고 국내 보유는 그대로 둠
+    // 환율을 받지 못하면 미국 보유만 후보에서 제외하고 국내 보유는 그대로 남김
     private fun valuationsOf(userId: UserId): List<PositionValuation> {
         val holdings = trading.holdings(userId).items
         val fx = if (holdings.any { it.symbol.market == Market.US }) usdKrwOrNull() else null
@@ -85,22 +85,22 @@ class StartStockService(
         try {
             marketData.exchangeRate(Currency.USD, Currency.KRW)
         } catch (e: MarketDataUnavailableException) {
-            log.warn("환율을 받지 못해 미국 보유는 시작 종목 후보에서 뺌({})", e::class.simpleName)
+            log.warn("환율을 가져오지 못해 미국 보유는 시작 종목 후보에서 뺀다({})", e::class.simpleName)
             null
         }
 
     // 포기한 조회는 취소하고 결과를 쓰지 않음.
-    // 실패한 후보는 없는 것으로 봄
+    // 실패한 후보는 없는 것으로 간주함
     private fun <T> withTimeout(label: String, lookup: () -> T?): T? {
         val future = lookups.submit(lookup)
         return try {
             future.get(candidateTimeout.toMillis(), TimeUnit.MILLISECONDS)
         } catch (e: TimeoutException) {
             future.cancel(true)
-            log.warn("시작 종목 후보({}) 조회가 {}초 안에 끝나지 않아 건너뜀", label, candidateTimeout.seconds)
+            log.warn("시작 종목 후보({}) 조회가 {}초 안에 끝나지 않아 건너뛴다", label, candidateTimeout.seconds)
             null
         } catch (e: java.util.concurrent.ExecutionException) {
-            log.warn("시작 종목 후보({}) 조회 실패({}). 건너뜀", label, e.cause?.let { it::class.simpleName })
+            log.warn("시작 종목 후보({}) 조회에 실패해({}) 건너뛴다", label, e.cause?.let { it::class.simpleName })
             null
         }
     }

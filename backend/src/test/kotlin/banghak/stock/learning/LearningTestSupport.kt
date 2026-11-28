@@ -8,8 +8,10 @@ import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Tag
 
 /**
- * 외부 API 학습 테스트의 공통 규약. 키는 환경 변수(`STOCKHOLM_TEST_*`)로만 받고 없으면 건너뜀. scripts/learning-tests.sh 가
- * Keychain 의 `stockholm-dev` 항목에서 넣어 줌. 어떤 학습 테스트도 주문 엔드포인트를 부르지 못하게 HTTP 클라이언트가 경로를 막음.
+ * 외부 API 학습 테스트의 공통 규약.
+ * 키는 환경 변수(`STOCKHOLM_TEST_*`)로만 받고 없으면 건너뜀.
+ * 그 환경 변수는 scripts/learning-tests.sh가 Keychain의 `stockholm-dev` 항목에서 읽어 채움.
+ * 어떤 학습 테스트도 주문 엔드포인트를 부르지 못하게 HTTP 클라이언트가 경로를 막음.
  */
 @Tag("learning")
 abstract class LearningTestSupport {

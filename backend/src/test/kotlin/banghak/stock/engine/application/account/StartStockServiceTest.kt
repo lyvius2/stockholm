@@ -120,7 +120,7 @@ class StartStockServiceTest {
     fun lastViewedCandidateHasOneTimeout() {
         settings.record(user, TradingFixtures.device, hynix, clock.instant())
         master.listed += hynix
-        // 설정 조회와 상장 확인이 각각 제한 시간의 2/3 씩 걸림 → 합치면 한 후보의 제한을 넘김
+        // 설정 조회와 상장 확인이 각각 제한 시간의 2/3씩 걸림 → 합치면 한 후보의 제한을 넘김
         settingsStore.onFind = { Thread.sleep(200) }
         master.onIsListed = { Thread.sleep(200) }
 

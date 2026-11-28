@@ -92,7 +92,7 @@ describe('OrderTabs', () => {
   const requests: ApiRequest[] = []
   let onCancel: () => ReturnType<typeof ok> | Promise<never>
   let onAmend: () => ReturnType<typeof ok> | Promise<never>
-  // 미체결 목록 응답을 붙잡아 두는 문. 결과를 모르는 취소가 목록이 올 때까지 잠기는지 보려고 씀
+  // 미체결 목록 응답을 붙잡아 두는 문. 결과를 모르는 취소가 목록이 올 때까지 잠기는지 확인하는 데 사용함
   let holdOpenList: Promise<void> | null
 
   beforeEach(() => {

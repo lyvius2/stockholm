@@ -16,7 +16,7 @@ export interface ChartData {
   /** 그릴 봉: 세션 날짜로 거르고 진행 중인 1분봉을 합친 것. */
   readonly bars: readonly ApiChartBar[]
   readonly isError: boolean
-  /** 데몬이 저장해 둔 봉을 준 것이거나 스트림이 끊김. */
+  /** 데몬이 저장된 봉으로 대신 응답했거나 스트림이 끊긴 상태임. */
   readonly isDelayed: boolean
 }
 

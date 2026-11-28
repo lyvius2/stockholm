@@ -6,7 +6,7 @@ import java.time.LocalDate
 
 /**
  * 장 세션.
- * `DAY_MARKET` 은 토스가 미국 주식에 따로 여는 데이마켓(KST 낮)임.
+ * `DAY_MARKET`은 토스가 미국 주식에 따로 여는 데이마켓(KST 낮)임.
  */
 enum class MarketSession {
     DAY_MARKET,
@@ -28,8 +28,9 @@ data class SessionWindow(
     val auctionEnd: Instant? = null,
 ) {
     init {
-        if (session == MarketSession.CLOSED) throw InvalidValueException("CLOSED 는 시간 창을 갖지 않음")
-        if (!end.isAfter(start)) throw InvalidValueException("세션 종료가 시작보다 앞섬: $session $start~$end")
+        if (session == MarketSession.CLOSED) throw InvalidValueException("CLOSED 세션에는 시간 창이 없습니다")
+        if (!end.isAfter(start))
+            throw InvalidValueException("세션 종료 시각이 시작보다 앞섭니다: $session $start~$end")
     }
 
     /** 시작은 포함, 종료는 제외함. */
@@ -43,7 +44,7 @@ data class SessionWindow(
 data class TradingDay(val market: Market, val date: LocalDate, val sessions: List<SessionWindow>) {
     init {
         val kinds = sessions.map { it.session }
-        if (kinds.size != kinds.toSet().size) throw InvalidValueException("같은 세션이 두 번 있음: $kinds")
+        if (kinds.size != kinds.toSet().size) throw InvalidValueException("같은 세션이 두 번 있습니다: $kinds")
     }
 
     val isHoliday: Boolean

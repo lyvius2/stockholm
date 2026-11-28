@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.jdbc.core.JdbcTemplate
 
-/** 조건주문 요청 기록이 SQLite 에서 멱등 키·사용자 범위를 지키고 조건을 그대로 되살림. */
+/** 조건주문 요청 기록이 SQLite에서 멱등 키·사용자 범위를 지키고 조건을 그대로 되살림. */
 class ConditionalSubmissionPersistenceTest : EngineDatabaseTest() {
     @Autowired private lateinit var store: ConditionalSubmissionStorePort
     @Autowired private lateinit var engineWriteDataSource: HikariDataSource

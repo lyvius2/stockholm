@@ -36,7 +36,7 @@ import retrofit2.Response
 import tools.jackson.databind.json.JsonMapper
 
 /**
- * Keychain 에 두는 사용자 토큰 묶음.
+ * Keychain에 보관하는 사용자 토큰 묶음.
  * 값은 JSON 한 덩어리로 `KFTC_TOKEN` 항목에 있음.
  */
 data class StoredKftcToken(
@@ -54,7 +54,7 @@ data class StoredKftcToken(
 
 /**
  * 금융결제원 HTTP 호출.
- * 메서드마다 서킷 브레이커와 fallback 을 두고, 실패 사유에 토큰·코드가 섞이지 않게 종류 이름만 남김.
+ * 메서드마다 서킷 브레이커와 fallback을 두고, 실패 사유에 토큰·코드가 섞이지 않게 종류 이름만 남김.
  */
 @Component
 @Profile(RuntimeProfiles.ENGINE)
@@ -114,21 +114,21 @@ class KftcGateway(private val oauth: KftcOAuthClient, private val accounts: Kftc
     private fun tokenOf(response: Response<KftcTokenResponse>): KftcTokenResponse {
         val body = bodyOf(response)
         if (body.accessToken.isNullOrEmpty())
-            throw AssetUnavailableException("금융결제원 토큰 응답에 토큰이 없음(${body.rspCode ?: "코드 없음"})")
+            throw AssetUnavailableException("금융결제원 토큰 응답에 토큰이 없습니다(${body.rspCode ?: "코드 없음"})")
         return body
     }
 
     private fun <T> bodyOf(response: Response<T>): T {
         if (response.code() == HTTP_UNAUTHORIZED)
-            throw ConsentRequiredException("금융결제원 동의가 만료됐거나 철회됨")
+            throw ConsentRequiredException("금융결제원 동의가 만료됐거나 철회되었습니다")
         if (!response.isSuccessful)
-            throw AssetUnavailableException("금융결제원 응답 HTTP ${response.code()}")
-        return response.body() ?: throw AssetUnavailableException("금융결제원 응답이 비어 있음")
+            throw AssetUnavailableException("금융결제원이 오류를 돌려주었습니다: HTTP ${response.code()}")
+        return response.body() ?: throw AssetUnavailableException("금융결제원 응답이 비어 있습니다")
     }
 
     private fun unavailable(cause: Throwable): DomainException =
         cause as? DomainException
-            ?: AssetUnavailableException("금융결제원에 연결할 수 없음(${cause::class.simpleName})", cause)
+            ?: AssetUnavailableException("금융결제원에 연결하지 못했습니다(${cause::class.simpleName})", cause)
 
     companion object {
         private const val AUTHORIZATION_CODE = "authorization_code"
@@ -154,7 +154,7 @@ class KftcAssetAdapter(
 ) : AssetPort, AssetConsentPort {
     private val random = SecureRandom()
 
-    // client_id 는 OAuth 규격상 동의 화면 주소에 실리는 공개 식별자임
+    // client_id는 OAuth 규격상 동의 화면 주소에 실리는 공개 식별자임
     override fun authorizeUrl(userId: UserId, state: String): String =
         properties.baseUrl
             .toHttpUrl()
@@ -199,21 +199,22 @@ class KftcAssetAdapter(
     override fun assets(userId: UserId): List<ExternalAsset> {
         val token = usableToken(userId)
         val me = gateway.userMe(token.accessToken, token.userSeqNo)
-        if (me.rspCode != SUCCESS) throw AssetUnavailableException("계좌 목록 응답 코드 ${me.rspCode}")
+        if (me.rspCode != SUCCESS)
+            throw AssetUnavailableException("계좌 목록을 불러오지 못했습니다(응답 코드 ${me.rspCode})")
         val asOf = clock.instant()
         return me.resList.map { account -> assetOf(account, token.accessToken, asOf) }
     }
 
-    // 만료가 가까우면 refresh 토큰으로 갈아 끼움.
-    // refresh 도 안 되면 동의를 다시 받아야 함
+    // 만료가 가까우면 refresh 토큰으로 새 토큰을 받아 교체함.
+    // refresh도 안 되면 동의를 다시 받아야 함
     // 동의가 끝났으면 토큰이 살아 있어도 쓰지 않음
     private fun usableToken(userId: UserId): StoredKftcToken {
-        val stored = load(userId) ?: throw ConsentRequiredException("금융결제원 동의가 없음")
+        val stored = load(userId) ?: throw ConsentRequiredException("금융결제원 동의가 없습니다")
         val now = clock.instant()
-        if (!consentOf(stored, now).isActive) throw ConsentRequiredException("금융결제원 동의가 만료됨")
+        if (!consentOf(stored, now).isActive) throw ConsentRequiredException("금융결제원 동의가 만료되었습니다")
         if (now.isBefore(stored.expiresAt.minus(RENEW_BEFORE_EXPIRY))) return stored
         if (stored.refreshToken.isEmpty())
-            throw ConsentRequiredException("금융결제원 토큰을 갱신할 수 없음. 다시 동의할 것")
+            throw ConsentRequiredException("금융결제원 토큰을 갱신할 수 없습니다. 다시 동의하세요")
         val renewed =
             gateway.refresh(
                 stored.refreshToken,
@@ -232,7 +233,7 @@ class KftcAssetAdapter(
         return replaced
     }
 
-    // 조회 동의가 없는 계좌는 잔액 없이 목록에만 둠
+    // 조회 동의가 없는 계좌는 잔액 없이 목록에만 올림
     private fun assetOf(account: KftcAccount, accessToken: String, asOf: Instant): ExternalAsset {
         val balance =
             if (account.inquiryAgreeYn == "Y") balanceOf(account.fintechUseNum, accessToken)
@@ -246,13 +247,13 @@ class KftcAssetAdapter(
         )
     }
 
-    // 응답 코드가 성공이 아니면 "잔액 없음" 이 아니라 조회 실패임(직전 결과를 보이거나 503)
+    // 응답 코드가 성공이 아니면 "잔액 없음"이 아니라 조회 실패임(직전 결과를 보이거나 503)
     private fun balanceOf(fintechUseNum: String, accessToken: String): Money {
         val response =
             gateway.balance(accessToken, newBankTranId(), fintechUseNum, tranDtime(clock.instant()))
         if (response.rspCode != SUCCESS)
-            throw AssetUnavailableException("잔액 조회 응답 코드 ${response.rspCode}")
-        val amount = response.balanceAmt ?: throw AssetUnavailableException("잔액 조회 응답에 금액이 없음")
+            throw AssetUnavailableException("잔액을 조회하지 못했습니다(응답 코드 ${response.rspCode})")
+        val amount = response.balanceAmt ?: throw AssetUnavailableException("잔액 조회 응답에 금액이 없습니다")
         return Money.of(BigDecimal(amount), Currency.KRW)
     }
 
@@ -261,7 +262,7 @@ class KftcAssetAdapter(
     private fun newBankTranId(): String {
         val useCode = properties.clientUseCode
         if (useCode.length != USE_CODE_LENGTH)
-            throw AssetUnavailableException("금융결제원 이용기관코드(stockholm.kftc.client-use-code)를 설정할 것")
+            throw AssetUnavailableException("금융결제원 이용기관코드(stockholm.kftc.client-use-code)를 설정하세요")
         val digits = (1..TRAN_ID_DIGITS).joinToString("") { random.nextInt(10).toString() }
         return "${useCode}U$digits"
     }
@@ -271,7 +272,7 @@ class KftcAssetAdapter(
     private fun sharedSecret(field: String): String =
         asString(
             secrets.read(SecretKey.shared(CredentialKind.KFTC_APP.secretName(field)))
-                ?: throw SecretMissingException("admin 이 금융결제원 앱 자격을 등록해야 함")
+                ?: throw SecretMissingException("admin이 금융결제원 앱 자격을 먼저 등록해야 합니다")
         )
 
     private fun load(userId: UserId): StoredKftcToken? =

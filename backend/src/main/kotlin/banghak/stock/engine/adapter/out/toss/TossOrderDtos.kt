@@ -22,8 +22,8 @@ data class TossOrderRequest(
 
 /**
  * 정정 본문.
- * 우리는 지정가만 씀.
- * 국내는 수량 필수, 미국은 수량을 보내면 400 임.
+ * 우리는 지정가만 사용함.
+ * 국내는 수량 필수, 미국은 수량을 보내면 400임.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 data class TossModifyRequest(
@@ -113,7 +113,7 @@ data class TossConditionRequest(
 
 /**
  * 조건주문 등록 본문.
- * SINGLE 은 둘째 조건을 보내지 않음.
+ * SINGLE은 둘째 조건을 보내지 않음.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 data class TossConditionalOrderRequest(
@@ -186,7 +186,7 @@ data class TossSellableQuantity(val sellableQuantity: BigDecimal? = null)
 
 /**
  * 수수료율은 소수 비율임(0.00015 = 0.015%).
- * 빠진 수수료율을 0% 로 읽지 않도록 기본값을 두지 않음.
+ * 빠진 수수료율을 0%로 읽지 않도록 기본값을 두지 않음.
  */
 data class TossCommission(
     val marketCountry: String = "",

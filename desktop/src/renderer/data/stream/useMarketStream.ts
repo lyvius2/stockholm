@@ -3,8 +3,8 @@ import { localMarketStream, type MarketStream, type StreamSymbol } from './Marke
 import { symbolKey, useStreamStore } from './store'
 
 /**
- * 스트림을 store 에 붙임: 받은 묶음과 연결 상태를 반영하고, 보는 종목이 바뀌면 다시 선언함.
- * 돌려주는 함수는 연결을 닫고 store 를 비움(로그아웃 뒤 흐려진 배경에 직전 사용자의 시세가 남지 않게).
+ * 스트림을 store에 붙임: 받은 묶음과 연결 상태를 반영하고, 보는 종목이 바뀌면 다시 선언함.
+ * 돌려주는 함수는 연결을 닫고 store를 비움(로그아웃 뒤 흐려진 배경에 직전 사용자의 시세가 남지 않게).
  */
 export function attachMarketStream(stream: MarketStream): () => void {
   const store = useStreamStore
@@ -24,7 +24,7 @@ export function attachMarketStream(stream: MarketStream): () => void {
   }
 }
 
-/** 로그인해 있는 동안만 스트림을 열어 둠. */
+/** 로그인해 있는 동안만 스트림을 열어 유지함. */
 export function useMarketStream(isActive: boolean, stream: MarketStream = localMarketStream): void {
   useEffect(() => {
     if (!isActive) return undefined
@@ -49,8 +49,8 @@ export function useIndexTicker() {
 }
 
 /**
- * 증권사 시세가 끊겼거나 데몬 연결이 없거나, [symbol] 을 주면 그 종목의 구독이 거절·한도 밖이면 true.
- * 화면은 "지연" 을 표시하고 REST 폴링으로 내려감.
+ * 증권사 시세가 끊겼거나 데몬 연결이 없으면 true. [symbol]을 넘기면 그 종목의 구독이 거절됐거나 한도 밖일 때도 true.
+ * 화면은 "지연"을 표시하고 REST 폴링으로 내려감.
  */
 export function useIsFeedDelayed(symbol?: StreamSymbol): boolean {
   return useStreamStore((state) => {

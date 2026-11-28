@@ -23,7 +23,7 @@ export function ConditionalOrderPanel({
   return (
     <div className="conditional-panel">
       <ConditionalOrderForm
-        // 보내는 중에 key 가 바뀌면 폼이 다시 마운트돼 결과를 잃으므로 수정 대상으로만 구분함
+        // 보내는 중에 key가 바뀌면 폼이 다시 마운트돼 결과를 잃으므로 수정 대상으로만 구분함
         key={amendTarget?.conditionalOrderId ?? 'new'}
         symbol={symbol}
         side={side}

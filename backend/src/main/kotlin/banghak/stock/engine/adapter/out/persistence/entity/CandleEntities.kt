@@ -19,8 +19,8 @@ data class CandleKey(
 ) : Serializable
 
 /**
- * 읽기 전용으로 씀.
- * 쓰기는 jOOQ 일괄 upsert 가 함.
+ * 읽기 전용으로 사용함.
+ * 쓰기는 jOOQ 일괄 upsert가 함.
  */
 @Entity
 @Table(name = "candle")
@@ -58,7 +58,7 @@ data class MarketDateKey(
 ) : Serializable
 
 /**
- * 세션 목록은 JSON 문자열로 둠(`sessions_json`).
+ * 세션 목록은 JSON 문자열로 저장함(`sessions_json`).
  * 휴장일은 빈 배열.
  */
 @Entity

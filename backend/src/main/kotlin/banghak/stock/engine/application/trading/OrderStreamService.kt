@@ -39,8 +39,8 @@ import org.springframework.stereotype.Service
 
 /**
  * 토스 실시간 주문 채널을 주문 기록에 반영함.
- * 채널은 연결 안에서만 빠짐없이 오고 끊긴 구간은 다시 오지 않으므로, 스트림이 살아날 때마다 미체결을 다시 받아 맞춤.
- * 데몬이 꺼져 있던 동안도 끊긴 구간이라 기동 뒤 첫 연결에서도 맞춤.
+ * 채널은 연결 안에서만 빠짐없이 오고 끊긴 구간은 다시 오지 않으므로, 스트림이 살아날 때마다 미체결을 다시 받아 재동기함.
+ * 데몬이 꺼져 있던 동안도 끊긴 구간이므로 기동 뒤 첫 연결에서도 재동기함.
  */
 @Service
 @Profile(RuntimeProfiles.ENGINE)
@@ -60,7 +60,7 @@ class OrderStreamService(
     private val resyncPending = ConcurrentHashMap.newKeySet<UserId>()
     private val closedSyncedFrom = ConcurrentHashMap<UserId, LocalDate>()
 
-    // 수신 스레드의 재동기와 스케줄러의 재시도가 같은 사용자를 동시에 맞추지 않게 함
+    // 수신 스레드의 재동기와 스케줄러의 재시도가 같은 사용자를 동시에 재동기하지 않게 함
     private val resyncLock = ReentrantLock()
 
     @PostConstruct fun listen() = feed.addListener(this)
@@ -71,14 +71,14 @@ class OrderStreamService(
         try {
             apply(devices.localDevice(), event.userId, event.record)
         } catch (e: RuntimeException) {
-            log.warn("주문 이벤트 반영 실패({}). 재동기로 맞춤", e::class.simpleName)
+            log.warn("주문 이벤트를 반영하지 못해({}) 재동기로 맞춘다", e::class.simpleName)
             resyncPending += event.userId
         }
     }
 
-    // 읽지 못한 이벤트는 내용을 몰라 주문 전체를 다시 받아 맞춤(다음 구독 맞추기 때, 1분 안)
+    // 읽지 못한 이벤트는 내용을 모르므로 주문 전체를 다시 받아 재동기함(다음 구독 갱신 때, 1분 안)
     override fun onOrderEventLost(owner: UserId) {
-        log.warn("읽지 못한 주문 이벤트가 있음. 재동기로 맞춤")
+        log.warn("읽지 못한 주문 이벤트가 있어 재동기로 맞춘다")
         resyncPending += owner
     }
 
@@ -87,10 +87,10 @@ class OrderStreamService(
         if (!state.isOrderStreamLive(owner)) {
             liveOwners.remove(owner)
             if (state.status == FeedStatus.CONNECTED && FeedTopic.MyOrders(owner) in state.rejected)
-                log.warn("토스가 주문 채널 구독을 거부함. 계좌 상태를 확인할 것")
+                log.warn("토스가 주문 채널 구독을 거부했다. 계좌 상태를 확인해야 한다")
             return
         }
-        // 스트림이 새로 살아났을 때만 맞춤(구독을 바꿔 다시 승인된 것은 끊긴 구간이 없음)
+        // 스트림이 새로 살아났을 때만 재동기함(구독을 바꿔 다시 승인된 것은 끊긴 구간이 없음)
         if (liveOwners.add(owner)) {
             resyncPending += owner
             resync(owner)
@@ -108,18 +108,18 @@ class OrderStreamService(
         resyncPending.toList().forEach(::resync)
     }
 
-    // 실패하면 목록에 남겨 다음 확인 때 다시 함
+    // 실패하면 목록에 남겨 다음 확인 때 다시 시도함
     private fun resync(owner: UserId) = resyncLock.withLock {
         if (owner !in resyncPending) return@withLock
         try {
             reconcile(owner)
             resyncPending -= owner
         } catch (e: RuntimeException) {
-            log.warn("주문 재동기 실패({}). 다음 확인 때 다시 함", e::class.simpleName)
+            log.warn("주문 재동기에 실패했다({}). 다음 확인 때 다시 시도한다", e::class.simpleName)
         }
     }
 
-    // 미체결 → 종료 주문(끊긴 사이 생기고 끝난 주문 포함) → 그래도 로컬에만 열린 주문의 상세 순서로 맞춤
+    // 미체결 → 종료 주문(끊긴 사이 생기고 끝난 주문 포함) → 그래도 로컬에만 열린 주문의 상세 순서로 재동기함
     private fun reconcile(owner: UserId) {
         val device = devices.localDevice()
         val open = Market.entries.flatMap { trading.openOrders(owner, it) }
@@ -131,7 +131,7 @@ class OrderStreamService(
             try {
                 apply(device, owner, trading.lookupOrder(owner, brokerOrderId))
             } catch (e: InvalidValueException) {
-                log.warn("로컬에 열린 주문 하나를 토스에서 찾지 못함. 로컬 상태를 그대로 둠")
+                log.warn("로컬에 열려 있는 주문 하나를 토스에서 찾지 못해 로컬 상태를 그대로 둔다")
             }
         }
     }
@@ -152,7 +152,7 @@ class OrderStreamService(
                 }
                 .onEach { page -> page.orders.forEach { apply(device, owner, it) } }
                 .any { it.isTruncated }
-        if (truncated) log.warn("종료 주문이 {}쪽을 넘어 일부만 반영함. 다음 재동기 때 이어서 읽음", MAX_CLOSED_PAGES)
+        if (truncated) log.warn("종료 주문이 {}쪽을 넘어 일부만 반영했다. 다음 재동기 때 이어서 읽는다", MAX_CLOSED_PAGES)
         else closedSyncedFrom[owner] = today
     }
 
@@ -163,7 +163,7 @@ class OrderStreamService(
                 journal.recordBrokerProgress(device, owner, record)
                 return
             } catch (e: OptimisticLockingFailureException) {
-                log.info("같은 주문을 동시에 고쳐 다시 반영함")
+                log.info("같은 주문을 동시에 고치려 해 다시 반영한다")
             }
         }
         journal.recordBrokerProgress(device, owner, record)

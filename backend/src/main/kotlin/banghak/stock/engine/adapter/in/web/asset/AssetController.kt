@@ -90,7 +90,7 @@ data class ConsentStartResponse(val authorizeUrl: String)
 
 /**
  * 자산 조회(F16)와 금융결제원 동의.
- * 콜백만 세션 없이 열려 있고 state 로 사용자를 찾음.
+ * 콜백만 세션 없이 열려 있고 state로 사용자를 찾음.
  * 자산·토큰 값은 응답 밖으로 나가지 않음(계좌는 가려진 표기만).
  */
 @RestController
@@ -131,9 +131,9 @@ class AssetController(
         }
         return try {
             consents.complete(state, code)
-            page(200, "금융결제원 동의가 끝났습니다. 이 창을 닫고 Stockholm 으로 돌아가세요.")
+            page(200, "금융결제원 동의가 끝났습니다. 이 창을 닫고 Stockholm으로 돌아가세요.")
         } catch (e: DomainException) {
-            log.warn("금융결제원 동의 콜백 처리 실패({})", e::class.simpleName)
+            log.warn("금융결제원 동의 콜백을 처리하지 못했다({})", e::class.simpleName)
             page(400, "동의를 마치지 못했습니다(${e.message}). 앱에서 다시 시작하세요.")
         }
     }

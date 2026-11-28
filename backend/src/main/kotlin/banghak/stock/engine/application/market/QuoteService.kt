@@ -19,7 +19,7 @@ import org.springframework.stereotype.Service
 class QuoteService(private val marketData: MarketDataPort) : LookupQuoteUseCase {
     override fun quote(symbol: Symbol): Quote =
         marketData.quotes(listOf(symbol)).firstOrNull { it.symbol == symbol }
-            ?: throw MarketDataUnavailableException("$symbol 현재가를 받지 못함")
+            ?: throw MarketDataUnavailableException("${symbol}의 현재가를 가져오지 못했습니다")
 
     override fun orderBook(symbol: Symbol): OrderBook = marketData.orderBook(symbol)
 }

@@ -3,7 +3,8 @@ package banghak.stock.shared.config
 import org.springframework.boot.context.properties.ConfigurationProperties
 
 /**
- * 동시 실행 상한. 설정으로 낮출 수만 있고 기본값이 코드 상한임.
+ * 동시 실행 상한.
+ * 설정으로 낮출 수만 있고 기본값이 코드 상한임.
  *
  * @property llmCalls 동시에 진행하는 LLM 호출 수
  * @property collectors 동시에 도는 수집 배치 수
@@ -15,10 +16,10 @@ data class ConcurrencyLimits(
 ) {
     init {
         require(llmCalls in 1..DEFAULT_LLM_CALLS) {
-            "llmCalls는 1..$DEFAULT_LLM_CALLS 범위여야 함: $llmCalls"
+            "llmCalls는 1..$DEFAULT_LLM_CALLS 범위여야 합니다: $llmCalls"
         }
         require(collectors in 1..DEFAULT_COLLECTORS) {
-            "collectors는 1..$DEFAULT_COLLECTORS 범위여야 함: $collectors"
+            "collectors는 1..$DEFAULT_COLLECTORS 범위여야 합니다: $collectors"
         }
     }
 

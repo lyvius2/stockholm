@@ -97,7 +97,7 @@ describe('조회 제한 모드(토스 키 없음, F19)', () => {
     const banner = screen.getByRole('alert')
     expect(banner.textContent).toContain('시세·계좌·주문이 꺼져 있습니다')
     expect(banner.querySelector('button[aria-label="닫기"]')).toBeNull()
-    // 차트·가격·주문 영역 셋에 같은 안내
+    // 차트·가격·주문 영역 셋에 같은 안내가 표시됨
     expect(
       screen.getAllByText('토스증권 키가 등록되지 않아 시세·계좌·주문이 꺼져 있습니다.'),
     ).toHaveLength(4)

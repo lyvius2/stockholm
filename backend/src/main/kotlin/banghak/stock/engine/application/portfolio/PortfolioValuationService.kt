@@ -71,7 +71,7 @@ class PortfolioValuationService(
         )
     }
 
-    // 현재가는 한 번에 200개까지라 나눠 묻고, 한 묶음을 못 받아도 나머지는 씀
+    // 현재가는 한 번에 200개까지이므로 나눠 묻고, 한 묶음을 받지 못해도 나머지는 사용함
     private fun quotesOf(symbols: List<Symbol>, onMissing: () -> Unit): Map<Symbol, Money> =
         symbols
             .chunked(MarketDataPort.MAX_SYMBOLS)
@@ -89,13 +89,13 @@ class PortfolioValuationService(
         try {
             marketData.exchangeRate(Currency.USD, Currency.KRW)
         } catch (e: MarketDataUnavailableException) {
-            log.warn("환율을 받지 못해 미국 보유를 원화로 환산하지 않음({})", e::class.simpleName)
+            log.warn("환율을 가져오지 못해 미국 보유를 원화로 환산하지 않는다({})", e::class.simpleName)
             null
         }
 
     // 전일 종가 = 그 시장의 오늘 거래일(국내 KST·미국 ET) 전 거래일의 일봉 종가.
-    // 토스 일봉 시각은 그 거래일 0시 KST 라 봉의 거래일은 KST 날짜로 읽음.
-    // 미국 장중(한국 시간 새벽)에는 진행 중인 오늘 봉이 KST 어제 날짜라 KST 기준으로 고르면 그것을 전일로 잘못 봄
+    // 토스 일봉 시각은 그 거래일 0시 KST이므로 봉의 거래일은 KST 날짜로 읽음.
+    // 미국 장중(한국 시간 새벽)에는 진행 중인 오늘 봉이 KST 어제 날짜라 KST 기준으로 고르면 그것을 전일로 잘못 고르게 됨
     private fun previousCloseOf(symbol: Symbol, onDelayed: () -> Unit): Money? {
         val today = clock.instant().atZone(symbol.market.zone).toLocalDate()
         return try {
@@ -120,7 +120,7 @@ class PortfolioValuationService(
         try {
             trading.buyingPower(userId, currency)
         } catch (e: BrokerUnavailableException) {
-            log.warn("{} 매수 가능 금액을 받지 못해 비워 둠({})", currency, e::class.simpleName)
+            log.warn("{} 매수 가능 금액을 가져오지 못해 비워 둔다({})", currency, e::class.simpleName)
             null
         }
 
@@ -128,10 +128,10 @@ class PortfolioValuationService(
         private val log = LoggerFactory.getLogger(PortfolioValuationService::class.java)
         private val KST: ZoneId = ZoneId.of("Asia/Seoul")
 
-        // 오늘 봉(진행 중)과 전일 봉, 휴장이 끼어도 찾도록 몇 개 더
+        // 오늘 봉(진행 중)과 전일 봉에 더해, 휴장이 끼어도 찾을 수 있게 몇 개 더 받음
         private const val RECENT_DAILY_CANDLES = 5
 
-        // 전일 종가는 하루에 한 번 바뀌므로 받은 지 한 시간 안이면 저장된 일봉을 씀(보유 종목마다 토스를 부르지 않음)
+        // 전일 종가는 하루에 한 번 바뀌므로 받은 지 한 시간 안이면 저장된 일봉을 사용함(보유 종목마다 토스를 호출하지 않음)
         private val DAILY_MAX_AGE: Duration = Duration.ofHours(1)
     }
 }

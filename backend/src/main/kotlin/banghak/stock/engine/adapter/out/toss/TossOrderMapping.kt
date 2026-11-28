@@ -41,14 +41,14 @@ internal object TossOrderMapping {
         )
     }
 
-    // 체결 정보가 아예 없으면 체결 전이고, 있는데 수량이 빠졌으면 0주로 읽지 않고 조회 실패로 봄
+    // 체결 정보가 아예 없으면 체결 전이고, 있는데 수량이 빠졌으면 0주로 읽지 않고 조회 실패로 처리함
     private fun filledQuantityOf(execution: TossExecution?): Quantity =
         if (execution == null) Quantity.ZERO
         else Quantity.of(TossOrderResponses.required(execution.filledQuantity, "체결 수량"))
 
     /**
      * 토스 주문 상태 10개 → 도메인 상태.
-     * 모르는 값은 UNKNOWN 으로 받아 조회로 확정하게 함.
+     * 모르는 값은 UNKNOWN으로 받아 조회로 확정하게 함.
      */
     fun statusOf(tossStatus: String): OrderStatus =
         when (tossStatus) {

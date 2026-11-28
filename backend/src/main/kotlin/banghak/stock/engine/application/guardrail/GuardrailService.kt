@@ -34,7 +34,7 @@ import org.springframework.stereotype.Service
 /**
  * 가드레일 컨텍스트를 모아 규칙을 돌림.
  * 계좌·미체결은 증권사에서 그 자리에서 받고, 받지 못하면 예외가 그대로 올라가 주문하지 않음.
- * 현재가·환율은 받지 못해도 null 로 두고 규칙이 판단함(고액 판정은 없으면 거부).
+ * 현재가·환율은 받지 못하면 null로 넘기고 규칙이 판단함(고액 판정은 값이 없으면 거부).
  */
 @Service
 @Profile(RuntimeProfiles.ENGINE)
@@ -92,7 +92,7 @@ class GuardrailService(
     private fun amendedOrderOf(intent: OrderIntent): String? =
         (intent.trigger as? ManualAmendTrigger)?.amendedBrokerOrderId
 
-    // 스냅샷 시각은 조회를 시작한 순간으로 둬 신선도를 보수적으로 잼
+    // 스냅샷 시각은 조회를 시작한 순간으로 두어 신선도를 보수적으로 측정함
     private fun snapshotOf(
         userId: UserId,
         market: Market,
@@ -131,7 +131,7 @@ class GuardrailService(
     companion object {
         private val AUTOMATIC_NOT_READY =
             GuardrailVerdict.Rejected(
-                listOf(GuardrailFinding.Violation("AutomaticOrderRules", "자동 주문 가드레일이 아직 없음")),
+                listOf(GuardrailFinding.Violation("AutomaticOrderRules", "자동 주문 가드레일이 아직 없습니다")),
                 emptyList(),
             )
     }

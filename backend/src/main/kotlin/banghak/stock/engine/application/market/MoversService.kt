@@ -28,7 +28,7 @@ import org.springframework.stereotype.Service
 /**
  * 급등락 판을 만듦.
  * 토스 급등·급락 랭킹(1일, 상위 100)은 실시간이 아니라 현재가 다건 조회로 등락률을 다시 계산해 정렬함.
- * 화면이 10초마다 묻되 그 안의 재요청은 같은 판을 돌려주고, 랭킹을 못 받으면 직전 판을 지연 표시로 돌려줌.
+ * 화면이 10초마다 묻되 그 안의 재요청은 같은 판을 돌려주고, 랭킹을 받지 못하면 직전 판을 지연 표시와 함께 돌려줌.
  */
 @Service
 @Profile(RuntimeProfiles.ENGINE)
@@ -63,8 +63,8 @@ class MoversService(
                 candidatesOf(market)
             } catch (e: MarketDataUnavailableException) {
                 if (previous == null) throw e
-                log.warn("{} 급등락 랭킹을 받지 못해 직전 판을 지연으로 둠({})", market, e::class.simpleName)
-                // 순위는 직전 것을 쓰되 장 세션은 지금 달력으로 다시 봄(장이 끝났는데 정규장으로 남지 않게)
+                log.warn("{} 급등락 랭킹을 가져오지 못해 직전 순위를 지연 표시로 둔다({})", market, e::class.simpleName)
+                // 순위는 직전 것을 쓰되 장 세션은 지금 달력으로 다시 계산함(장이 끝났는데 정규장으로 남지 않게)
                 return previous.copy(
                     session = calendar.sessionAt(market, clock.instant()),
                     asOf = clock.instant(),
@@ -133,7 +133,7 @@ class MoversService(
 
         /**
          * 화면 갱신 주기와 같음.
-         * 그 안의 재요청은 같은 판.
+         * 그 안의 재요청에는 같은 판을 돌려줌.
          */
         val REFRESH_INTERVAL: Duration = Duration.ofSeconds(10)
     }

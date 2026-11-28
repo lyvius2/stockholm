@@ -2,11 +2,15 @@ package banghak.stock.core.domain.identity
 
 import banghak.stock.core.domain.error.InvalidValueException
 
-/** 디바이스(설치) 식별자. `d_` 접두 + ULID. 이벤트 seq와 lease의 단위임. */
+/**
+ * 디바이스(설치) 식별자.
+ * `d_` 접두 + ULID.
+ * 이벤트 seq와 lease의 단위임.
+ */
 @JvmInline
 value class DeviceId(val value: String) {
     init {
-        if (!PATTERN.matches(value)) throw InvalidValueException("DeviceId 형식이 아님: '$value'")
+        if (!PATTERN.matches(value)) throw InvalidValueException("DeviceId 형식이 아닙니다: '$value'")
     }
 
     override fun toString(): String = value

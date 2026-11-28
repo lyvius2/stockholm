@@ -7,8 +7,8 @@ package banghak.stock.core.domain.error
 class ConsentRequiredException(message: String) : DomainException(message)
 
 /**
- * 자산 조회 기관에 닿지 못하거나 응답을 읽지 못함.
- * 화면은 직전 결과가 있으면 그것과 실패 시각을 보임.
+ * 자산 조회 기관에 연결하지 못하거나 응답을 읽지 못함.
+ * 화면은 직전 결과가 있으면 그 결과와 실패 시각을 함께 표시함.
  */
 class AssetUnavailableException(message: String, cause: Throwable? = null) :
     DomainException(message, cause)

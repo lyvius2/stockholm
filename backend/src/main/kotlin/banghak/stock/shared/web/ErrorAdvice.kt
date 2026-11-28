@@ -33,7 +33,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 /**
  * 도메인 예외를 `{code, message}` 응답으로 바꿈.
- * 주문 경로의 예외는 화면이 그대로 보일 상세(위반 규칙·확인할 노트·호가 단위 제안)를 함께 실음.
+ * 주문 경로의 예외는 화면이 그대로 보일 상세(위반 규칙·확인할 노트·호가 단위 제안)를 함께 담음.
  */
 @RestControllerAdvice
 class ErrorAdvice {
@@ -59,7 +59,7 @@ class ErrorAdvice {
     )
     fun handleMalformed(exception: Exception): ResponseEntity<ErrorBody> =
         ResponseEntity.status(HttpStatus.BAD_REQUEST)
-            .body(ErrorBody(MALFORMED_REQUEST, "요청을 읽을 수 없음"))
+            .body(ErrorBody(MALFORMED_REQUEST, "요청을 읽을 수 없습니다"))
 
     private fun statusOf(exception: DomainException): HttpStatus =
         when (exception) {

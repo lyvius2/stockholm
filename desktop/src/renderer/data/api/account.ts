@@ -21,10 +21,10 @@ export function accountApi(client: Client) {
     startTotp: (currentCode: string) =>
       client.request<ApiTotpEnrollment>('POST', '/me/totp', { currentCode }),
     confirmTotp: (code: string) => client.request<null>('POST', '/me/totp/confirm', { code }),
-    /** step-up 뒤에만. 새 복구 코드 8개는 이 응답에만 있음. */
+    /** step-up 뒤에만 허용됨. 새 복구 코드 8개는 이 응답에만 있음. */
     reissueRecoveryCodes: () =>
       client.request<{ codes: string[] }>('POST', '/me/recovery-codes', {}),
-    /** 본인 토스 키 등록·교체. step-up 뒤에만. */
+    /** 본인 토스 키 등록·교체. step-up 뒤에만 허용됨. */
     replaceToss: (fields: Record<string, string>) =>
       client.request<ApiCredentialCheck>('PUT', '/me/credentials/toss', { fields }),
     notifications: () => client.request<ApiNotificationPreferences>('GET', '/me/notifications'),

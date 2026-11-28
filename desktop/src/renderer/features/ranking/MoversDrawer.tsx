@@ -75,15 +75,15 @@ function MoversBoards() {
       title="⚡ 실시간 급등락"
       subtitle={
         <>
-          {isDelayed ? <span className="chip warn-chip">지연</span> : '10초 갱신'}
+          {isDelayed ? <span className="chip warn-chip">지연</span> : '10초마다 갱신'}
           {latest !== undefined && ` · ${timeLabel(latest)}`}
         </>
       }
       footer={
         <>
-          <span>순위 옆 화살표 = 직전 갱신 대비 순위 변동</span>
+          <span>순위 옆 화살표는 직전 갱신과 비교한 순위 변동입니다</span>
           <span>·</span>
-          <span>클릭 → 그 종목으로 이동(서랍 유지)</span>
+          <span>행을 누르면 그 종목으로 이동하고 서랍은 열린 채 남습니다</span>
         </>
       }
     >
@@ -97,7 +97,7 @@ function MoversBoards() {
           className="chip"
           aria-selected={false}
           disabled
-          title="준비 중"
+          title="준비 중입니다"
         >
           거래량 급증
         </button>
@@ -107,7 +107,7 @@ function MoversBoards() {
           className="chip"
           aria-selected={false}
           disabled
-          title="준비 중"
+          title="준비 중입니다"
         >
           체결 강도
         </button>
@@ -117,7 +117,7 @@ function MoversBoards() {
         if (board.isError)
           return (
             <p key={market} className="warn small">
-              {MARKET_TITLE[market]} 순위를 받지 못했습니다
+              {MARKET_TITLE[market]} 순위를 불러오지 못했습니다
             </p>
           )
         if (board.data === undefined) return null
@@ -161,7 +161,7 @@ function MoverList({
   readonly heldKeys: ReadonlySet<string>
   readonly label: string
 }) {
-  if (movers.length === 0) return <p className="placeholder small">순위 없음</p>
+  if (movers.length === 0) return <p className="placeholder small">표시할 순위가 없습니다</p>
   return (
     <ol className="mover-rows" aria-label={label}>
       {movers.map((mover) => (
@@ -229,8 +229,8 @@ function RankChange({ change }: { readonly change: ApiMover['rankChange'] }) {
 
 /**
  * 종목 경고 칩.
- * 값을 모르는 항목(null)과 경고 조회 자체가 실패한 경우(flags null)는 "확인 필요" 로 보여
- * F7 제외 필터의 "모르면 제외" 가 드러나게 함.
+ * 값을 모르는 항목(null)과 경고 조회 자체가 실패한 행(flags null)은 "확인 필요"로 표시해
+ * F7 제외 필터의 "모르면 제외"가 드러나게 함.
  */
 function FlagChips({ flags }: { readonly flags: ApiStockFlags | null }) {
   if (flags === null) return <span className="chip warn-chip">확인 필요</span>

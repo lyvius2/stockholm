@@ -6,7 +6,11 @@ import jakarta.persistence.Id
 import jakarta.persistence.Table
 import java.time.Instant
 
-/** 자격 메타. 값은 없음(Keychain). `user_id` 가 null 이면 공유 키. */
+/**
+ * 자격 메타.
+ * 값은 없음(Keychain).
+ * `user_id`가 null이면 공유 키임.
+ */
 @Entity
 @Table(name = "credential_meta")
 class CredentialMetaEntity(

@@ -31,8 +31,8 @@ import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 /**
- * FRED 관측값을 WireMock 으로 검증함.
- * 실제 FRED 는 부르지 않음.
+ * FRED 관측값을 WireMock으로 검증함.
+ * 실제 FRED는 부르지 않음.
  */
 class FredMacroIndicatorAdapterTest {
     private val server = WireMockServer(wireMockConfig().dynamicPort())

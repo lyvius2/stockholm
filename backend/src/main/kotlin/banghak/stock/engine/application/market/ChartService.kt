@@ -48,7 +48,7 @@ class ChartService(private val history: CandleHistory, private val calendar: Tra
     }
 
     // 분 단위만 세션 경계에서 나눔(60분봉의 미국 09:30 ET·국내 15:30).
-    // 달력을 받지 못한 날은 시계 묶음으로 둠(차트가 멈추는 것보다 나음)
+    // 달력을 받지 못한 날은 시계 기준으로 묶음(차트가 멈추는 것보다 나음)
     private fun sessionsOf(query: ChartQuery): SessionStartLookup {
         if (!query.resolution.isIntraday) return SessionStartLookup.NONE
         val market = query.symbol.market
@@ -95,7 +95,7 @@ class ChartService(private val history: CandleHistory, private val calendar: Tra
     )
 
     companion object {
-        // 저장된 구간은 한 번에 이만큼 읽고, 토스에서 받는 구간은 200개씩 옴
+        // 저장된 구간은 한 번에 이만큼 읽고, 토스에서 받는 구간은 200개씩 받음
         private const val PAGE_SIZE = 2000
 
         // 저장된 봉만으로 60분봉 500개(1분봉 3만 개)를 채울 수 있고, 토스 호출은 많아야 20회(초당 한도)임

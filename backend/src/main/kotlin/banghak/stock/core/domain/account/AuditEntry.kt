@@ -5,7 +5,7 @@ import banghak.stock.core.domain.identity.UserId
 import java.time.Instant
 
 /**
- * 이벤트로 표현되지 않는 감사(로그인·키 등록·검증·삭제·마법사).
+ * 이벤트로 남지 않는 동작의 감사 기록(로그인·키 등록·검증·삭제·마법사).
  * 주문 감사는 이벤트 로그가 맡음.
  */
 enum class AuditAction {
@@ -39,8 +39,8 @@ enum class AuditAction {
 }
 
 /**
- * 감사 한 줄.
- * `detail` 에 키 값·계좌번호·응답 원문을 넣지 않음.
+ * 감사 기록 한 건.
+ * `detail`에 키 값·계좌번호·응답 원문을 넣지 않음.
  */
 data class AuditEntry(
     val occurredAt: Instant,

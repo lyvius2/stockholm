@@ -28,8 +28,8 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPat
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 
 /**
- * 자산 REST 와 브라우저 콜백.
- * 응답은 스키마에 맞고 콜백은 state 만으로 사용자를 찾음.
+ * 자산 REST와 브라우저 콜백.
+ * 응답은 스키마에 맞고 콜백은 state만으로 사용자를 찾음.
  */
 class AssetApiTest {
     private val now = Instant.parse("2026-10-06T00:00:00Z")

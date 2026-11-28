@@ -147,7 +147,7 @@ describe('AdminModal', () => {
     const jiminRow = table.querySelector('[data-user-id="u_2"]') as HTMLElement
     fireEvent.click(jiminRow.querySelector('button') as HTMLElement)
     expect(screen.getByRole('alertdialog', { name: '확인' }).textContent).toContain(
-      '지민 을(를) 정지',
+      '지민을(를) 정지',
     )
     fireEvent.click(screen.getByRole('button', { name: '실행' }))
     await waitFor(() =>
@@ -171,7 +171,7 @@ describe('AdminModal', () => {
       .querySelector('[data-user-id="u_2"]') as HTMLElement
     fireEvent.click(jiminRow.querySelectorAll('button')[2] as HTMLElement)
     expect(screen.getByRole('alertdialog', { name: '확인' }).textContent).toContain(
-      'admin 역할을 지민 에게',
+      'admin 역할을 지민에게',
     )
     fireEvent.click(screen.getByRole('button', { name: '실행' }))
     await waitFor(() => expect(useAppModalsStore.getState().active).toBeNull())
@@ -185,7 +185,7 @@ describe('AdminModal', () => {
     expect(await screen.findByText('DART 인증키')).toBeDefined()
     expect(screen.queryByText('토스증권 Open API')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: '재검증' }))
-    expect((await screen.findByRole('status')).textContent).toContain('DART 검증 성공')
+    expect((await screen.findByRole('status')).textContent).toContain('DART 검증에 성공했습니다')
 
     isStepUpExpired = true
     fireEvent.click(screen.getByRole('button', { name: '재검증' }))

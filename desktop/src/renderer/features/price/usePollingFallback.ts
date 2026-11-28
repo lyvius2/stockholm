@@ -17,7 +17,7 @@ export interface PolledPrices {
 }
 
 interface Polled extends PolledPrices {
-  /** 어느 종목을 폴링한 값인지. 종목이 바뀌면 옛 값은 보이지 않음. */
+  /** 어느 종목을 폴링한 값인지. 종목이 바뀌면 옛 값은 표시하지 않음. */
   readonly key: string
 }
 
@@ -30,8 +30,8 @@ const NOTHING: PolledPrices = { quote: null, orderBook: null }
 const DEFAULT_INTERVALS: PollIntervals = { quoteMs: QUOTE_POLL_MS, orderBookMs: ORDER_BOOK_POLL_MS }
 
 /**
- * 스트림이 지연일 때만 REST 로 현재가·호가를 폴링함.
- * 스트림이 돌아오거나 종목이 바뀌면 멈추고 값은 보이지 않게 함(스트림 값이 다시 보임).
+ * 스트림이 지연일 때만 REST로 현재가·호가를 폴링함.
+ * 스트림이 돌아오거나 종목이 바뀌면 멈추고 폴링 값을 숨김(스트림 값이 다시 표시됨).
  */
 export function usePollingFallback(
   symbol: StreamSymbol | null,

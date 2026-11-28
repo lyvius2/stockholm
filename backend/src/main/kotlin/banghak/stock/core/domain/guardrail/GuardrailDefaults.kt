@@ -13,7 +13,7 @@ object GuardrailDefaults {
     val SNAPSHOT_MAX_AGE: Duration = Duration.ofSeconds(30)
 
     /**
-     * 토스: 1억원 이상 주문은 `confirmHighValueOrder=true` 가 필수임.
+     * 토스: 1억원 이상 주문은 `confirmHighValueOrder=true`가 필수임.
      * 화면은 확인 창을 띄움.
      */
     val HIGH_VALUE_ORDER: Money = Money.of(100_000_000L, Currency.KRW)

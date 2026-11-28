@@ -5,7 +5,7 @@ import java.math.BigDecimal
 
 /**
  * 토스 성공 응답 봉투.
- * 실패는 `error` 봉투로 오며 [TossResponses] 가 도메인 예외로 바꿈.
+ * 실패는 `error` 봉투로 오며 [TossResponses]가 도메인 예외로 바꿈.
  */
 data class TossEnvelope<T>(val result: T? = null)
 
@@ -21,7 +21,7 @@ data class TossTokenResponse(
 
 /**
  * 가격·수량·금액 필드는 기본값을 두지 않음.
- * 성공 응답에서 빠진 값을 0 으로 읽지 않고 어댑터가 조회 실패로 올림(이 파일의 다른 응답도 같음).
+ * 성공 응답에서 빠진 값을 0으로 읽지 않고 어댑터가 조회 실패로 올림(이 파일의 다른 응답도 같음).
  */
 data class TossPrice(
     val symbol: String = "",
@@ -114,7 +114,7 @@ data class TossStockInfo(
     val koreanMarketDetail: TossKrMarketDetail? = null,
 )
 
-// 필수 필드가 빠지면 거래 가능으로 오인하지 않도록 null 로 받아 어댑터가 거름
+// 필수 필드가 빠지면 거래 가능으로 오인하지 않도록 null로 받아 어댑터가 걸러냄
 data class TossKrMarketDetail(
     val liquidationTrading: Boolean? = null,
     val nxtSupported: Boolean? = null,

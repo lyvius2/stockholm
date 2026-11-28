@@ -9,12 +9,17 @@ import { OrderModal } from '@renderer/features/order/OrderModal'
 import { installBridge, ok, status } from '../support/bridge'
 
 const samsung = { market: 'KR', code: '005930' } as const
+// 만료일 검증(오늘 이후)에 걸리지 않도록 픽스처는 항상 30일 뒤 날짜를 사용함
+const FUTURE_EXPIRE_DATE = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+  .toISOString()
+  .slice(0, 10)
+
 const openOrders: ApiConditionalOrders = {
   conditionalOrders: [
     {
       conditionalOrderId: 'C-1',
       createdAt: '2026-10-17T00:00:00Z',
-      expireDate: '2026-11-16',
+      expireDate: FUTURE_EXPIRE_DATE,
       kind: 'LIMIT',
       quantity: '2',
       status: 'WATCHING',
@@ -44,7 +49,7 @@ const singleOrder: ApiConditionalOrders = {
     {
       conditionalOrderId: 'S-1',
       createdAt: '2026-10-17T00:00:00Z',
-      expireDate: '2026-11-16',
+      expireDate: FUTURE_EXPIRE_DATE,
       kind: 'LIMIT',
       quantity: '1',
       status: 'WATCHING',
@@ -110,14 +115,16 @@ describe('조건주문 탭', () => {
   function fillOco() {
     fireEvent.change(screen.getByLabelText('타입'), { target: { value: 'OCO' } })
     fireEvent.change(screen.getByLabelText('수량 (주)'), { target: { value: '2' } })
-    fireEvent.change(screen.getByLabelText('첫 조건 (익절) 감시가'), { target: { value: '80000' } })
-    fireEvent.change(screen.getByLabelText('첫 조건 (익절) 주문 가격'), {
+    fireEvent.change(screen.getByLabelText('첫 번째 조건 (익절) 감시가'), {
+      target: { value: '80000' },
+    })
+    fireEvent.change(screen.getByLabelText('첫 번째 조건 (익절) 주문 가격'), {
       target: { value: '79900' },
     })
-    fireEvent.change(screen.getByLabelText('둘째 조건 (손절) 감시가'), {
+    fireEvent.change(screen.getByLabelText('두 번째 조건 (손절) 감시가'), {
       target: { value: '70000' },
     })
-    fireEvent.change(screen.getByLabelText('둘째 조건 (손절) 주문 가격'), {
+    fireEvent.change(screen.getByLabelText('두 번째 조건 (손절) 주문 가격'), {
       target: { value: '69900' },
     })
   }
@@ -126,15 +133,19 @@ describe('조건주문 탭', () => {
     renderConditional()
     expect(await screen.findByText('열린 조건주문 1')).toBeDefined()
     fillOco()
-    expect(screen.getByLabelText('첫 조건 (익절) 방향')).toHaveProperty('disabled', true)
-    expect(screen.getByLabelText('둘째 조건 (손절) 방향')).toHaveProperty('value', 'SELL')
+    expect(screen.getByLabelText('첫 번째 조건 (익절) 방향')).toHaveProperty('disabled', true)
+    expect(screen.getByLabelText('두 번째 조건 (손절) 방향')).toHaveProperty('value', 'SELL')
 
-    fireEvent.change(screen.getByLabelText('첫 조건 (익절) 감시가'), { target: { value: '60000' } })
+    fireEvent.change(screen.getByLabelText('첫 번째 조건 (익절) 감시가'), {
+      target: { value: '60000' },
+    })
     fireEvent.click(screen.getByRole('button', { name: '조건주문 등록' }))
-    expect((await screen.findByRole('alert')).textContent).toContain('첫 감시가(익절)')
+    expect((await screen.findByRole('alert')).textContent).toContain('첫 번째 감시가(익절)')
     expect(requests.some((r) => r.method === 'POST')).toBe(false)
 
-    fireEvent.change(screen.getByLabelText('첫 조건 (익절) 감시가'), { target: { value: '80000' } })
+    fireEvent.change(screen.getByLabelText('첫 번째 조건 (익절) 감시가'), {
+      target: { value: '80000' },
+    })
     fireEvent.click(screen.getByRole('button', { name: '조건주문 등록' }))
     const confirm = screen.getByRole('alertdialog', { name: '조건주문 확인' })
     expect(confirm.textContent).toContain('매도 · 감시가 80,000원 → 주문 가격 79,900원')
@@ -152,7 +163,9 @@ describe('조건주문 탭', () => {
     expect(body.second?.side).toBe('SELL')
     expect(body.clientOrderId).toMatch(/^[0-9A-HJKMNP-TV-Z]{26}$/)
     expect(body.confirmedRules).toEqual([])
-    expect((await screen.findByRole('status')).textContent).toContain('등록됨 · 조건주문번호 C-9')
+    expect((await screen.findByRole('status')).textContent).toContain(
+      '조건주문이 등록되었습니다 · 조건주문번호 C-9',
+    )
   })
 
   it('가드레일이 확인을 요구하면(428) 노트가 보이고, 같은 멱등 키로 규칙 이름을 붙여 다시 보냄', async () => {
@@ -196,8 +209,10 @@ describe('조건주문 탭', () => {
     fireEvent.click(screen.getByRole('button', { name: '조건주문 C-1 수정' }))
     expect(screen.getByLabelText('타입')).toHaveProperty('value', 'OCO')
     expect(screen.getByLabelText('타입')).toHaveProperty('disabled', true)
-    expect(screen.getByLabelText('첫 조건 (익절) 감시가')).toHaveProperty('value', '80000')
-    fireEvent.change(screen.getByLabelText('첫 조건 (익절) 감시가'), { target: { value: '81000' } })
+    expect(screen.getByLabelText('첫 번째 조건 (익절) 감시가')).toHaveProperty('value', '80000')
+    fireEvent.change(screen.getByLabelText('첫 번째 조건 (익절) 감시가'), {
+      target: { value: '81000' },
+    })
     fireEvent.click(screen.getByRole('button', { name: '조건주문 수정' }))
     fireEvent.click(screen.getByRole('button', { name: '조건주문 수정' }))
     await waitFor(() =>
@@ -206,7 +221,7 @@ describe('조건주문 탭', () => {
     const body = requests.find((r) => r.path === '/conditional-orders/C-1/amend')
       ?.body as ApiConditionalOrderRequest
     expect(body.first.triggerPrice.amount).toBe('81000')
-    expect(body.expireDate).toBe('2026-11-16')
+    expect(body.expireDate).toBe(FUTURE_EXPIRE_DATE)
   })
 
   it('보내는 동안 탭이 잠기고, 응답이 없으면 탭을 오가도 같은 멱등 키로만 다시 보냄', async () => {
@@ -231,11 +246,11 @@ describe('조건주문 탭', () => {
     expect(screen.getByRole('tab', { name: '일반 주문' })).toHaveProperty('disabled', true)
 
     release()
-    expect((await screen.findByRole('alert')).textContent).toContain('응답을 받지 못했습니다')
+    expect((await screen.findByRole('alert')).textContent).toContain('응답이 오지 않았습니다')
     expect(screen.getByRole('tab', { name: '일반 주문' })).toHaveProperty('disabled', false)
     fireEvent.click(screen.getByRole('tab', { name: '일반 주문' }))
     fireEvent.click(screen.getByRole('tab', { name: '조건주문' }))
-    // 돌아와도 새 폼이 아니라 결과를 모르는 요청이 그대로 보이고 등록 버튼은 없음
+    // 돌아와도 새 폼이 아니라 결과를 모르는 요청이 그대로 표시되고 등록 버튼은 없음
     expect(screen.queryByRole('button', { name: '조건주문 등록' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: '같은 요청으로 결과 확인' }))
     await waitFor(() => expect(calls).toBe(2))
@@ -243,7 +258,7 @@ describe('조건주문 탭', () => {
     expect((posts[1]?.body as ApiConditionalOrderRequest).clientOrderId).toBe(
       (posts[0]?.body as ApiConditionalOrderRequest).clientOrderId,
     )
-    expect((await screen.findByRole('status')).textContent).toContain('등록됨')
+    expect((await screen.findByRole('status')).textContent).toContain('조건주문이 등록되었습니다')
     expect(Object.keys(useOrderUiStore.getState().pending)).toEqual([])
   })
 

@@ -68,7 +68,7 @@ class OrderTicketService(
     }
 
     private fun unavailable(label: String, cause: DomainException): Nothing? {
-        log.warn("주문 가능 정보의 {} 을 받지 못해 비워 둠({})", label, cause::class.simpleName)
+        log.warn("주문 가능 정보 중 {} 항목을 가져오지 못해 비워 둔다({})", label, cause::class.simpleName)
         return null
     }
 

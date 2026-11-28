@@ -5,7 +5,7 @@ import type { StreamSymbol } from '@renderer/data/stream/MarketStream'
 
 export type Market = StreamSymbol['market']
 
-/** 차트에 올릴 점 하나. time 은 시장 현지 시각을 UTC 인 것처럼 옮긴 초(라이브러리가 UTC 로 그리므로). */
+/** 차트에 올릴 점 하나. time은 시장 현지 시각을 UTC인 것처럼 옮긴 초(라이브러리가 UTC로 그리므로). */
 export interface ChartPoint {
   readonly time: number
   readonly value: number
@@ -42,7 +42,7 @@ export const SIMPLE_RANGE_REQUESTS: Record<SimpleRange, RangeRequest> = {
   ALL: { resolution: 'MONTH', count: 500 },
 }
 
-/** 자세한 모드는 봉 단위를 그대로 받음. 화면 폭 하나와 이동평균 120 을 채우는 양. */
+/** 자세한 모드는 봉 단위를 그대로 받음. 화면 폭 하나와 이동평균 120을 채우는 양임. */
 export const DETAILED_BAR_COUNT = 300
 
 export const SIMPLE_RANGE_LABEL: Record<SimpleRange, string> = {
@@ -87,7 +87,7 @@ export function isIntraday(resolution: Resolution): boolean {
   return RESOLUTION_MINUTES[resolution] !== undefined
 }
 
-// 국내 봉은 한국 시간, 미국 봉은 뉴욕 시간으로 축을 매김(서머타임은 Intl 이 반영)
+// 국내 봉은 한국 시간, 미국 봉은 뉴욕 시간으로 축을 매김(서머타임은 Intl이 반영)
 const MARKET_ZONE: Record<Market, string> = { KR: 'Asia/Seoul', US: 'America/New_York' }
 
 const partsFormatters = new Map<string, Intl.DateTimeFormat>()
@@ -109,7 +109,7 @@ function partsFormatter(zone: string): Intl.DateTimeFormat {
   return formatter
 }
 
-/** 그 시각의 시장 현지 벽시계를 UTC 로 읽은 초. 라이브러리는 UTC 로만 축을 그리므로 이렇게 옮겨 현지 시각이 보이게 함. */
+/** 그 시각의 시장 현지 벽시계를 UTC로 읽은 초. 라이브러리는 UTC로만 축을 그리므로 이렇게 옮겨 현지 시각이 보이게 함. */
 export function toChartTime(iso: string, market: Market): number {
   const parts = partsFormatter(MARKET_ZONE[market]).formatToParts(new Date(iso))
   const get = (type: Intl.DateTimeFormatPartTypes) =>
@@ -120,7 +120,7 @@ export function toChartTime(iso: string, market: Market): number {
   )
 }
 
-/** 시장 현지 날짜(YYYY-MM-DD). 세션 날짜로 거르는 데 씀. */
+/** 시장 현지 날짜(YYYY-MM-DD). 세션 날짜로 거르는 데 사용함. */
 export function sessionDate(iso: string, market: Market): string {
   const parts = partsFormatter(MARKET_ZONE[market]).formatToParts(new Date(iso))
   const get = (type: Intl.DateTimeFormatPartTypes) =>
@@ -207,7 +207,7 @@ export function extremes(
   return { highest, lowest }
 }
 
-/** 등락률(%) 문자열. 기준이 0 이면 "—". */
+/** 등락률(%) 문자열. 기준이 0이면 "—". */
 export function percentChange(from: string, to: string): string {
   const base = Number(from)
   if (base === 0) return '—'
@@ -250,7 +250,7 @@ function toKstMidnightIso(utcDate: Date): string {
 /**
  * 조회 뒤에 받은 진행 1분봉들을 봉 목록에 합침.
  * 토스 REST 봉은 조회 시점의 진행 중인 분까지 들어 있으므로, 조회한 분보다 앞선 분은 이미 반영된 것이라 버림.
- * 조회한 분(겹치는 분)은 고가·저가·종가만 보태고 거래량은 더하지 않음(REST 가 그 분을 얼마나 담았는지 모름).
+ * 조회한 분(겹치는 분)은 고가·저가·종가만 보태고 거래량은 더하지 않음(REST가 그 분을 얼마나 담았는지 모름).
  * 그 뒤의 분은 고가·저가·종가·거래량을 모두 더함.
  * 마지막 봉과 같은 묶음이면 그 봉을 고치고, 다음 묶음이면 새 봉을 붙임.
  * 닫힌 봉의 정확한 값은 다음 조회가 채움.

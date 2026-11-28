@@ -42,7 +42,7 @@ data class UserSummaryResponse(
 
 /**
  * 본인 프로필(`/me`).
- * 로그인 전 사용자 목록·회원 관리 표가 쓰는 [UserSummaryResponse] 와 달리 이메일·Slack 계정 같은 개인정보가 있어 본인 세션에만 돌려줌.
+ * 로그인 전 사용자 목록·회원 관리 표가 쓰는 [UserSummaryResponse]와 달리 이메일·Slack 계정 같은 개인정보가 있어 본인 세션에만 돌려줌.
  */
 data class ProfileResponse(
     val userId: String,

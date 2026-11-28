@@ -3,7 +3,8 @@ package banghak.stock.shared.config
 import okhttp3.ConnectionSpec
 
 /**
- * 외부 API 접속에 쓰는 TLS 규칙. 버전은 TLS 1.2·1.3, 암호 묶음은 JDK 보안 정책(`jdk.tls.disabledAlgorithms`)이 켜 둔 것 전부임.
+ * 외부 API 접속에 쓰는 TLS 규칙.
+ * 버전은 TLS 1.2·1.3, 암호 묶음은 JDK 보안 정책(`jdk.tls.disabledAlgorithms`)이 켜 둔 것 전부임.
  */
 object TlsPolicy {
     // OkHttp 기본(MODERN_TLS)은 ECDHE·TLS 1.3 묶음만 제시함.
@@ -12,6 +13,9 @@ object TlsPolicy {
     val connectionSpec: ConnectionSpec =
         ConnectionSpec.Builder(ConnectionSpec.MODERN_TLS).allEnabledCipherSuites().build()
 
-    /** 위 TLS 규칙에 평문 접속을 더한 목록. 로컬 Ollama·캐시 서버·테스트 스텁은 `http://`로 붙음. */
+    /**
+     * 위 TLS 규칙에 평문 접속을 더한 목록.
+     * 로컬 Ollama·캐시 서버·테스트 스텁은 `http://`로 접속함.
+     */
     val connectionSpecs: List<ConnectionSpec> = listOf(connectionSpec, ConnectionSpec.CLEARTEXT)
 }

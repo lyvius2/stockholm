@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service
 
 /**
  * 미체결·오늘 체결 목록.
- * "오늘" 은 한국 시간 0시부터이며 미국 장의 밤 체결도 그날로 묶임(거래내역 패널의 ET 기준과는 다름).
+ * "오늘"은 한국 시간 0시부터이며 미국 장의 밤 체결도 그날로 묶임(거래내역 패널의 ET 기준과는 다름).
  */
 @Service
 @Profile(RuntimeProfiles.ENGINE)

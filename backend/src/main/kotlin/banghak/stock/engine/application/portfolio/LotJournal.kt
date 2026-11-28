@@ -22,8 +22,8 @@ import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 
 /**
- * lot 의 변화를 lot·소진 기록·이벤트·체결 대기열에 한 트랜잭션으로 남김.
- * 이벤트 추가와 projection 갱신이 같은 트랜잭션이라 둘이 어긋나지 않음.
+ * lot의 변화를 lot·소진 기록·이벤트·체결 대기열에 한 트랜잭션으로 남김.
+ * 이벤트 추가와 projection 갱신이 같은 트랜잭션이므로 둘이 어긋나지 않음.
  */
 @Component
 @Profile(RuntimeProfiles.ENGINE)
@@ -34,7 +34,7 @@ class LotJournal(
     private val events: EventStore,
     private val clock: Clock,
 ) {
-    /** 원장을 시작하고 기초 lot 을 남기며, 매입가를 알 수 없는 이전 이력은 건너뜀으로 표시함. */
+    /** 원장을 시작하고 기초 lot을 남기며, 매입가를 알 수 없는 이전 이력은 건너뜀으로 표시함. */
     @Transactional
     fun startLedger(
         userId: UserId,
@@ -44,7 +44,7 @@ class LotJournal(
         skipped: List<QueuedFill>,
     ) {
         openingLots.forEach { lots.saveOpened(it, brokerOrderId = null) }
-        skipped.forEach { mark(it, FillState.SKIPPED, "원장 시작 전 이력이라 매입가를 알 수 없음") }
+        skipped.forEach { mark(it, FillState.SKIPPED, "원장을 시작하기 전의 체결이라 매입가를 알 수 없습니다") }
         ledger.start(userId, at)
         append(userId, deviceId, openingLots.map(::openedEventOf))
     }
@@ -56,14 +56,14 @@ class LotJournal(
         mark(item, FillState.DONE, reason = null)
     }
 
-    /** 보유 재대조로 찾은 빠진 매수를 기초 lot 으로 남김. */
+    /** 보유 재대조로 찾은 빠진 매수를 기초 lot으로 남김. */
     @Transactional
     fun recordGapLot(lot: Lot, deviceId: DeviceId) {
         lots.saveOpened(lot, brokerOrderId = null)
         append(lot.userId, deviceId, listOf(openedEventOf(lot)))
     }
 
-    /** [before] 는 매도 전 미청산 lot, [result] 는 선입선출 소진 결과임. */
+    /** [before]는 매도 전 미청산 lot이고, [result]는 선입선출 소진 결과임. */
     @Transactional
     fun recordSell(
         item: QueuedFill,

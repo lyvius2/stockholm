@@ -14,9 +14,9 @@ enum class Drawer(val defaultWidthPercent: Int) {
 }
 
 /**
- * 메인 화면 배치의 저장하는 설정(11.3): 세 구분선의 비율과 서랍 폭.
+ * 메인 화면 배치 중 저장하는 설정(11.3): 세 구분선의 비율과 서랍 폭.
  * 모두 정수 백분율임.
- * 네 영역의 비율은 한쪽이 25% 아래로 내려갈 수 없고, 서랍 폭은 작업 영역의 15~50% 임.
+ * 네 영역의 비율은 한쪽이 25% 아래로 내려갈 수 없고, 서랍 폭은 작업 영역의 15~50%임.
  * 서랍의 열림 상태는 저장하지 않음.
  */
 data class LayoutView(
@@ -42,10 +42,10 @@ data class LayoutView(
         requireAreaPercent(leftChartPercent, "차트 높이")
         requireAreaPercent(rightPricePercent, "가격 높이")
         Drawer.entries.forEach { drawer ->
-            val width = drawerWidths[drawer] ?: throw InvalidValueException("서랍 폭이 없음: $drawer")
+            val width = drawerWidths[drawer] ?: throw InvalidValueException("서랍 폭이 없습니다: $drawer")
             if (width !in MIN_DRAWER_PERCENT..MAX_DRAWER_PERCENT)
                 throw InvalidValueException(
-                    "서랍 폭은 $MIN_DRAWER_PERCENT~$MAX_DRAWER_PERCENT% 여야 함: $drawer=$width"
+                    "서랍 폭은 $MIN_DRAWER_PERCENT~$MAX_DRAWER_PERCENT% 사이여야 합니다: $drawer=$width"
                 )
         }
     }
@@ -55,7 +55,7 @@ data class LayoutView(
     private fun requireAreaPercent(percent: Int, label: String) {
         if (percent !in MIN_AREA_PERCENT..MAX_AREA_PERCENT)
             throw InvalidValueException(
-                "$label 은 $MIN_AREA_PERCENT~$MAX_AREA_PERCENT% 여야 함: $percent"
+                "${label}의 값은 $MIN_AREA_PERCENT~$MAX_AREA_PERCENT% 사이여야 합니다: $percent"
             )
     }
 

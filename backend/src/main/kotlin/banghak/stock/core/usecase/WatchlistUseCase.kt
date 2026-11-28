@@ -26,8 +26,8 @@ interface ManageWatchlistUseCase {
 
     /**
      * 종목을 그룹에 담음.
-     * [groupId] 가 null 이면 첫 그룹에 담고, 그룹이 하나도 없으면 기본 그룹을 만듦.
-     * 이미 담긴 종목이면 그대로 둠.
+     * [groupId]가 null이면 첫 그룹에 담고, 그룹이 하나도 없으면 기본 그룹을 만듦.
+     * 이미 담긴 종목이면 바꾸지 않음.
      *
      * @throws banghak.stock.core.domain.error.NotFoundException 사용자의 그룹이 아니거나 상장 중인 종목이 아니면 발생함
      * @throws banghak.stock.core.domain.error.InvalidValueException 그룹의 종목 수가 상한이면 발생함

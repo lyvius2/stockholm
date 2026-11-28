@@ -5,7 +5,10 @@ import java.security.SecureRandom
 import java.time.Clock
 import org.springframework.stereotype.Component
 
-/** 새 ULID. 시계와 난수는 여기서만 만나고 core 의 `Ulid` 는 순수함. */
+/**
+ * 새 ULID를 만듦.
+ * 시계와 난수는 여기서만 만나고 core의 `Ulid`는 순수함.
+ */
 @Component
 class UlidGenerator(private val clock: Clock) {
     private val random = SecureRandom()

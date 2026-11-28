@@ -23,7 +23,7 @@ import java.time.Instant
  */
 /**
  * 현재가 단건.
- * 스트림의 quote 와 같은 값에 종목을 붙임.
+ * 스트림의 quote와 같은 값에 종목을 붙임.
  */
 data class QuoteResponse(val symbol: SymbolDto, val last: MoneyDto, val asOf: Instant) {
     companion object {
@@ -150,7 +150,7 @@ data class MoverDto(
 
 /**
  * 직전 판 대비 순위 변동.
- * places 는 UP·DOWN 에만 있음.
+ * places는 UP·DOWN에만 있음.
  */
 data class RankChangeDto(val kind: String, val places: Int?) {
     companion object {

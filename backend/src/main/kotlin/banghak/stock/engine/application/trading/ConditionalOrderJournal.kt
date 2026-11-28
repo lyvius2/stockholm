@@ -89,7 +89,7 @@ class ConditionalOrderJournal(
         append(record.submission, OrderResultUnknown(record.clientOrderId, reason))
     }
 
-    /** 증권사가 받지 않았거나([SubmissionState.REJECTED]) 닿기 전에 실패함([SubmissionState.NOT_SENT]). */
+    /** 증권사가 거부했거나([SubmissionState.REJECTED]) 요청이 닿기 전에 실패한 것([SubmissionState.NOT_SENT])을 기록함. */
     @Transactional
     fun recordRejected(
         record: ConditionalSubmissionRecord,

@@ -90,7 +90,7 @@ data class NotificationPreferencesDto(
         try {
             LocalTime.parse(text)
         } catch (e: DateTimeParseException) {
-            throw InvalidValueException("시각 모양이 아님: $text")
+            throw InvalidValueException("시각은 HH:mm 형식이어야 합니다: $text")
         }
 
     companion object {

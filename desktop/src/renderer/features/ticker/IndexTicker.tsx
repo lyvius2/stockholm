@@ -18,7 +18,7 @@ const DISPLAY_NAMES: Record<string, string> = {
 
 /**
  * 상단 바 1행의 지수 세 개(F23).
- * 첫 값은 REST 로 받고 이후는 스트림이 5분마다 밀어 줌.
+ * 첫 값은 REST로 받고 이후에는 스트림이 5분마다 밀어 보냄.
  * 값이 바뀐 항목만 왼쪽에서 오른쪽으로 슬라이딩하며 교체됨.
  */
 export function IndexTicker() {
@@ -66,7 +66,7 @@ function IndexEntry({ entry, isClosedSet }: { entry: StreamIndexEntry; isClosedS
   )
 }
 
-/** 지수 값과 등락을 한 문자열로. 값이 없으면 "—". */
+/** 지수 값과 등락을 한 문자열로 합침. 값이 없으면 "—"를 돌려줌. */
 export function entryText(entry: StreamIndexEntry): string {
   const quote = entry.quote
   if (quote === null) return '—'

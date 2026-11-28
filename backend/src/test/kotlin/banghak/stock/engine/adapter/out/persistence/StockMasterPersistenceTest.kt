@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.jdbc.core.JdbcTemplate
 
-/** 종목 마스터 upsert·상장폐지 표시와 경고 캐시가 SQLite 에 설계대로 남음. */
+/** 종목 마스터 upsert·상장폐지 표시와 경고 캐시가 SQLite에 설계대로 남음. */
 class StockMasterPersistenceTest : EngineDatabaseTest() {
     @Autowired private lateinit var master: StockMasterPort
     @Autowired private lateinit var flagsCache: StockFlagsCachePort

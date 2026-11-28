@@ -2,7 +2,7 @@ package banghak.stock.core.domain.eventlog
 
 /**
  * 이벤트 종류 → 동기화 범위.
- * 표는 이곳 하나뿐이며 `when`이 모든 이벤트를 강제로 덮음.
+ * 표는 이곳 하나뿐이며 `when`으로 모든 이벤트를 빠짐없이 다루도록 강제함.
  */
 object SyncScopes {
     fun of(event: DomainEvent): SyncScope =

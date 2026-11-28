@@ -26,8 +26,8 @@ import retrofit2.Retrofit
 
 /**
  * 토스 Retrofit 인터페이스 빈.
- * 토큰 발급은 공용 클라이언트로, 나머지는 인증 인터셉터·401 갱신을 더한 전용 클라이언트로 부름.
- * 전용 클라이언트는 빈으로 두지 않음(공용 OkHttpClient 빈과 겹치지 않게).
+ * 토큰 발급은 공용 클라이언트로, 나머지는 인증 인터셉터·401 갱신을 더한 전용 클라이언트로 호출함.
+ * 전용 클라이언트는 빈으로 등록하지 않음(공용 OkHttpClient 빈과 겹치지 않게).
  */
 @Configuration
 @Profile(RuntimeProfiles.ENGINE)
@@ -42,7 +42,7 @@ class TossHttpConfig(
 
     /**
      * 키 검증용.
-     * 아직 저장되지 않은 키의 토큰을 헤더로 직접 받으므로 인증 인터셉터가 없는 공용 클라이언트를 씀.
+     * 아직 저장되지 않은 키의 토큰을 헤더로 직접 받으므로 인증 인터셉터가 없는 공용 클라이언트를 사용함.
      */
     @Bean
     fun tossAccountProbeClient(): TossAccountProbeClient =
@@ -80,7 +80,7 @@ class TossHttpConfig(
 
     /**
      * 주문 클라이언트는 OkHttp 자동 재시도를 끔.
-     * 끊긴 연결에서 주문 POST 가 조용히 다시 가지 않게 함.
+     * 끊긴 연결에서 주문 POST가 조용히 다시 전송되지 않게 함.
      */
     @Bean
     fun tossOrderClient(@Lazy tokens: TossTokenCache): TossOrderClient =

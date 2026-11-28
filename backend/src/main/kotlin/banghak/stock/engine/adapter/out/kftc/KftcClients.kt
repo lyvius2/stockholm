@@ -56,7 +56,7 @@ interface KftcAccountClient {
 
 /**
  * 토큰 응답.
- * 실패는 HTTP 200 에 `rsp_code` 로 올 수 있음.
+ * 실패는 HTTP 200에 `rsp_code`로 올 수 있음.
  */
 data class KftcTokenResponse(
     @JsonProperty("access_token") val accessToken: String? = null,
@@ -76,7 +76,7 @@ data class KftcUserMe(
     @JsonProperty("res_list") val resList: List<KftcAccount> = emptyList(),
 )
 
-/** 계좌번호는 가려진 `account_num_masked` 만 받고 원문 필드는 읽지 않음. */
+/** 계좌번호는 가려진 `account_num_masked`만 받고 원문 필드는 읽지 않음. */
 data class KftcAccount(
     @JsonProperty("fintech_use_num") val fintechUseNum: String = "",
     @JsonProperty("account_alias") val accountAlias: String = "",

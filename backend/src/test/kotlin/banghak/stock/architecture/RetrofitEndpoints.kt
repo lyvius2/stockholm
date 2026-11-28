@@ -3,7 +3,11 @@ package banghak.stock.architecture
 import com.tngtech.archunit.core.domain.JavaClass
 import com.tngtech.archunit.core.domain.JavaMethod
 
-/** Retrofit 인터페이스를 알아보는 도우미. @GET·@POST 등은 `value`가 경로이고 @HTTP만 `path` 속성을 씀. */
+/**
+ * Retrofit 인터페이스를 알아보는 도우미.
+ *
+ * @GET·@POST 등은 `value`가 경로이고 @HTTP만 `path` 속성을 사용함.
+ */
 object RetrofitEndpoints {
     private const val GENERIC_HTTP = "retrofit2.http.HTTP"
     private val HTTP_ANNOTATIONS =

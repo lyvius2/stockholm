@@ -4,7 +4,7 @@ import banghak.stock.core.domain.trading.FillIncrement
 
 /** 체결 대기열의 처리 상태. */
 enum class FillState {
-    /** lot 에 아직 반영하지 않음. */
+    /** lot에 아직 반영하지 않음. */
     PENDING,
 
     /**
@@ -14,7 +14,7 @@ enum class FillState {
     BLOCKED,
     DONE,
 
-    /** 원장 시작 전 체결이라 반영하지 않음(그 결과는 기초 lot 에 들어 있음). */
+    /** 원장 시작 전 체결이므로 반영하지 않음(그 결과는 기초 lot에 들어 있음). */
     SKIPPED,
 }
 

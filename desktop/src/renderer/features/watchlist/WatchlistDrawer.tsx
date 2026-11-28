@@ -40,7 +40,7 @@ export function WatchlistDrawer() {
     queryFn: () => watchlistApi(localClient).watchlist(),
     retry: false,
   })
-  // 조회 제한 모드: 보유 칩(계좌 조회)과 행 시세 구독은 하지 않고 목록만 보임
+  // 조회 제한 모드: 보유 칩(계좌 조회)과 행 시세 구독은 하지 않고 목록만 표시함
   const restricted = useIsRestricted()
   const holdings = useQuery({
     queryKey: HOLDINGS_QUERY_KEY,
@@ -53,10 +53,10 @@ export function WatchlistDrawer() {
   const groups = watchlist.data?.groups ?? NO_GROUPS
   const items = watchlist.data?.items ?? NO_ITEMS
   const current = useStockStore((s) => s.current)
-  // 지운 그룹을 보고 있었으면 전체로
+  // 지운 그룹을 보고 있었으면 전체 탭으로 돌아감
   const activeGroup = groups.find((g) => g.groupId === groupId)
   const activeGroupId = activeGroup?.groupId
-  // 목록은 응답·그룹이 바뀔 때만 새로 만듦. 렌더마다 새 배열이면 구독 effect 가 매번 돌아 시세를 잃음
+  // 목록은 응답·그룹이 바뀔 때만 새로 만듦. 렌더마다 새 배열이면 구독 effect가 매번 돌아 시세를 잃음
   const visible = useMemo(
     () => (activeGroupId === undefined ? items : items.filter((i) => i.groupId === activeGroupId)),
     [items, activeGroupId],
@@ -74,7 +74,7 @@ export function WatchlistDrawer() {
   const liveKeys = liveSymbols.map(symbolKey).join(',')
   useEffect(() => {
     useStreamStore.getState().setExtraWatched('watchlist', restricted ? [] : liveSymbols)
-    // 목록 내용이 같으면 다시 선언하지 않음(liveKeys 가 같음)
+    // 목록 내용이 같으면 다시 선언하지 않음(liveKeys가 같음)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [liveKeys, restricted])
   useEffect(() => () => useStreamStore.getState().setExtraWatched('watchlist', []), [])
@@ -136,12 +136,12 @@ export function WatchlistDrawer() {
     <DrawerFrame
       kind="watchlist"
       title="관심종목"
-      subtitle={`${groups.length}그룹 · ${items.length}`}
+      subtitle={`${groups.length}그룹 · ${items.length}종목`}
       footer={
         <>
-          <span>드래그로 순서 변경</span>
+          <span>드래그로 순서를 바꿀 수 있습니다</span>
           <span>·</span>
-          <span>행을 누르면 네 영역이 바뀌고 서랍은 닫힘</span>
+          <span>행을 누르면 네 영역이 그 종목으로 바뀌고 서랍은 닫힙니다</span>
         </>
       }
     >
@@ -159,7 +159,7 @@ export function WatchlistDrawer() {
         </p>
       )}
       {watchlist.isError ? (
-        <p className="warn small">관심종목을 받지 못했습니다</p>
+        <p className="warn small">관심종목을 불러오지 못했습니다</p>
       ) : (
         <WatchlistRows
           items={visible}
@@ -206,7 +206,7 @@ function GroupTabs({
   readonly onRename: (id: string, name: string) => void
   readonly onRemove: (id: string) => void
 }) {
-  // 이름 편집은 시작할 때의 그룹 id 를 붙들어 탭을 바꿔도 다른 그룹을 고치지 않음
+  // 이름 편집은 시작할 때의 그룹 id를 붙들어 탭을 바꿔도 다른 그룹을 고치지 않음
   const [draft, setDraft] = useState<
     { mode: 'create'; text: string } | { mode: 'rename'; text: string; groupId: string } | null
   >(null)
@@ -304,7 +304,7 @@ function GroupTabs({
       )}
       {active !== undefined && isConfirmingRemove && (
         <div className="confirm-box small" role="alertdialog" aria-label="그룹 삭제 확인">
-          <span>{active.name} 그룹과 담긴 종목을 지웁니다.</span>
+          <span>{active.name} 그룹과 그 안의 종목을 모두 지웁니다.</span>
           <div className="actions">
             <button
               type="button"
@@ -424,12 +424,12 @@ function WatchlistRow({
       <span className={`num watch-price${isFresh ? '' : ' stale'}`}>
         {quote === undefined || !isLive ? '—' : formatMoney(quote.last.amount, quote.last.currency)}
         {isLive && quote !== undefined && isDelayed && (
-          <span className="chip warn-chip" title="스트림이 끊겨 마지막 값임">
+          <span className="chip warn-chip" title="실시간 연결이 끊겨 마지막 값을 보여줍니다">
             지연
           </span>
         )}
       </span>
-      <button type="button" className="link" disabled title="커뮤니티 서랍은 다음 조각에서">
+      <button type="button" className="link" disabled title="커뮤니티 서랍은 준비 중입니다">
         💬
       </button>
       <button type="button" className="link" aria-label="빼기" onClick={onRemove}>

@@ -11,7 +11,7 @@ import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry
 
 /**
  * 로컬 WebSocket 경로 `/ws` 하나.
- * 데몬은 127.0.0.1 에만 묶이고 로컬 토큰 필터가 앞에 있어 Origin 은 따로 가리지 않음(Electron main 은 Origin 을 보내지 않음).
+ * 데몬은 127.0.0.1에만 묶이고 로컬 토큰 필터가 앞에 있으므로 Origin은 따로 가리지 않음(Electron main은 Origin을 보내지 않음).
  */
 @Configuration
 @Profile(RuntimeProfiles.ENGINE)

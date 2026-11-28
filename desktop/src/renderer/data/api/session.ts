@@ -9,7 +9,7 @@ export interface LoginInput {
   readonly recoveryCode?: string
 }
 
-/** 세션 API. 토큰은 main 이 걷어 내므로 응답에는 사용자 요약만 남음. */
+/** 세션 API. 토큰은 main이 걷어 내므로 응답에는 사용자 요약만 남음. */
 export function sessionApi(client: Client) {
   return {
     users: () => client.request<ApiUser[]>('GET', '/session/users'),

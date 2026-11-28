@@ -15,7 +15,7 @@ type Reply = (url: string, headers: Record<string, string>) => Response
 const json = (status: number, body: unknown): Response =>
   new Response(JSON.stringify(body), { status })
 
-/** 로컬 토큰 파일이 있는 데이터 폴더와 응답을 정해 둔 fetch 위의 대리인. */
+/** 로컬 토큰 파일이 있는 데이터 폴더와 응답을 미리 정해 둔 fetch 위에 세운 대리인. */
 async function harness(reply: Reply, now: () => number = Date.now) {
   const dir = await mkdtemp(join(tmpdir(), 'stockholm-'))
   await writeFile(join(dir, 'local-token'), 'local-secret\n')
@@ -45,7 +45,7 @@ const loginReply =
 const login = (api: DaemonApi) =>
   api.request({ method: 'POST', path: '/session/login', body: { userId: 'u' } })
 
-/** main 의 대리인이 토큰을 붙이고, 응답의 토큰은 걷어 내고, 세션의 끝을 알리는지. */
+/** main의 대리인이 토큰을 붙이고, 응답의 토큰은 걷어 내고, 세션의 끝을 알리는지 확인함. */
 describe('DaemonApi', () => {
   afterEach(() => vi.unstubAllGlobals())
 

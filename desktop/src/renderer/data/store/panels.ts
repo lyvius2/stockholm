@@ -4,7 +4,7 @@ import { create } from 'zustand'
 export type PanelKind = 'portfolio' | 'history'
 
 interface PanelsState {
-  /** 열린 패널. 나중에 연 것이 뒤에 옴(Esc 는 뒤에서부터 닫음). 둘은 나란히 열려 서로를 닫지 않음. */
+  /** 열린 패널. 나중에 연 것이 뒤에 놓임(Esc는 뒤에서부터 닫음). 둘은 나란히 열리며 서로를 닫지 않음. */
   readonly open: readonly PanelKind[]
   openPanel(kind: PanelKind): void
   closePanel(kind: PanelKind): void

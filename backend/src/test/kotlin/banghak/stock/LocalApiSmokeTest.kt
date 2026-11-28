@@ -13,7 +13,10 @@ import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.core.env.Environment
 import org.springframework.test.context.ActiveProfiles
 
-/** 데몬이 127.0.0.1 에 뜨고 헬스 엔드포인트가 응답함. Electron 셸의 기동 대기가 이 응답을 봄. */
+/**
+ * 데몬이 127.0.0.1에 뜨고 헬스 엔드포인트가 응답함.
+ * Electron 셸은 기동을 기다리는 동안 이 응답을 확인함.
+ */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles(RuntimeProfiles.ENGINE)
 class LocalApiSmokeTest(@Autowired private val environment: Environment) {

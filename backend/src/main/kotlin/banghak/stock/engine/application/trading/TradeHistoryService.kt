@@ -20,8 +20,8 @@ import org.springframework.transaction.annotation.Transactional
 
 /**
  * 거래내역(F20).
- * 로컬 캐시만 읽으며 증권사를 부르지 않음.
- * 캐시보다 과거 구간의 뒤로 적재는 아직 없음(그때까지 캐시에 있는 만큼만 보임).
+ * 로컬 캐시만 읽으며 증권사를 호출하지 않음.
+ * 캐시보다 과거 구간의 뒤로 적재는 아직 없음(그때까지 캐시에 있는 만큼만 표시됨).
  */
 @Service
 @Profile(RuntimeProfiles.ENGINE)
@@ -46,8 +46,8 @@ class TradeHistoryService(
         return (open + closed).sortedByDescending { it.closedOrUpdatedAt }
     }
 
-    // 열린 주문의 부분 체결도 체결분이라 넣음.
-    // 그 시각은 마지막 기록 시각으로 봄
+    // 열린 주문의 부분 체결도 체결분이므로 포함함.
+    // 그 시각은 마지막 기록 시각으로 간주함
     @Transactional(readOnly = true)
     override fun trades(userId: UserId, query: HistoryQuery): List<TradeGroup> {
         val closed = marketsOf(query).flatMap { closedIn(userId, query, it) }
@@ -69,7 +69,7 @@ class TradeHistoryService(
     private fun marketsOf(query: HistoryQuery): List<Market> =
         query.market?.let { listOf(it) } ?: Market.entries
 
-    // 양도세 과세 기간은 한국 기준의 한 해
+    // 양도세 과세 기간은 한국 기준으로 한 해임
     @Transactional(readOnly = true)
     override fun capitalGains(userId: UserId, year: Int): CapitalGainsEstimate {
         val range =

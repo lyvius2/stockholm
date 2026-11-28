@@ -21,7 +21,7 @@ const walter: ApiUser = {
   tossKeyDecision: 'REGISTERED',
 }
 
-/** App 처럼 세션 store 의 사용자를 MainShell 에 넘김. */
+/** App처럼 세션 store의 사용자를 MainShell에 넘김. */
 function Host() {
   const user = useSessionStore((s) => s.user)
   return <MainShell user={user} />

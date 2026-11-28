@@ -34,7 +34,7 @@ class SubmissionDispatcher(
     private val clock: Clock,
 ) {
     /**
-     * 같은 키의 요청이 이미 있으면 그 결과.
+     * 같은 키의 요청이 이미 있으면 그 결과를 돌려줌.
      * 가드레일·증권사를 다시 거치지 않음.
      * 같은 키에 다른 내용이면 멱등 결과를 돌려주지 않고 거부함(토스도 같은 키 다른 본문은 422).
      */
@@ -67,8 +67,8 @@ class SubmissionDispatcher(
     }
 
     /**
-     * 보내기 전에 요청을 남기고 [send] 로 보냄.
-     * 접수 뒤 기록이 실패하면 예외가 올라가고 요청은 SENDING 으로 남아 결과 확인 대상이 됨.
+     * 보내기 전에 요청을 남기고 [send]로 보냄.
+     * 접수 뒤 기록이 실패하면 예외가 올라가고 요청은 SENDING으로 남아 결과 확인 대상이 됨.
      */
     fun dispatch(record: SubmissionRecord, send: () -> OrderReceipt): OrderPlacement {
         if (!journal.beginSubmission(record)) {
@@ -87,7 +87,7 @@ class SubmissionDispatcher(
             journal.recordRejected(record, SubmissionState.REJECTED, e.message.orEmpty())
             throw e
         } catch (e: BrokerAccessDeniedException) {
-            // 401·403 은 토스가 명시적으로 거부한 응답이라 주문이 접수되지 않았음
+            // 401·403은 토스가 명시적으로 거부한 응답이므로 주문이 접수되지 않았음
             journal.recordRejected(record, SubmissionState.REJECTED, e.message.orEmpty())
             throw e
         } catch (e: BrokerUnavailableException) {
@@ -116,7 +116,7 @@ class SubmissionDispatcher(
             SubmissionState.ACCEPTED ->
                 OrderPlacement.Accepted(
                     record.clientOrderId,
-                    record.brokerOrderId ?: error("접수된 요청 ${record.clientOrderId} 에 주문 번호가 없음"),
+                    record.brokerOrderId ?: error("접수된 요청 ${record.clientOrderId}에 주문 번호가 없습니다"),
                 )
             SubmissionState.SENDING,
             SubmissionState.UNKNOWN -> OrderPlacement.Pending(record.clientOrderId)
@@ -128,11 +128,11 @@ class SubmissionDispatcher(
     private fun requireSameRequest(existing: SubmissionRecord, isSame: Boolean) {
         if (!isSame)
             throw InvalidValueException(
-                "요청 키 ${existing.clientOrderId} 에 처음과 다른 주문 내용이 왔음. 새 요청 키로 보낼 것"
+                "요청 키 ${existing.clientOrderId}에 처음과 다른 주문 내용이 왔습니다. 새 요청 키로 보내세요"
             )
     }
 
     private fun existing(record: SubmissionRecord): SubmissionRecord =
         submissions.find(record.submission.intent.userId, record.clientOrderId)
-            ?: throw InvalidValueException("멱등 키 ${record.clientOrderId} 가 다른 사용자의 요청에 쓰였음")
+            ?: throw InvalidValueException("멱등 키 ${record.clientOrderId}는 다른 사용자의 요청에 이미 쓰였습니다")
 }

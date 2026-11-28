@@ -14,7 +14,7 @@ export interface ChartRequest {
   readonly count?: number
 }
 
-/** 공용 시세·종목 마스터 API. 사용자 데이터가 아니라 세션만 있으면 같은 값을 봄. */
+/** 공용 시세·종목 마스터 API. 사용자 데이터가 아니므로 세션만 있으면 누구나 같은 값을 받음. */
 export function marketApi(client: Client) {
   return {
     chart: ({ symbol, resolution, before, count }: ChartRequest) =>
@@ -45,7 +45,7 @@ export function marketApi(client: Client) {
   }
 }
 
-/** undefined 인 항목은 빼고 쿼리 문자열을 만듦. */
+/** undefined인 항목은 빼고 쿼리 문자열을 만듦. */
 export function query(params: Record<string, string | number | undefined>): string {
   const search = new URLSearchParams()
   for (const [key, value] of Object.entries(params)) {

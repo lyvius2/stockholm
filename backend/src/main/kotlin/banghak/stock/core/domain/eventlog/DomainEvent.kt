@@ -97,14 +97,14 @@ data class OrderResultUnknown(val clientOrderId: ClientOrderId, val reason: Stri
 
 /**
  * 증권사가 주문을 받지 않음(규칙 위반·예수금 부족 등).
- * [reason] 은 증권사 오류 코드임.
+ * [reason]은 증권사 오류 코드임.
  */
 data class OrderRejected(val clientOrderId: ClientOrderId, val reason: String) : DomainEvent
 
 /**
  * 조건주문 등록·수정 요청.
- * 수정이면 [replacesConditionalOrderId] 가 원래 조건주문임.
- * 결과는 [ConditionalOrderRegistered]·[OrderResultUnknown]·[OrderRejected] 가 같은 [clientOrderId] 로 이음.
+ * 수정이면 [replacesConditionalOrderId]가 원래 조건주문임.
+ * 결과는 [ConditionalOrderRegistered]·[OrderResultUnknown]·[OrderRejected]가 같은 [clientOrderId]로 연결함.
  */
 data class ConditionalOrderRequested(
     val clientOrderId: ClientOrderId,
@@ -197,7 +197,7 @@ data class WatchlistChanged(val groupId: String, val symbol: Symbol, val added: 
 
 /**
  * 그룹 생성·이름 변경·삭제.
- * [removed] 가 true 면 삭제.
+ * [removed]가 true면 삭제임.
  */
 data class WatchlistGroupChanged(
     val groupId: String,
@@ -208,7 +208,7 @@ data class WatchlistGroupChanged(
 
 /**
  * 그룹 안 종목 순서.
- * [symbols] 가 새 순서 전체임.
+ * [symbols]가 새 순서 전체임.
  */
 data class WatchlistReordered(val groupId: String, val symbols: List<Symbol>) : DomainEvent
 

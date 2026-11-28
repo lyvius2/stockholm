@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.jdbc.core.JdbcTemplate
 
-/** 주문 요청 기록이 SQLite 에서 멱등 키·사용자 범위·트랜잭션 규칙을 지킴. */
+/** 주문 요청 기록이 SQLite에서 멱등 키·사용자 범위·트랜잭션 규칙을 지킴. */
 class SubmissionPersistenceTest : EngineDatabaseTest() {
     @Autowired private lateinit var store: SubmissionStorePort
     @Autowired private lateinit var journal: OrderJournal

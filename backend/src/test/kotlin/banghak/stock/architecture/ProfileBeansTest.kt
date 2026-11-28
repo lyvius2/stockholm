@@ -11,7 +11,10 @@ import org.junit.jupiter.api.Test
 import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Component
 
-/** engine·relay의 빈은 해당 프로필에서만 로드됨. 프로필 없는 빈은 shared에만 둠. */
+/**
+ * engine·relay의 빈은 해당 프로필에서만 로드됨.
+ * 프로필 없는 빈은 shared에만 있어야 함.
+ */
 class ProfileBeansTest {
     @Test
     @DisplayName("engine의 모든 빈 클래스는 @Profile(\"engine\")을 가짐")

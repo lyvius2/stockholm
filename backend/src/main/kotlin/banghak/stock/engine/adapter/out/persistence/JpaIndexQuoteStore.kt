@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 
-/** 프록시 티커는 `source` 열에 `TOSS_ETF:SPY` 처럼 함께 적음. */
+/** 프록시 티커는 `source` 열에 `TOSS_ETF:SPY`처럼 함께 적음. */
 @Component
 @Profile(RuntimeProfiles.ENGINE)
 class JpaIndexQuoteStore(private val repository: MarketIndexQuoteRepository) : IndexQuoteStorePort {

@@ -26,7 +26,7 @@ data class WatchlistItemKey(
     @Column(name = "code") val code: String,
 ) : Serializable
 
-/** 사용자 열이 없는 표라 항상 사용자의 그룹 id 를 거쳐서만 읽고 씀. */
+/** 사용자 열이 없는 표라 항상 사용자의 그룹 id를 거쳐서만 읽고 저장함. */
 @Entity
 @Table(name = "watchlist_item")
 class WatchlistItemEntity(

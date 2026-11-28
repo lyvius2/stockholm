@@ -5,7 +5,11 @@ import java.time.Instant
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
-/** RFC 6238 TOTP(HMAC-SHA1, 30초, 6자리). Google Authenticator 등과 호환됨. 시계는 밖에서 받아 고정 시계로 테스트함. */
+/**
+ * RFC 6238 TOTP(HMAC-SHA1, 30초, 6자리).
+ * Google Authenticator 등과 호환됨.
+ * 시계는 밖에서 받아 고정 시계로 테스트함.
+ */
 object Totp {
     const val DIGITS = 6
     const val STEP_SECONDS = 30L
@@ -29,7 +33,10 @@ object Totp {
         return (binary % MODULUS).toString().padStart(DIGITS, '0')
     }
 
-    /** 맞는 구간의 카운터, 없으면 null. 같은 카운터의 재사용 거부는 호출자가 함. */
+    /**
+     * 맞는 구간의 카운터를 돌려주고, 없으면 null임.
+     * 같은 카운터의 재사용 거부는 호출자가 맡음.
+     */
     fun matchingCounter(secret: ByteArray, code: String, now: Instant): Long? {
         if (!code.matches(CODE_PATTERN)) return null
         val current = counterAt(now)

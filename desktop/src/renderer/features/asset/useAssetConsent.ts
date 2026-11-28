@@ -15,7 +15,7 @@ export function errorText(e: unknown): string {
 
 /**
  * 금융결제원 동의 상태와 시작·철회·재확인.
- * 동의 화면은 기본 브라우저에서 끝나고 콜백은 데몬이 받으므로, 화면은 돌아온 뒤 상태를 다시 묻는 길만 둠.
+ * 동의 화면은 기본 브라우저에서 끝나고 콜백은 데몬이 받으므로, 화면은 돌아온 뒤 상태를 다시 묻는 길만 제공함.
  */
 export function useAssetConsent() {
   const queryClient = useQueryClient()
@@ -26,8 +26,8 @@ export function useAssetConsent() {
   })
   const [message, setMessage] = useState<string | null>(null)
 
-  // TanStack Query v5 의 focusManager 는 visibilitychange 만 들음.
-  // 외부 브라우저에서 돌아올 때 Electron 창이 계속 보이면 그 이벤트가 없으므로 창 focus 에서 직접 다시 받음.
+  // TanStack Query v5의 focusManager는 visibilitychange만 들음.
+  // 외부 브라우저에서 돌아올 때 Electron 창이 계속 보이면 그 이벤트가 없으므로 창 focus에서 직접 다시 받음.
   useEffect(() => {
     const onFocus = () => void queryClient.invalidateQueries({ queryKey: CONSENT_QUERY_KEY })
     window.addEventListener('focus', onFocus)

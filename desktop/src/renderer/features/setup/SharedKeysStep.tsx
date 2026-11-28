@@ -30,7 +30,7 @@ interface SharedKeysStepProps {
   readonly onDone: () => void
 }
 
-/** ② 그룹별 키 목록. "다음"은 LLM 1개 이상 + DART 가 검증됐을 때만 활성. */
+/** ② 그룹별 키 목록. "다음"은 LLM 1개 이상 + DART가 검증됐을 때만 활성화됨. */
 export function SharedKeysStep({ api, state, catalog, catalogError, onDone }: SharedKeysStepProps) {
   const [preset, setPreset] = useState<LlmPreset>('BALANCED')
   const [busy, setBusy] = useState(false)
@@ -55,7 +55,7 @@ export function SharedKeysStep({ api, state, catalog, catalogError, onDone }: Sh
         수 없습니다.
       </p>
       {catalogError !== null && (
-        <p className="error">키 종류 목록을 받지 못했습니다: {catalogError}</p>
+        <p className="error">키 종류 목록을 불러오지 못했습니다: {catalogError}</p>
       )}
       {groups.map((group) => (
         <section key={group} className="key-group">

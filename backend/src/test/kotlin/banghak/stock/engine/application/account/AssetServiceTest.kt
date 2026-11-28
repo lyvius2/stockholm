@@ -22,7 +22,7 @@ import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
-/** 동의 state 의 1회용·만료, 조회 캐시 1분, 실패 시 직전 결과, 감사 기록. */
+/** 동의 state의 1회용·만료, 조회 캐시 1분, 실패 시 직전 결과 반환, 감사 기록을 확인함. */
 class AssetServiceTest {
     private val clock = MutableClock(Instant.parse("2026-10-06T00:00:00Z"))
     private val principal = ApiTestSupport.principal

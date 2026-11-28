@@ -4,7 +4,7 @@ import banghak.stock.core.domain.trading.ChartResolution
 
 /**
  * 간단 차트의 기간 탭.
- * 기간을 봉 단위·봉 수로 바꾸는 것은 화면이 함.
+ * 기간을 봉 단위·봉 수로 바꾸는 일은 화면이 맡음.
  */
 enum class SimpleChartRange {
     INTRADAY,

@@ -21,12 +21,12 @@ data class PriceLimits(
     init {
         listOfNotNull(upper, lower).forEach {
             if (it.currency != symbol.market.currency)
-                throw InvalidValueException("$symbol 상·하한가 통화가 시장 통화와 다름: ${it.currency}")
+                throw InvalidValueException("$symbol 상·하한가 통화가 시장 통화와 다릅니다: ${it.currency}")
         }
     }
 
     /**
-     * 가격 제한이 없거나 [price] 가 하한가 이상 상한가 이하이면 true.
+     * 가격 제한이 없거나 [price]가 하한가 이상 상한가 이하이면 true.
      * 경계값은 포함함.
      */
     fun allows(price: Money): Boolean =
@@ -51,7 +51,7 @@ data class CommissionRate(
 
 /**
  * 주문 모달이 한 종목에서 보여 주는 주문 가능 정보.
- * [priceLimits] 와 [commissionRate] 는 받지 못하면 없음(주문을 막지 않는 참고 정보).
+ * [priceLimits]와 [commissionRate]는 받지 못하면 없음(주문을 막지 않는 참고 정보).
  */
 data class OrderTicket(
     val symbol: Symbol,

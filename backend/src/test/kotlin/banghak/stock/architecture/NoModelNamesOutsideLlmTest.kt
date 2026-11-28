@@ -11,7 +11,10 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
-/** 제공자·모델 이름은 `engine.adapter.out.llm`과 llm 설정 파일 안에만 있음. 다른 코드는 목적(`LlmPurpose`)만 앎. */
+/**
+ * 제공자·모델 이름은 `engine.adapter.out.llm`과 llm 설정 파일 안에만 있음.
+ * 다른 코드는 목적(`LlmPurpose`)만 알고 있음.
+ */
 class NoModelNamesOutsideLlmTest {
     @Test
     @DisplayName("제공자 이름을 가진 클래스는 llm 어댑터 패키지에만 있음")

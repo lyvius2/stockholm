@@ -53,7 +53,7 @@ class OdcloudCredentialVerifierTest {
         respond(200, "{}")
         assertThat(verify()).isInstanceOf(CredentialCheck.Unreachable::class.java)
         respond(200, """{"currentCount":0,"totalCount":0,"data":[]}""")
-        assertThat((verify() as CredentialCheck.Unreachable).reason).contains("행이 없음")
+        assertThat((verify() as CredentialCheck.Unreachable).reason).contains("자료를 돌려주지 않았습니다")
         respond(401, """{"code":-4,"msg":"Unauthorized"}""")
         assertThat(verify()).isInstanceOf(CredentialCheck.Rejected::class.java)
         respond(502)

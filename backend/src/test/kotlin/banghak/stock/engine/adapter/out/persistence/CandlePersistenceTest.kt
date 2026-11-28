@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.jdbc.core.JdbcTemplate
 
-/** 봉과 보유 구간이 SQLite 에 설계대로 남고 범위 조회가 양 끝을 포함함. */
+/** 봉과 보유 구간이 SQLite에 설계대로 남고 범위 조회가 양 끝을 포함함. */
 class CandlePersistenceTest : EngineDatabaseTest() {
     @Autowired private lateinit var store: CandleStorePort
     @Autowired private lateinit var engineWriteDataSource: HikariDataSource
@@ -53,7 +53,7 @@ class CandlePersistenceTest : EngineDatabaseTest() {
     fun upsertsAndMarksUnfinished() {
         store.save((0..2).map { candle(it, "120.50") }, coverage(0, 2), fetchedAt)
 
-        // 받은 시각은 14:02:30 이라 14:02 봉만 진행 중
+        // 받은 시각은 14:02:30이라 14:02 봉만 진행 중
         assertThat(finalFlags()).containsExactly(1, 1, 0)
 
         store.save(listOf(candle(2, "121.00")), coverage(0, 2), fetchedAt.plusSeconds(60))

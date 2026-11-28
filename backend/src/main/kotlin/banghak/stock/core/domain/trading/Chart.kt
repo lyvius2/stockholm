@@ -15,7 +15,7 @@ import java.time.temporal.TemporalAdjusters
 
 /**
  * 차트 봉 단위.
- * 토스는 1분봉과 일봉만 주므로 나머지는 [base] 봉을 묶어 만듦.
+ * 토스는 1분봉과 일봉만 제공하므로 나머지는 [base] 봉을 묶어 만듦.
  * 분 단위는 1분봉으로, 주·월·년은 일봉으로 만듦(1분봉 합은 일봉과 다름).
  */
 enum class ChartResolution(val base: CandleInterval, private val minutes: Long?) {
@@ -31,10 +31,10 @@ enum class ChartResolution(val base: CandleInterval, private val minutes: Long?)
     YEAR(CandleInterval.DAY_1, null);
 
     /**
-     * [openTime] 에 시작한 기준 봉이 들어갈 묶음의 시작 시각.
+     * [openTime]에 시작한 기준 봉이 들어갈 묶음의 시작 시각.
      * 분 단위는 시계에 맞춤(10분봉은 매시 00·10·20…분).
      * 프리·애프터·데이마켓까지 세션이 여럿이라 장 시작이 아니라 시계를 기준으로 함.
-     * [sessionStart] 가 시계 묶음 중간에 오면 거기서 묶음을 나눠 두 세션이 한 봉에 섞이지 않게 함.
+     * [sessionStart]가 시계 묶음 중간에 오면 거기서 묶음을 나눠 두 세션이 한 봉에 섞이지 않게 함.
      * 60분봉만 해당함(미국 정규장 시작 09:30, 국내 정규장 종료 15:30).
      * 주는 월요일, 월은 1일, 년은 1월 1일에 시작함.
      */
@@ -69,7 +69,7 @@ enum class ChartResolution(val base: CandleInterval, private val minutes: Long?)
 
 /**
  * 차트에 그리는 봉 하나.
- * [openTime] 은 묶음의 시작 시각임.
+ * [openTime]은 묶음의 시작 시각임.
  */
 data class ChartBar(
     val symbol: Symbol,
@@ -101,7 +101,7 @@ object CandleRollup {
      * 시가는 묶음의 첫 봉, 종가는 마지막 봉, 고가·저가는 묶음 안의 최고·최저, 거래량은 합임.
      * 입력 순서는 상관없고 결과는 시각 오름차순임.
      * 봉이 없는 구간은 묶음을 만들지 않음.
-     * [sessions] 는 분 단위 묶음을 세션 경계에서 나누는 데 씀.
+     * [sessions]는 분 단위 묶음을 세션 경계에서 나누는 데 사용함.
      */
     fun rollUp(
         candles: List<Candle>,
@@ -111,10 +111,10 @@ object CandleRollup {
         if (candles.isEmpty()) return emptyList()
         val symbol = candles.first().symbol
         candles.forEach {
-            if (it.symbol != symbol) throw InvalidValueException("다른 종목의 봉이 섞임: ${it.symbol}")
+            if (it.symbol != symbol) throw InvalidValueException("다른 종목의 봉이 섞여 있습니다: ${it.symbol}")
             if (it.interval != resolution.base)
                 throw InvalidValueException(
-                    "$resolution 은 ${resolution.base} 봉으로 만듦: ${it.interval}"
+                    "$resolution 봉은 ${resolution.base} 봉으로만 만들 수 있습니다: ${it.interval}"
                 )
         }
         return candles
@@ -153,7 +153,7 @@ object MovingAverage {
     /** 거래량 평균 기간(봉 수). */
     const val VOLUME_WINDOW = 20
 
-    // 거래량 평균은 소수 둘째 자리까지 둠
+    // 거래량 평균은 소수 둘째 자리까지 유지함
     private const val VOLUME_SCALE = 2
 
     /** 종가 평균은 금액 반올림 규칙에 따라 통화 자릿수로 맞춤. */
@@ -176,7 +176,7 @@ object MovingAverage {
         window: Int,
         average: (BigDecimal) -> T,
     ): List<T?> {
-        if (window < 1) throw InvalidValueException("이동평균 기간은 1 이상: $window")
+        if (window < 1) throw InvalidValueException("이동평균 기간은 1 이상이어야 합니다: $window")
         var sum = BigDecimal.ZERO
         return values.mapIndexed { index, value ->
             sum += value
@@ -188,10 +188,10 @@ object MovingAverage {
 
 /**
  * 차트 한 화면 분량.
- * [bars] 는 시각 오름차순이고, 평균 목록은 [bars] 와 같은 길이·순서임.
- * [closeAverages] 의 키는 이동평균 기간(봉 수)임.
- * [nextBefore] 를 다음 조회에 넘기면 더 과거의 봉을 받고, null 이면 더 없음.
- * [isDelayed] 가 true 면 증권사를 받지 못해 저장해 둔 봉을 준 것이라 화면이 지연을 표시함.
+ * [bars]는 시각 오름차순이고, 평균 목록은 [bars]와 같은 길이·순서임.
+ * [closeAverages]의 키는 이동평균 기간(봉 수)임.
+ * [nextBefore]를 다음 조회에 넘기면 더 과거의 봉을 받고, null이면 더 없음.
+ * [isDelayed]가 true면 증권사 응답을 받지 못해 저장해 둔 봉으로 대신한 것이므로 화면이 지연을 표시함.
  */
 data class Chart(
     val bars: List<ChartBar>,

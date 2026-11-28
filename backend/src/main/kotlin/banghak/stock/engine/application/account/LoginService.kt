@@ -127,7 +127,7 @@ class LoginService(
         val counter = totp.verify(account.userId, totpCode, now)
         if (counter == null || counter <= account.totpLastCounter) {
             recordFailure(account, now)
-            throw TotpRejectedException("TOTP 코드가 맞지 않음")
+            throw TotpRejectedException("TOTP 코드가 맞지 않습니다")
         }
         users.save(account.copy(totpLastCounter = counter, updatedAt = now))
         val refreshed = principal.session.copy(lastStepUpAt = now)
@@ -146,8 +146,8 @@ class LoginService(
     }
 
     /**
-     * 마법사 ① 뒤와 구성원 첫 TOTP 확인 뒤에 쓰는 세션 발급.
-     * 다른 서비스가 부름.
+     * 마법사 ①을 마친 뒤와 구성원이 첫 TOTP 확인을 마친 뒤에 쓰는 세션 발급.
+     * 다른 서비스에서 호출함.
      */
     fun issueSession(account: UserAccount, kind: SessionKind, now: Instant): SessionIssued {
         val token = tokens.newToken()
@@ -209,12 +209,12 @@ class LoginService(
 
     private fun localDeviceId(): DeviceId =
         devices.findAll().firstOrNull { it.revokedAt == null }?.deviceId
-            ?: throw IllegalStateException("이 설치의 디바이스가 등록되지 않음")
+            ?: throw IllegalStateException("이 설치의 디바이스가 등록되어 있지 않습니다")
 
     private class SecondFactor(val name: String, val apply: (UserAccount) -> UserAccount)
 
     companion object {
-        private const val GENERIC_FAILURE = "로그인할 수 없음"
+        private const val GENERIC_FAILURE = "로그인할 수 없습니다"
 
         fun summaryOf(account: UserAccount) =
             UserSummary(

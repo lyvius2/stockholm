@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component
 
 /**
  * 보존 기간이 지난 1분봉을 하루 한 번 지움.
- * 두 시장이 모두 한산한 한국 시간 07:30 에 돎.
+ * 두 시장이 모두 한산한 한국 시간 07:30에 실행함.
  */
 @Component
 @Profile(RuntimeProfiles.ENGINE)

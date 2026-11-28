@@ -3,7 +3,7 @@ import type { ApiRequest, ApiResponse, StockholmBridge } from '../../src/preload
 
 export type Route = (request: ApiRequest) => ApiResponse | Promise<ApiResponse>
 
-/** 테스트용 브리지. 경로별 응답을 정해 두고 window.stockholm 에 꽂음. */
+/** 테스트용 브리지. 경로별 응답을 미리 정해 두고 window.stockholm에 끼워 넣음. */
 export function installBridge(route: Route, daemonReachable = true): StockholmBridge {
   const bridge: StockholmBridge = {
     daemon: {

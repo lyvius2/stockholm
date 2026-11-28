@@ -28,15 +28,16 @@ class DartCredentialVerifier(private val client: DartCompanyClient) : Credential
             client
                 .company(asString(fields.getValue(CredentialFields.VALUE)), SAMSUNG_CORP_CODE)
                 .execute()
-        if (!response.isSuccessful) return CredentialCheck.Unreachable("HTTP ${response.code()}")
+        if (!response.isSuccessful)
+            return CredentialCheck.Unreachable("서버가 HTTP ${response.code()}로 응답했습니다")
         return when (val status = response.body()?.status) {
             "000" -> CredentialCheck.Ok(mapOf("status" to status))
             "010",
-            "011" -> CredentialCheck.Rejected("키가 틀렸거나 사용할 수 없음")
-            "012" -> CredentialCheck.Rejected("허용되지 않은 IP")
+            "011" -> CredentialCheck.Rejected("키가 틀렸거나 사용할 수 없습니다")
+            "012" -> CredentialCheck.Rejected("허용되지 않은 IP에서 접속했습니다")
             "020" -> CredentialChecks.rateLimited()
-            "800" -> CredentialCheck.Unreachable("DART 점검 중")
-            else -> CredentialCheck.Unreachable("DART 응답 상태 ${status ?: "없음"}")
+            "800" -> CredentialCheck.Unreachable("DART가 점검 중입니다")
+            else -> CredentialCheck.Unreachable("DART가 예상과 다른 상태를 돌려주었습니다: ${status ?: "없음"}")
         }
     }
 

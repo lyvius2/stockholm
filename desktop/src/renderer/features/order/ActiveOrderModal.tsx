@@ -24,8 +24,8 @@ export const TICKET_REFRESH_MS = 30_000
 const SIDE_LABEL: Record<OrderSide, string> = { BUY: '매수', SELL: '매도' }
 
 /**
- * 지금 열린 모달 하나(주문·정정·취소 확인)를 store 에서 읽어 그림.
- * 모달은 한 번에 하나만 열리므로 여는 쪽은 store 의 open 을 부르고, 닫는 쪽은 close 를 부름.
+ * 지금 열린 모달 하나(주문·정정·취소 확인)를 store에서 읽어 그림.
+ * 모달은 한 번에 하나만 열리므로 여는 쪽은 store의 open을 부르고, 닫는 쪽은 close를 부름.
  */
 export function ActiveOrderModal() {
   const active = useOrderUiStore((s) => s.active)
@@ -106,7 +106,7 @@ function PlaceOrder({
 
 /**
  * 취소 확인 창(F14, 확인 한 번).
- * 응답을 못 받으면 같은 주문을 다시 보내지 않고 "취소 확인 중" 으로 잠근 뒤 목록을 새로 받아 상태로 확정함.
+ * 응답을 받지 못하면 같은 주문을 다시 보내지 않고 "취소 확인 중"으로 잠근 뒤, 목록을 새로 받아 상태를 확정함.
  */
 function CancelConfirm({
   order,

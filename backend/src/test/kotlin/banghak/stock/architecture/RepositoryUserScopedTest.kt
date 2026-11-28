@@ -11,9 +11,10 @@ import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 /**
- * 사용자 데이터를 담는 표의 리포지터리는 모든 질의가 `userId`로 범위를 한정함(절대 규칙 8). 대상은 엔티티에 `userId` 필드가 있는 리포지터리이고, 설치 단위
- * 표(종목 마스터·달력 등)는 대상이 아님. 이 규칙은 이름·JPQL 문자열만 보므로 "빠뜨림"을 잡는 그물임. 조건이 실제로 사용자 범위를 가르는지는 영속성 통합 테스트(다른
- * 사용자 데이터 미조회)가 검증함.
+ * 사용자 데이터를 담는 표의 리포지터리는 모든 질의가 `userId`로 범위를 한정함(절대 규칙 8).
+ * 대상은 엔티티에 `userId` 필드가 있는 리포지터리이고, 설치 단위 표(종목 마스터·달력 등)는 대상이 아님.
+ * 이 규칙은 이름·JPQL 문자열만 보므로 "빠뜨림"을 잡는 그물임.
+ * 조건이 실제로 사용자 범위를 가르는지는 영속성 통합 테스트(다른 사용자 데이터 미조회)가 검증함.
  */
 class RepositoryUserScopedTest {
     @Test
@@ -36,7 +37,7 @@ class RepositoryUserScopedTest {
             override fun check(item: JavaClass, events: ConditionEvents) {
                 val entity = entityOf(item) ?: return
                 val userIdField = entity.tryGetField(USER_ID_FIELD).orElse(null) ?: return
-                // 사용자 등록부(app_user)는 userId 가 곧 PK 라 목록 조회가 정당함
+                // 사용자 등록부(app_user)는 userId가 곧 PK라 목록 조회가 정당함
                 if (userIdField.isAnnotatedWith(ID_ANNOTATION)) return
                 item.methods
                     .filterNot { isScopedByUserId(it) }
@@ -60,7 +61,7 @@ class RepositoryUserScopedTest {
         val query = method.annotations.firstOrNull { it.rawType.name == QUERY_ANNOTATION }
         val jpql =
             query?.tryGetExplicitlyDeclaredProperty("value")?.orElse(null)?.toString().orEmpty()
-        // "userId is null" 은 설치 단위(공유) 행만 고르는 명시적 조건임
+        // "userId is null"은 설치 단위(공유) 행만 고르는 명시적 조건임
         return derivedName || jpql.contains(USER_ID_PARAM) || jpql.contains(SHARED_ONLY)
     }
 

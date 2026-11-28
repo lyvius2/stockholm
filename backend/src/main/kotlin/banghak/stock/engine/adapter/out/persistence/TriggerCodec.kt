@@ -38,7 +38,7 @@ internal object TriggerCodec {
 
     fun decode(type: String, text: String?): OrderTrigger {
         val fields: Map<String, String> = text?.let { json.readValue(it) } ?: emptyMap()
-        val field = { name: String -> fields[name] ?: error("트리거 $type 에 $name 이 없음") }
+        val field = { name: String -> fields[name] ?: error("트리거 ${type}에 ${name} 값이 없습니다") }
         return when (type) {
             "MANUAL" -> ManualTrigger(DeviceId(field("device")))
             "MANUAL_AMEND" ->
@@ -56,7 +56,7 @@ internal object TriggerCodec {
                     LocalDate.parse(field("tradingDay")),
                     field("sequence").toInt(),
                 )
-            else -> error("알 수 없는 트리거 종류: $type")
+            else -> error("알 수 없는 트리거 종류입니다: $type")
         }
     }
 

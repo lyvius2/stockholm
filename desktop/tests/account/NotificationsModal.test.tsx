@@ -88,7 +88,7 @@ describe('NotificationsModal', () => {
     expect(body.quietHours).toEqual({ isEnabled: true, from: '22:30', to: '07:00' })
     expect(await screen.findByRole('status')).toBeDefined()
 
-    // 저장값이 새 기준: 저장 직후에는 바뀐 것이 없고, 다시 바꾼 뒤 되돌리면 마지막 저장값으로 감
+    // 저장값이 새 기준이 됨: 저장 직후에는 바뀐 것이 없고, 다시 바꾼 뒤 되돌리면 마지막 저장값으로 돌아감
     await waitFor(() =>
       expect(screen.getByRole('button', { name: '저장' })).toHaveProperty('disabled', true),
     )

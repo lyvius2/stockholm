@@ -53,7 +53,7 @@ const START_TOASTS: Partial<Record<StartReason, string>> = {
 export function MainShell({ user }: { readonly user: ApiUser | null }) {
   const queryClient = useQueryClient()
   const signOut = useSessionStore((s) => s.signOut)
-  // 로그인해 있는 동안 데몬 실시간 스트림을 열어 둠(지수 티커는 종목 없이도 옴)
+  // 로그인해 있는 동안 데몬 실시간 스트림을 열어 유지함(지수 티커는 종목 없이도 전달됨)
   useMarketStream(user !== null)
   // 시작 종목 → 현재 종목 → 실시간 구독·직전 종목 저장
   useCurrentStock(user !== null)
@@ -78,7 +78,7 @@ export function MainShell({ user }: { readonly user: ApiUser | null }) {
     ? '배치 설정을 읽지 못해 비율을 저장할 수 없습니다'
     : isLayoutLoaded
       ? undefined
-      : '배치 설정을 읽는 중'
+      : '배치 설정을 읽는 중입니다'
   const [preview, setPreview] = useState<Partial<Record<AreaRatioKey, number>>>({})
   const ratio = (key: AreaRatioKey) => preview[key] ?? layout[key]
   function splitter(key: AreaRatioKey, orientation: 'vertical' | 'horizontal', label: string) {
@@ -107,7 +107,7 @@ export function MainShell({ user }: { readonly user: ApiUser | null }) {
   const closeSearch = useCallback(() => setSearchOpen(false), [])
 
   // ⌘K 종목 검색 · ⌘L 관심종목 · ⌘J 급등락 · ⌘E 평가금액 · ⌘H 거래내역
-  // Esc 는 모달·팝오버가 없을 때 패널(나중에 연 것부터) → 서랍 순으로 닫음
+  // Esc는 모달·팝오버가 없을 때 패널(나중에 연 것부터) → 서랍 순으로 닫음
   useEffect(() => {
     if (user === null) return undefined
     const onKey = (e: KeyboardEvent) => {
@@ -127,7 +127,7 @@ export function MainShell({ user }: { readonly user: ApiUser | null }) {
         }
         return
       }
-      // 패널은 role=dialog 라 모달과 구분해 봄(패널은 Esc 의 대상이지 막는 쪽이 아님)
+      // 패널은 role=dialog이므로 모달과 구분해 판별함(패널은 Esc의 대상이지 Esc를 막는 쪽이 아님)
       const isBlocked =
         document.querySelector('[role="dialog"]:not(.panel), [role="alertdialog"]') !== null
       if (e.key === 'Escape' && !isBlocked) {
@@ -154,7 +154,7 @@ export function MainShell({ user }: { readonly user: ApiUser | null }) {
   const isMoversOpen = useIsDrawerOpen('movers')
   const rightWidth = useOpenWidth('right')
 
-  // 세션이 만료되거나 401 로 끝나면 main 이 알림. 로그아웃과 같이 화면 상태를 비워 로그인 모달로 감
+  // 세션이 만료되거나 401로 끝나면 main이 알림. 로그아웃과 같이 화면 상태를 비워 로그인 모달로 돌아감
   useEffect(
     () =>
       window.stockholm.session.onEnded(() => {
@@ -179,7 +179,7 @@ export function MainShell({ user }: { readonly user: ApiUser | null }) {
     await window.stockholm.session.clear()
   }
 
-  // 로그인 모달은 aria-hidden 인 셸 밖에 두어 보조 기술과 테스트가 찾을 수 있게 함
+  // 로그인 모달은 aria-hidden인 셸 밖에 두어 보조 기술과 테스트가 찾을 수 있게 함
   return (
     <>
       <div className="shell" aria-hidden={user === null}>
@@ -224,7 +224,7 @@ export function MainShell({ user }: { readonly user: ApiUser | null }) {
                 </section>
               </div>
             </div>
-            {/* 패널은 서랍을 밀지 않고 네 영역 위에 뜸(왼쪽 40% · 오른쪽 60%) */}
+            {/* 패널은 서랍을 밀지 않고 네 영역 위에 떠 있음(왼쪽 40% · 오른쪽 60%) */}
             {user !== null && isPortfolioOpen && <PortfolioPanel />}
             {user !== null && isHistoryOpen && <HistoryPanel />}
           </div>

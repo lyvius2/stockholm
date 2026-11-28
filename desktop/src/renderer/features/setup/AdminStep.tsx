@@ -34,7 +34,7 @@ export function AdminStep({ api, onDone }: AdminStepProps) {
       setPassword('')
       setConfirmation('')
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : '요청에 실패함')
+      setError(e instanceof ApiError ? e.message : '요청을 처리하지 못했습니다')
     } finally {
       setBusy(false)
     }
@@ -50,8 +50,8 @@ export function AdminStep({ api, onDone }: AdminStepProps) {
     } catch (e) {
       setError(
         e instanceof ApiError && e.status === 401
-          ? '코드가 맞지 않습니다. 앱의 다음 코드를 입력하세요.'
-          : '요청에 실패함',
+          ? '코드가 맞지 않습니다. 인증 앱의 다음 코드를 입력하세요.'
+          : '요청을 처리하지 못했습니다',
       )
     } finally {
       setBusy(false)

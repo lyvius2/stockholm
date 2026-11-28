@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController
 
 /**
  * 조건주문(SINGLE·OCO·OTO).
- * 감시와 발동은 토스 서버가 하므로 가드레일은 등록·수정 순간에만 usecase 가 거침.
+ * 감시와 발동은 토스 서버가 하므로 가드레일은 등록·수정 순간에만 usecase가 거침.
  */
 @RestController
 @RequestMapping("/conditional-orders")
@@ -110,6 +110,6 @@ class ConditionalOrderController(
         when {
             market == null && code == null -> null
             market != null && code != null -> SymbolDto(market, code).toSymbol()
-            else -> throw InvalidValueException("종목으로 거르려면 market 과 code 를 함께 줄 것")
+            else -> throw InvalidValueException("종목으로 거르려면 market과 code를 함께 보내야 합니다")
         }
 }

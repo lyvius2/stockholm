@@ -7,9 +7,9 @@ import type { StreamSymbol } from '@renderer/data/stream/MarketStream'
 import { usePollingFallback } from './usePollingFallback'
 
 /**
- * 셸에 하나만 둠.
- * 현재 종목의 스트림이 지연이면 REST 폴링을 돌려 폴링 store 에 넣고, 돌아오면 비움.
- * 화면은 폴링을 직접 하지 않고 useLiveQuote·useLiveOrderBook 로 읽음.
+ * 셸에 하나만 배치함.
+ * 현재 종목의 스트림이 지연이면 REST 폴링을 돌려 폴링 store에 넣고, 돌아오면 비움.
+ * 화면은 폴링을 직접 하지 않고 useLiveQuote·useLiveOrderBook으로 읽음.
  */
 export function PollingFallbackAgent() {
   const symbol = useStockStore((s) => s.current)

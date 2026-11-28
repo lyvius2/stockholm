@@ -64,7 +64,7 @@ class ConditionalOrderRulesTest {
                 )
 
             assertThat(rule.check(context(exactlyHundredMillion)))
-                .isEqualTo(Note(HighValueOrder.NAME, "1억원 이상 고액 주문. 확인이 필요함"))
+                .isEqualTo(Note(HighValueOrder.NAME, "1억원 이상 고액 주문입니다. 확인이 필요합니다"))
             assertThat(rule.check(context(overLimit))).isInstanceOf(Violation::class.java)
             assertThat(rule.check(context(ConditionalFixtures.oco()))).isEqualTo(Clear)
         }

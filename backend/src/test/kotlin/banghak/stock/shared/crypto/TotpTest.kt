@@ -6,7 +6,7 @@ import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class TotpTest {
-    // RFC 6238 부록 B 의 SHA-1 시드
+    // RFC 6238 부록 B의 SHA-1 시드
     private val seed = "12345678901234567890".toByteArray()
 
     @Test

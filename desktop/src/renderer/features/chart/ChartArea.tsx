@@ -20,7 +20,7 @@ const DAILY_RESOLUTIONS: readonly Resolution[] = ['DAY', 'WEEK', 'MONTH', 'YEAR'
 
 /**
  * 1번 차트 영역(F3).
- * 헤더 한 줄에 "자세한 차트" 토글 · 모드별 기간 탭 · 실시간/지연 · 이동평균 범례만 둠(도구 팔레트 없음).
+ * 헤더 한 줄에 "자세한 차트" 토글 · 모드별 기간 탭 · 실시간/지연 · 이동평균 범례만 놓음(도구 팔레트 없음).
  * 토글과 모드별 마지막 기간 탭은 사용자 설정으로 저장됨.
  */
 export function ChartArea() {
@@ -113,7 +113,7 @@ function ChartOf({ symbol }: { readonly symbol: StreamSymbol }) {
         )}
       </header>
       {data.isError ? (
-        <p className="warn chart-empty">차트를 받지 못했습니다</p>
+        <p className="warn chart-empty">차트 데이터를 불러오지 못했습니다</p>
       ) : (
         <PriceChart
           symbol={symbol}

@@ -32,8 +32,8 @@ class CancelOrderService(
     override fun cancel(request: CancelOrderRequest): CancelPlacement {
         val original = trading.lookupOrder(request.userId, request.brokerOrderId)
         if (!original.status.isChangeable)
-            throw InvalidValueException("취소할 수 없는 상태임: ${original.status}")
-        // 취소는 토스에 멱등 키가 없어 이 키는 이벤트끼리 잇는 데만 씀
+            throw InvalidValueException("취소할 수 없는 상태입니다: ${original.status}")
+        // 취소는 토스에 멱등 키가 없으므로 이 키는 이벤트끼리 잇는 데만 사용함
         val key = ClientOrderId.from(ulids.next())
         journal.recordEvent(
             request.userId,

@@ -36,10 +36,10 @@ import org.slf4j.LoggerFactory
 
 /**
  * 키 주인 한 명의 토스 웹소켓 연결.
- * 구독은 full-replace 라 연결·재연결·변경 때마다 원하는 구독 전체를 배열 하나로 보내고, 비면 `[]` 을 보냄.
+ * 구독은 full-replace 방식이라 연결·재연결·변경 때마다 원하는 구독 전체를 배열 하나로 보내고, 비면 `[]`을 보냄.
  * 연결 성공과 구독 확정은 다름.
- * 선언 id 에 맞는 `subscriptions` 승인을 받아야 CONNECTED 를 알림.
- * 승인이 늦거나 선언 전체가 실패하면 끊고 다시 붙음(선언 오류 때 토스는 이전 구독을 그대로 둠).
+ * 선언 id에 맞는 `subscriptions` 승인을 받아야 CONNECTED를 알림.
+ * 승인이 늦거나 선언 전체가 실패하면 끊고 다시 붙음(선언 오류 때 토스는 이전 구독을 그대로 유지함).
  * 로그에는 프레임 원문을 남기지 않고 종류·코드만 남김.
  */
 internal class TossFeedConnection(
@@ -90,7 +90,7 @@ internal class TossFeedConnection(
             tokens.bearer(owner)
         }
             .getOrElse {
-                log.warn("토스 실시간 연결용 토큰을 받지 못함({})", it::class.simpleName)
+                log.warn("토스 실시간 연결에 쓸 토큰을 발급받지 못했다({})", it::class.simpleName)
                 scheduleReconnect(null)
                 return
             }
@@ -141,7 +141,7 @@ internal class TossFeedConnection(
                 {
                     lock.withLock {
                         if (pendingRequestId == requestId) {
-                            log.warn("토스 실시간 선언 승인이 오지 않아 다시 연결함")
+                            log.warn("토스 실시간 구독 선언에 승인이 오지 않아 다시 연결한다")
                             socket?.cancel()
                         }
                     }
@@ -160,7 +160,11 @@ internal class TossFeedConnection(
         val rejected =
             frame.path("rejected").mapNotNull { declaredByKey[it.path("target").asText()] }.toSet()
         frame.path("rejected").forEach {
-            log.warn("토스 실시간 구독 거부: {} ({})", it.path("target").asText(), it.path("code").asText())
+            log.warn(
+                "토스가 실시간 구독을 거부했다: {} ({})",
+                it.path("target").asText(),
+                it.path("code").asText(),
+            )
         }
         acknowledge(accepted, rejected)
     }
@@ -177,18 +181,18 @@ internal class TossFeedConnection(
     // 빈도 초과만 1초 뒤 다시 선언하고 나머지는 다시 연결함
     private fun handleError(frame: JsonNode) = lock.withLock {
         val code = frame.path("error").path("code").asText()
-        log.warn("토스 실시간 선언 오류: {}", code)
+        log.warn("토스 실시간 구독 선언에서 오류가 났다: {}", code)
         pendingRequestId = null
         pendingAckTimeout?.cancel(false)
         if (code == RATE_LIMITED) scheduleDeclare(RATE_LIMIT_BACKOFF) else socket?.cancel()
     }
 
     private fun overflow() = lock.withLock {
-        log.warn("처리되지 않은 내 주문 이벤트가 상한을 넘어 연결을 다시 맺음")
+        log.warn("처리하지 못한 내 주문 이벤트가 상한을 넘어 연결을 다시 맺는다")
         socket?.cancel()
     }
 
-    // 401 이면 토큰을 갱신하고, 403(허용 IP)이면 접속 거부를 알린 뒤 가장 긴 간격으로만 다시 시도함
+    // 401이면 토큰을 갱신하고, 403(허용 IP)이면 접속 거부를 알린 뒤 가장 긴 간격으로만 다시 시도함
     private fun scheduleReconnect(status: Int?) {
         if (isClosed) return
         if (status == HTTP_UNAUTHORIZED)
@@ -272,13 +276,13 @@ internal class TossFeedConnection(
             .getOrNull()
     }
 
-    // 토픽의 계좌 순번과 본문의 계좌 순번이 모두 이 사용자의 선택 계좌와 같을 때만 그 사용자 주문으로 봄
+    // 토픽의 계좌 순번과 본문의 계좌 순번이 모두 이 사용자의 선택 계좌와 같을 때만 그 사용자의 주문으로 인정함
     private fun orderEventOf(topicSeq: String, data: JsonNode): OrderEvent? {
         val expected = runCatching { accountSeqs.accountSeq(owner).toString() }.getOrNull()
         if (
             expected == null || topicSeq != expected || data.path("accountSeq").asText() != expected
         ) {
-            log.warn("선택 계좌와 다른 주문 이벤트를 버림")
+            log.warn("선택한 계좌와 다른 계좌의 주문 이벤트라 버린다")
             return null
         }
         return runCatching {
@@ -291,7 +295,7 @@ internal class TossFeedConnection(
         }
             .onFailure {
                 // 이 이벤트는 다시 오지 않으므로 받는 쪽이 주문을 다시 조회해 맞추게 알림
-                log.warn("토스 주문 이벤트를 해석하지 못함({}). 재동기를 요청함", it::class.simpleName)
+                log.warn("토스 주문 이벤트를 해석하지 못해({}) 재동기를 요청한다", it::class.simpleName)
                 inbox.orderLost(owner)
             }
             .getOrNull()

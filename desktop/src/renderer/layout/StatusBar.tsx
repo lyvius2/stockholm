@@ -8,7 +8,7 @@ const STREAM_LABEL = {
   closed: '실시간 끊김',
 } as const
 
-/** 하단 상태줄: 데몬 · 실시간 스트림 · 버전. API·LLM 예산·Ollama 는 뒤 단계에서 채움. */
+/** 하단 상태줄: 데몬 · 실시간 스트림 · 버전. API·LLM 예산·Ollama는 뒤 단계에서 채움. */
 export function StatusBar() {
   const daemon = useDaemonStatus()
   const stream = useStreamStore((s) => s.connection)
@@ -24,7 +24,7 @@ export function StatusBar() {
         {daemon.state === 'connected'
           ? '연결됨'
           : daemon.state === 'unreachable'
-            ? '연결 안 됨'
+            ? '연결 끊김'
             : '확인 중'}
       </span>
       <span className="stream-state" data-state={stream} data-feed-live={isFeedLive}>

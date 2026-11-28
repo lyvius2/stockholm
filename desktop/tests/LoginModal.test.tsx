@@ -65,7 +65,7 @@ describe('LoginModal', () => {
     fireEvent.change(screen.getByLabelText('비밀번호'), { target: { value: 'x' } })
     fireEvent.change(screen.getByLabelText('TOTP 6자리'), { target: { value: '000000' } })
     fireEvent.click(screen.getByRole('button', { name: '로그인' }))
-    expect(await screen.findByText(/로그인할 수 없습니다/)).toBeDefined()
+    expect(await screen.findByText(/로그인하지 못했습니다/)).toBeDefined()
     expect(useSessionStore.getState().user).toBeNull()
   })
 })

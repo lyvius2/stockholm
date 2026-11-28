@@ -77,7 +77,10 @@ describe('OrderModal', () => {
     expect(body.quantity).toBe('3')
     expect(body.clientOrderId).toMatch(/^[0-9A-HJKMNP-TV-Z]{26}$/)
     expect(body.confirmedRules).toEqual([])
-    expect(await screen.findByRole('status')).toHaveProperty('textContent', '접수됨 · 주문번호 B-1')
+    expect(await screen.findByRole('status')).toHaveProperty(
+      'textContent',
+      '주문이 접수되었습니다 · 주문번호 B-1',
+    )
     expect(onPlaced).toHaveBeenCalledTimes(1)
   })
 

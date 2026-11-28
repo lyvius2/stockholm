@@ -10,13 +10,13 @@ import banghak.stock.core.domain.trading.OrderListing
 interface ListOrdersUseCase {
     /**
      * 열린 주문(체결 대기·부분 체결·처리 중).
-     * 주문 시각 내림차순.
+     * 주문 시각 내림차순으로 정렬함.
      */
     fun openOrders(userId: UserId): List<OrderListing>
 
     /**
      * 오늘(한국 시간 0시부터) 닫힌 주문(체결·취소·거부·정정됨).
-     * 분류·정렬은 증권사의 체결·취소 시각이고, 없는 주문만 수집 시각임.
+     * 분류·정렬 기준은 증권사의 체결·취소 시각이며, 그 시각이 없는 주문만 수집 시각을 기준으로 함.
      */
     fun todayClosedOrders(userId: UserId): List<OrderListing>
 }

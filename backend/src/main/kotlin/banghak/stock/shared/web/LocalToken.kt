@@ -10,7 +10,9 @@ import java.util.HexFormat
 import org.springframework.stereotype.Component
 
 /**
- * 데몬이 기동할 때 만드는 로컬 토큰. 파일은 소유자만 읽을 수 있고 Electron 셸만 읽어 헤더로 보냄. 다른 프로세스가 로컬 API 를 부르지 못하게 하는 첫 방어선임.
+ * 데몬이 기동할 때 만드는 로컬 토큰.
+ * 파일은 소유자만 읽을 수 있고 Electron 셸만 읽어 헤더로 보냄.
+ * 다른 프로세스가 로컬 API를 호출하지 못하게 하는 첫 방어선임.
  */
 @Component
 class LocalToken(properties: StockholmProperties) {

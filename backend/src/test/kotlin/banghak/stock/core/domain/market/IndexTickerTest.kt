@@ -44,7 +44,7 @@ class IndexTickerTest {
         @Test
         @DisplayName("두 장이 닫혀 있으면 더 늦게 닫힌 시장의 종가, 한국 개장 30분 전부터는 한국 종가")
         fun closedPeriods() {
-            // 토요일 아침: 미국이 05:00 KST 에 더 늦게 닫힘
+            // 토요일 아침: 미국이 05:00 KST에 더 늦게 닫힘
             assertThat(choose("2026-10-03T10:00:00+09:00"))
                 .isEqualTo(IndexSetChoice(Market.US, IndexSetState.CLOSE))
             // 월요일 08:30: 한국 개장 30분 전

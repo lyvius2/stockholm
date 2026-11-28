@@ -28,9 +28,9 @@ interface TossAccountProbeClient {
 
 /**
  * 토큰 발급 한 번과 계좌 목록 조회 한 번으로 토스 키를 확인함.
- * 주문 API 는 절대 부르지 않음.
+ * 주문 API는 절대 부르지 않음.
  * 토스는 클라이언트당 유효 토큰이 하나라 이 발급으로 같은 키의 기존 토큰은 무효가 됨.
- * 데몬이 보관한 토큰은 다음 호출의 401 에서 한 번 갱신되므로 따로 손대지 않음.
+ * 데몬이 보관한 토큰은 다음 호출의 401에서 한 번 갱신되므로 따로 손대지 않음.
  */
 @Component
 @Profile(RuntimeProfiles.ENGINE)
@@ -59,24 +59,24 @@ class TossCredentialVerifier(
         // 결과가 아예 없는 것은 빈 계좌 목록이 아니라 응답 이상이므로 키 거부로 보지 않음
         val accounts =
             accountsResponse.body()?.result
-                ?: return CredentialCheck.Unreachable("토스 계좌 응답에 결과가 없음")
+                ?: return CredentialCheck.Unreachable("토스 계좌 응답에 결과가 없습니다")
         return brokerageCheck(accounts)
     }
 
-    // 토스는 틀린 키를 400 으로도 돌려줌(OAuth invalid_client)
+    // 토스는 틀린 키를 400으로도 돌려줌(OAuth invalid_client)
     private fun tokenFailure(status: Int): CredentialCheck =
         when (status) {
             400,
             401,
-            403 -> CredentialCheck.Rejected("키가 틀렸거나 허용되지 않은 IP 에서 접속함")
+            403 -> CredentialCheck.Rejected("키가 틀렸거나 허용되지 않은 IP에서 접속했습니다")
             429 -> CredentialChecks.rateLimited()
-            else -> CredentialCheck.Unreachable("토스 토큰 발급 실패(HTTP $status)")
+            else -> CredentialCheck.Unreachable("토스 토큰을 발급받지 못했습니다(HTTP $status)")
         }
 
-    // 계좌번호는 받지도 않으므로 detail 에는 순번과 개수만 둠
+    // 계좌번호는 받지도 않으므로 detail에는 순번과 개수만 남김
     private fun brokerageCheck(all: List<TossAccount>): CredentialCheck {
         val brokerage = all.filter { it.accountType == BROKERAGE }
-        if (brokerage.isEmpty()) return CredentialCheck.Rejected("이 키로 쓸 수 있는 종합매매 계좌가 없음")
+        if (brokerage.isEmpty()) return CredentialCheck.Rejected("이 키로 쓸 수 있는 종합매매 계좌가 없습니다")
         val detail =
             mutableMapOf(
                 "accountCount" to brokerage.size.toString(),

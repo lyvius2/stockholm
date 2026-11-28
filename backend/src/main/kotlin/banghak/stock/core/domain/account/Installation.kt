@@ -3,7 +3,10 @@ package banghak.stock.core.domain.account
 import banghak.stock.core.domain.identity.UserId
 import java.time.Instant
 
-/** 토스 키에 대한 사용자의 선택. LATER 면 조회 제한 모드. */
+/**
+ * 토스 키 등록에 관한 사용자의 선택.
+ * LATER면 조회 제한 모드로 열림.
+ */
 enum class TossDecision {
     NONE,
     REGISTERED,
@@ -17,7 +20,10 @@ enum class LlmPreset {
     LOCAL,
 }
 
-/** 설치 한 건. 데몬 하나에 한 행. */
+/**
+ * 설치 한 건.
+ * 데몬 하나에 한 행만 있음.
+ */
 data class Installation(
     val installationId: String,
     val setupState: SetupState,

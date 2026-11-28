@@ -11,7 +11,7 @@ import { formatDecimal, formatMoney, formatPercentFromRatio } from '@renderer/sh
 
 type Tab = 'holdings' | 'open' | 'today'
 
-/** 미체결은 실시간 주문 채널이 화면까지 오기 전이라 짧게 폴링함. 오늘 체결·보유는 느리게. */
+/** 미체결은 실시간 주문 채널이 아직 화면까지 이어지지 않았으므로 짧은 간격으로 폴링함. 오늘 체결·보유는 느린 간격으로 폴링함. */
 export const OPEN_ORDERS_REFRESH_MS = 5_000
 export const TODAY_ORDERS_REFRESH_MS = 30_000
 export const HOLDINGS_REFRESH_MS = 30_000
@@ -47,7 +47,7 @@ export const ORDER_QUERY_KEYS = {
 /**
  * 3번 영역 오른쪽 표: 보유 · 미체결 · 오늘 체결 세 탭(F14).
  * 미체결 행에서 정정(모달)·취소(확인 한 번)를 열고, 처리 중·보내는 중·결과 모름 행은 잠김.
- * 모달 자체는 store 의 열린 모달 하나를 ActiveOrderModal 이 그림.
+ * 모달 자체는 store의 열린 모달 하나를 ActiveOrderModal이 그림.
  */
 export function OrderTabs() {
   const [tab, setTab] = useState<Tab>('holdings')
@@ -69,8 +69,8 @@ export function OrderTabs() {
     refetchInterval: TODAY_ORDERS_REFRESH_MS,
     retry: false,
   })
-  // 미체결 목록을 새로 받으면 결과를 모르던 취소·정정은 행의 상태로 확정된 것이라 거둠.
-  // 목록 내용이 같으면 참조도 같아 받은 시각을 함께 봄
+  // 미체결 목록을 새로 받으면 결과를 모르던 취소·정정은 행의 상태로 확정된 것이므로 거둠.
+  // 목록 내용이 같으면 참조도 같으므로 받은 시각을 함께 비교함
   const { data: openOrders, dataUpdatedAt: openUpdatedAt } = open
   useEffect(() => {
     if (openOrders === undefined) return
@@ -135,7 +135,7 @@ function HoldingsTable({
   readonly valuation: ApiPortfolioValuation | null
   readonly isError: boolean
 }) {
-  if (isError) return <p className="warn">보유를 받지 못했습니다</p>
+  if (isError) return <p className="warn">보유 종목을 불러오지 못했습니다</p>
   const rows = valuation?.byMarket.flatMap((m) => m.holdings) ?? []
   return (
     <table className="order-table" aria-label="보유">
@@ -161,7 +161,7 @@ function HoldingsTable({
         {rows.length === 0 && (
           <tr>
             <td colSpan={4} className="placeholder">
-              보유 종목 없음
+              보유 종목이 없습니다
             </td>
           </tr>
         )}
@@ -177,7 +177,7 @@ function OpenOrdersTable({
   readonly orders: readonly ApiOrderListing[]
   readonly isError: boolean
 }) {
-  if (isError) return <p className="warn">미체결을 받지 못했습니다</p>
+  if (isError) return <p className="warn">미체결 주문을 불러오지 못했습니다</p>
   return (
     <table className="order-table" aria-label="미체결">
       <thead>
@@ -197,7 +197,7 @@ function OpenOrdersTable({
         {orders.length === 0 && (
           <tr>
             <td colSpan={6} className="placeholder">
-              미체결 없음
+              미체결 주문이 없습니다
             </td>
           </tr>
         )}
@@ -208,7 +208,7 @@ function OpenOrdersTable({
 
 /**
  * 미체결 한 행.
- * 결과를 모르는 정정이 있으면 "정정 확인" 으로 같은 키의 모달을 다시 열고,
+ * 결과를 모르는 정정이 있으면 "정정 확인"으로 같은 키의 모달을 다시 열고,
  * 결과를 모르는 취소가 있으면 목록이 새로 올 때까지 두 버튼을 잠금.
  */
 function OpenOrderRow({ order }: { readonly order: ApiOrderListing }) {
@@ -274,7 +274,7 @@ function TodayOrdersTable({
   readonly orders: readonly ApiOrderListing[]
   readonly isError: boolean
 }) {
-  if (isError) return <p className="warn">오늘 체결을 받지 못했습니다</p>
+  if (isError) return <p className="warn">오늘 체결 내역을 불러오지 못했습니다</p>
   return (
     <table className="order-table" aria-label="오늘 체결">
       <thead>
@@ -313,7 +313,7 @@ function TodayOrdersTable({
         {orders.length === 0 && (
           <tr>
             <td colSpan={6} className="placeholder">
-              오늘 체결 없음
+              오늘 체결된 주문이 없습니다
             </td>
           </tr>
         )}
@@ -322,7 +322,7 @@ function TodayOrdersTable({
   )
 }
 
-/** 보유 탭의 수익률 표기. 평가 응답의 비율 문자열을 그대로 씀. */
+/** 보유 탭의 수익률 표기. 평가 응답의 비율 문자열을 그대로 사용함. */
 export function returnRateText(ratio: string | null): string {
   return ratio === null ? '—' : formatPercentFromRatio(ratio)
 }

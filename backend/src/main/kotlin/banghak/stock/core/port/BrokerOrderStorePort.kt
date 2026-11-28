@@ -12,14 +12,14 @@ import banghak.stock.core.domain.trading.RecordedOrder
 import java.time.Instant
 
 /**
- * Stockholm 이 낸 주문의 로컬 기록(`broker_order`).
- * 이벤트 로그와 같은 트랜잭션에서 갱신하는 projection 임.
+ * Stockholm이 낸 주문의 로컬 기록(`broker_order`).
+ * 이벤트 로그와 같은 트랜잭션에서 갱신하는 projection임.
  * 모든 조회는 사용자 범위 안에서만 동작함.
  */
 interface BrokerOrderStorePort {
     /**
      * 접수된 주문을 기록함.
-     * 같은 증권사 주문 번호가 이미 있으면(실시간 이벤트가 먼저 옴) 주문 의도·출처만 채움.
+     * 같은 증권사 주문 번호가 이미 있으면(실시간 이벤트가 먼저 도착했을 때) 주문 의도·출처만 채움.
      */
     fun recordAccepted(order: BrokerOrder, isHighValueConfirmed: Boolean)
 
@@ -48,7 +48,7 @@ interface BrokerOrderStorePort {
 
     /**
      * 열린 주문 목록(화면용).
-     * 토스 앱에서 낸 주문도 포함.
+     * 토스 앱에서 낸 주문도 포함함.
      */
     fun findOpen(userId: UserId): List<OrderListing>
 

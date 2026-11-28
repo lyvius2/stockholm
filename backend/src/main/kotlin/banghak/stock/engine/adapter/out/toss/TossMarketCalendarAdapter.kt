@@ -17,8 +17,8 @@ import org.springframework.stereotype.Component
 
 /**
  * 토스 장 달력 어댑터.
- * 국내는 KRX+NXT 통합 세션(프리·정규·애프터, 동시호가 시각 포함), 미국은 데이마켓·프리·정규·애프터를 KST 시각으로 줌.
- * 휴장일은 국내 `integrated` 가 null, 미국은 세션이 모두 null 임.
+ * 국내는 KRX+NXT 통합 세션(프리·정규·애프터, 동시호가 시각 포함), 미국은 데이마켓·프리·정규·애프터를 KST 시각으로 돌려줌.
+ * 휴장일은 국내 `integrated`가 null, 미국은 세션이 모두 null임.
  */
 @Component
 @Profile(RuntimeProfiles.ENGINE)
@@ -94,7 +94,7 @@ class TossMarketCalendarAdapter(
     // 다른 날의 세션을 요청한 날의 장 정보로 돌려주지 않음
     private fun requireSameDate(requested: LocalDate, answered: String) {
         if (answered != requested.toString())
-            throw MarketDataUnavailableException("$requested 달력을 요청했는데 $answered 가 옴")
+            throw MarketDataUnavailableException("${requested}의 장 달력을 요청했는데 ${answered}의 달력이 왔습니다")
     }
 
     private fun parse(text: String): Instant = OffsetDateTime.parse(text).toInstant()

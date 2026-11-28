@@ -8,7 +8,7 @@ import banghak.stock.core.port.WatchlistPort
 
 /**
  * 메모리 관심종목.
- * 그룹은 사용자별로, 종목은 그룹 id 로 둠.
+ * 그룹은 사용자별로, 종목은 그룹 id별로 보관함.
  */
 class MemoryWatchlist : WatchlistPort {
     val groupRows = mutableMapOf<UserId, MutableList<WatchlistGroup>>()

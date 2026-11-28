@@ -4,13 +4,13 @@ import { useLiveOrderBook, useLiveQuote } from '@renderer/data/stream/useLivePri
 import { formatDecimal, formatMoney } from '@renderer/shared/format/decimal'
 import type { StreamSymbol } from '@renderer/data/stream/MarketStream'
 
-/** 호가는 매도 3단·매수 3단만 보임(설계). */
+/** 호가는 매도 3단·매수 3단만 표시함(설계). */
 const VISIBLE_LEVELS = 3
 
 /**
  * 2번 가격 영역: 현재가를 크게, 아래 호가 3단.
  * 값은 모두 스트림(종목별 최신값, 250ms 묶음)에서 오고 끊기면 "지연" 칩.
- * 종목 정보 서랍(ⓘ)은 자리만 둠.
+ * 종목 정보 서랍(ⓘ)은 자리만 잡아 놓음.
  */
 export function PriceArea() {
   const symbol = useStockStore((s) => s.current)
@@ -19,7 +19,7 @@ export function PriceArea() {
 }
 
 function PriceOf({ symbol }: { readonly symbol: StreamSymbol }) {
-  // 스트림이 끊기면 PollingFallbackAgent 가 채운 REST 값이 보이고 "지연" 칩이 붙음(D21)
+  // 스트림이 끊기면 PollingFallbackAgent가 채운 REST 값이 보이고 "지연" 칩이 붙음(D21)
   const { quote, isDelayed } = useLiveQuote(symbol)
   const book = useLiveOrderBook(symbol)
   const asks = (book?.asks ?? []).slice(0, VISIBLE_LEVELS).reverse()
@@ -30,7 +30,7 @@ function PriceOf({ symbol }: { readonly symbol: StreamSymbol }) {
         <span className="price-label">현재가</span>
         {isDelayed && <span className="chip warn-chip">지연</span>}
         <span className="spacer" />
-        <button type="button" disabled title="종목 정보 서랍은 다음 조각에서">
+        <button type="button" disabled title="종목 정보 서랍은 준비 중입니다">
           ⓘ 정보
         </button>
       </header>
@@ -48,7 +48,7 @@ function PriceOf({ symbol }: { readonly symbol: StreamSymbol }) {
           {asks.length === 0 && bids.length === 0 && (
             <tr>
               <td className="placeholder" colSpan={2}>
-                호가 대기 중
+                호가를 기다리고 있습니다
               </td>
             </tr>
           )}

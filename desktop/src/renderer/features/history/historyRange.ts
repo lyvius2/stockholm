@@ -19,7 +19,7 @@ export const PERIOD_UNIT_LABEL: Record<PeriodUnit, string> = {
   CUSTOM: '직접',
 }
 
-/** 조회 구간. 날짜는 한국 시간 기준 YYYY-MM-DD 이고 끝 날짜를 포함함. */
+/** 조회 구간. 날짜는 한국 시간 기준 YYYY-MM-DD이고 끝 날짜를 포함함. */
 export interface DateRange {
   readonly fromDate: string
   readonly toDate: string
@@ -47,7 +47,7 @@ function shiftMonths(date: string, months: number): string {
   return shifted.toISOString().slice(0, 10)
 }
 
-/** 빠른 선택을 오늘(한국 시간) 기준 날짜 구간으로. */
+/** 빠른 선택을 오늘(한국 시간) 기준 날짜 구간으로 바꿈. */
 export function quickRange(kind: QuickRange, now: Date): DateRange {
   const today = kstDate(now)
   switch (kind) {

@@ -39,7 +39,7 @@ function errorText(e: unknown): string {
   return e instanceof ApiError ? e.message : '데몬에 연결할 수 없습니다'
 }
 
-/** 회원 관리·공유 키 모달(F21 5장). admin 전용이고 여는 순간 step-up 을 거침. 값은 admin 에게도 보이지 않음. */
+/** 회원 관리·공유 키 모달(F21 5장). admin 전용이고 여는 순간 step-up을 거침. 값은 admin에게도 보이지 않음. */
 export function AdminModal({ user }: { readonly user: ApiUser }) {
   const [tab, setTab] = useState<Tab>('members')
   const [steppedUpAt, setSteppedUpAt] = useState<number | null>(null)
@@ -47,7 +47,7 @@ export function AdminModal({ user }: { readonly user: ApiUser }) {
     <AppModal
       kind="admin"
       title="👥 회원 관리 · 공유 키"
-      subtitle="admin · 모든 변경은 감사 로그에 남음"
+      subtitle="admin · 모든 변경은 감사 로그에 기록됩니다"
     >
       <StepUpGate
         reason="회원 관리를 열려면"
@@ -73,11 +73,11 @@ type Confirm =
   | { kind: 'issueCode' }
 
 const CONFIRM_TEXT: Record<Confirm['kind'], (name: string) => string> = {
-  suspend: (name) => `${name} 을(를) 정지합니다. 로그인할 수 없고 자동화가 즉시 멈춥니다.`,
-  resume: (name) => `${name} 의 정지를 해제합니다.`,
+  suspend: (name) => `${name}을(를) 정지합니다. 로그인할 수 없고 자동화가 즉시 멈춥니다.`,
+  resume: (name) => `${name}의 정지를 해제합니다.`,
   deleteToss: (name) =>
-    `${name} 의 토스 키를 Keychain 에서 지웁니다. 다음 로그인 때 다시 입력해야 하고 자동화가 멈춥니다.`,
-  transfer: (name) => `admin 역할을 ${name} 에게 넘깁니다. 나는 구성원이 되고 이 모달은 닫힙니다.`,
+    `${name}의 토스 키를 Keychain에서 지웁니다. 다음 로그인 때 다시 입력해야 하고 자동화가 멈춥니다.`,
+  transfer: (name) => `admin 역할을 ${name}에게 넘깁니다. 나는 구성원이 되고 이 모달은 닫힙니다.`,
   issueCode: () => '등록 코드를 발급합니다. 코드는 한 번만 보이고 24시간 안에 1회 쓸 수 있습니다.',
 }
 
@@ -126,7 +126,7 @@ function MembersTab({
     }
   }
 
-  // 이관하면 나는 구성원이라 admin 화면·캐시를 접고 세션의 역할을 바꿈(요청 때 세대일 때만)
+  // 이관하면 나는 일반 구성원이 되므로 admin 화면·캐시를 접고 세션의 역할을 바꿈(요청 때의 세대일 때만)
   async function finishTransfer() {
     const generation = useSessionStore.getState().generation
     const profile = await accountApi(localClient)
@@ -140,7 +140,7 @@ function MembersTab({
     useAppModalsStore.getState().close()
   }
 
-  if (members.isError) return <p className="error">회원 목록을 받지 못했습니다</p>
+  if (members.isError) return <p className="error">회원 목록을 불러오지 못했습니다</p>
   return (
     <div className="step">
       <table className="order-table" aria-label="회원">
@@ -295,7 +295,9 @@ function SharedKeysTab({ onStepUpExpired }: { readonly onStepUpExpired: () => vo
       const check = await adminApi(localClient).recheckCredential(kind)
       setMessage({
         text:
-          check.result === 'OK' ? `${kind} 검증 성공` : `${kind}: ${check.reason ?? check.result}`,
+          check.result === 'OK'
+            ? `${kind} 검증에 성공했습니다`
+            : `${kind}: ${check.reason ?? check.result}`,
         isError: check.result !== 'OK',
       })
       void refresh()
@@ -313,7 +315,7 @@ function SharedKeysTab({ onStepUpExpired }: { readonly onStepUpExpired: () => vo
       await adminApi(localClient).deleteCredential(kind.kind)
       setDeleting(null)
       setMessage({
-        text: `${kind.kind} 키를 지웠습니다. 그 키에 기대는 기능은 꺼집니다`,
+        text: `${kind.kind} 키를 지웠습니다. 이 키를 쓰는 기능은 꺼집니다`,
         isError: false,
       })
       void refresh()
@@ -326,14 +328,14 @@ function SharedKeysTab({ onStepUpExpired }: { readonly onStepUpExpired: () => vo
   }
 
   if (catalog.isError || credentials.isError)
-    return <p className="error">공유 키 목록을 받지 못했습니다</p>
+    return <p className="error">공유 키 목록을 불러오지 못했습니다</p>
   const shared = (catalog.data ?? []).filter((k) => k.scope === 'SHARED')
   const groups = [...new Set(shared.map((k) => k.group))]
   return (
     <div className="step">
       <p className="lead small">
-        값 입력 → "검증" 으로 교체합니다. 성공한 값만 저장되고 실패하면 옛 값이 남습니다. 값은 admin
-        에게도 끝 4자리만 보입니다.
+        새 값을 넣고 "검증"을 누르면 교체됩니다. 성공한 값만 저장되고 실패하면 옛 값이 남습니다.
+        값은 admin에게도 끝 4자리만 보입니다.
       </p>
       {groups.map((group) => (
         <section key={group} className="key-group">
@@ -393,7 +395,7 @@ function SharedKeysTab({ onStepUpExpired }: { readonly onStepUpExpired: () => vo
       )}
       {deleting !== null && (
         <div className="confirm-box" role="alertdialog" aria-label="키 삭제 확인">
-          <p>{deleting.kind} 키를 지웁니다. 그 키에 기대는 기능은 즉시 꺼집니다.</p>
+          <p>{deleting.kind} 키를 지웁니다. 이 키를 쓰는 기능은 즉시 꺼집니다.</p>
           <div className="actions">
             <button
               type="button"

@@ -30,10 +30,10 @@ import org.springframework.stereotype.Component
 
 /**
  * 토스 주문·계좌 어댑터.
- * 증권사가 아는 사실만 돌려주고, 출처·lot 과 합치는 일은 engine 서비스가 함.
+ * 증권사가 아는 사실만 돌려주고, 출처·lot과 합치는 일은 engine 서비스가 함.
  * 주문·정정·취소는 재시도하지 않음.
- * 결과를 모르면 OrderResultUnknownException 으로 올려 조회로 확정하게 함.
- * fallback 은 value class(UserId) 인자 때문에 JVM 이름이 바뀌지 않도록 final + @JvmName 으로 둠.
+ * 결과를 모르면 OrderResultUnknownException으로 올려 조회로 확정하게 함.
+ * fallback은 value class(UserId) 인자 때문에 JVM 이름이 바뀌지 않도록 final + @JvmName으로 선언함.
  */
 @Component
 @Profile(RuntimeProfiles.ENGINE)
@@ -108,7 +108,7 @@ class TossTradingAdapter(
         cause: Throwable,
     ): OrderReceipt = TossOrderResponses.mutationFallback(cause)
 
-    // 주문 상세는 ORDER_INFO 가 아니라 ORDER_HISTORY 그룹(초당 5)임
+    // 주문 상세는 ORDER_INFO가 아니라 ORDER_HISTORY 그룹(초당 5)임
     @RateLimiter(name = "toss-order-history")
     @CircuitBreaker(name = "toss-order-read", fallbackMethod = "lookupOrderFailed")
     override fun lookupOrder(userId: UserId, brokerOrderId: String): BrokerOrderRecord =
@@ -125,7 +125,7 @@ class TossTradingAdapter(
         cause: Throwable,
     ): BrokerOrderRecord = TossOrderResponses.readFallback(cause)
 
-    // 토스 OPEN 목록은 시장 구분 없이 전량이 옴(커서 무시)
+    // 토스 OPEN 목록은 시장 구분 없이 전량이 돌아옴(커서 무시)
     @RateLimiter(name = "toss-order-history")
     @CircuitBreaker(name = "toss-order-read", fallbackMethod = "openOrdersFailed")
     override fun openOrders(userId: UserId, market: Market): List<BrokerOrderRecord> =
@@ -209,7 +209,9 @@ class TossTradingAdapter(
                 )
             )
         if (result.currency != currency.name)
-            throw BrokerUnavailableException("$currency 매수 가능 금액을 요청했는데 ${result.currency} 가 옴")
+            throw BrokerUnavailableException(
+                "$currency 매수 가능 금액을 요청했는데 ${result.currency} 금액이 왔습니다"
+            )
         return Money.of(required(result.cashBuyingPower, "매수 가능 금액"), currency)
     }
 
@@ -281,7 +283,7 @@ class TossTradingAdapter(
 
     private fun confirmationOf(isConfirmed: Boolean): Boolean? = if (isConfirmed) true else null
 
-    // 성공 응답에 필수 값이 없으면 0 으로 읽지 않고 조회 실패로 올림
+    // 성공 응답에 필수 값이 없으면 0으로 읽지 않고 조회 실패로 올림
     private fun <T : Any> required(value: T?, label: String): T =
         TossOrderResponses.required(value, label)
 

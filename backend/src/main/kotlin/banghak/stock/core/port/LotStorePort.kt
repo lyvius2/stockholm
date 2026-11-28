@@ -18,14 +18,14 @@ interface LotStorePort {
     fun openLots(userId: UserId, market: Market): List<Lot>
 
     /**
-     * 새 lot 을 남김.
-     * [brokerOrderId] 는 매수 주문(기초 lot 이면 null).
+     * 새 lot을 남김.
+     * [brokerOrderId]는 매수 주문 번호이며 기초 lot이면 null임.
      */
     fun saveOpened(lot: Lot, brokerOrderId: String?)
 
     /**
-     * 매도로 잔여 수량이 줄어든 lot 을 남김.
-     * 잔여가 0 이면 [at] 에 청산됨.
+     * 매도로 잔여 수량이 줄어든 lot을 남김.
+     * 잔여 수량이 0이면 [at] 시각에 청산됨.
      */
     fun saveReduced(lots: List<Lot>, at: Instant)
 
@@ -33,7 +33,7 @@ interface LotStorePort {
 
     /**
      * 기간 안에 소진된 기록(소진 시각 오름차순).
-     * [market] 이 null 이면 전체.
+     * [market]이 null이면 전체 시장을 대상으로 함.
      */
     fun findDisposals(userId: UserId, range: HistoryRange, market: Market?): List<RealizedTrade>
 }

@@ -75,8 +75,8 @@ class ConditionalOrderService(
     // 수정은 종목을 바꿀 수 없음(토스 수정 본문에 종목이 없음)
     private fun requireAmendable(target: ConditionalOrderRecord, intent: ConditionalOrderIntent) {
         if (!target.status.isOpen)
-            throw InvalidValueException("이미 끝난 조건주문은 수정할 수 없음: ${target.status}")
-        if (target.symbol != intent.symbol) throw InvalidValueException("조건주문 수정으로 종목을 바꿀 수 없음")
+            throw InvalidValueException("이미 끝난 조건주문은 수정할 수 없습니다: ${target.status}")
+        if (target.symbol != intent.symbol) throw InvalidValueException("조건주문을 수정할 때 종목은 바꿀 수 없습니다")
     }
 
     private fun approve(
@@ -96,7 +96,7 @@ class ConditionalOrderService(
         return submission
     }
 
-    // 접수 뒤 기록이 실패하면 예외가 올라가고 요청은 SENDING 으로 남아 결과 확인 대상이 됨
+    // 접수 뒤 기록이 실패하면 예외가 올라가고 요청은 SENDING으로 남아 결과 확인 대상이 됨
     private fun dispatch(
         record: ConditionalSubmissionRecord,
         send: () -> String,
@@ -104,7 +104,9 @@ class ConditionalOrderService(
         if (!journal.beginSubmission(record)) {
             val existing =
                 submissions.find(record.userId, record.clientOrderId)
-                    ?: throw InvalidValueException("멱등 키 ${record.clientOrderId} 가 다른 사용자의 요청에 쓰였음")
+                    ?: throw InvalidValueException(
+                        "멱등 키 ${record.clientOrderId}는 다른 사용자의 요청에 이미 쓰였습니다"
+                    )
             requireSameRequest(
                 existing,
                 existing.isSameRequestAs(
@@ -149,7 +151,7 @@ class ConditionalOrderService(
                 ConditionalPlacement.Registered(
                     record.clientOrderId,
                     record.conditionalOrderId
-                        ?: error("등록된 요청 ${record.clientOrderId} 에 조건주문 번호가 없음"),
+                        ?: error("등록된 요청 ${record.clientOrderId}에 조건주문 번호가 없습니다"),
                 )
             SubmissionState.SENDING,
             SubmissionState.UNKNOWN -> ConditionalPlacement.Pending(record.clientOrderId)
@@ -161,7 +163,7 @@ class ConditionalOrderService(
     private fun requireSameRequest(existing: ConditionalSubmissionRecord, isSame: Boolean) {
         if (!isSame)
             throw InvalidValueException(
-                "요청 키 ${existing.clientOrderId} 에 처음과 다른 조건주문 내용이 왔음. 새 요청 키로 보낼 것"
+                "요청 키 ${existing.clientOrderId}에 처음과 다른 조건주문 내용이 왔습니다. 새 요청 키로 보내세요"
             )
     }
 }

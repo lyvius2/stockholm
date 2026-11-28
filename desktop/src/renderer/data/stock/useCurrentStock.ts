@@ -22,7 +22,7 @@ export function useCurrentStock(
   debounceMs: number = LAST_VIEWED_DEBOUNCE_MS,
 ): void {
   const current = useStockStore((s) => s.current)
-  // 조회 제한 모드에서는 종목 시세를 구독하지 않음(지수 티커는 종목 없이도 옴)
+  // 조회 제한 모드에서는 종목 시세를 구독하지 않음(지수 티커는 종목 없이도 전달됨)
   const restricted = useIsRestricted()
 
   useEffect(() => {
@@ -34,7 +34,7 @@ export function useCurrentStock(
         if (!isCancelled) useStockStore.getState().start(start.symbol, start.reason)
       })
       .catch(() => {
-        // 시작 종목을 못 받으면 사용자가 검색으로 고름. 네 영역은 빈 채로 둠
+        // 시작 종목을 받지 못하면 사용자가 검색으로 고름. 네 영역은 빈 채로 유지함
       })
     return () => {
       isCancelled = true
@@ -53,7 +53,7 @@ export function useCurrentStock(
         if (!isCancelled) useStockStore.getState().setSummary(summary)
       })
       .catch(() => {
-        // 마스터에 없는 종목이면 코드만 보임
+        // 마스터에 없는 종목이면 코드만 표시함
       })
     const timer = setTimeout(() => {
       void portfolioApi(client)

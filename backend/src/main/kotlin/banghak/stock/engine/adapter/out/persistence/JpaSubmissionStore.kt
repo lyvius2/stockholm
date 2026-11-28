@@ -35,7 +35,7 @@ class JpaSubmissionStore(
 ) : SubmissionStorePort {
     // SQLite 쓰기 풀은 연결 하나라 쓰기 트랜잭션이 직렬화됨.
     // 조회 뒤 삽입이 두 요청 사이에 끼지 않음.
-    // save()는 id 가 있는 엔티티를 merge 로 덮어쓰므로 persist 로 넣음
+    // save()는 id가 있는 엔티티를 merge로 덮어쓰므로 persist로 넣음
     @Transactional
     override fun tryBegin(record: SubmissionRecord): Boolean {
         val intent = record.submission.intent
@@ -103,7 +103,7 @@ class JpaSubmissionStore(
     ) {
         val row =
             repository.findOwned(userId.value, clientOrderId.value)
-                ?: error("주문 요청 $clientOrderId 의 기록이 없음")
+                ?: error("주문 요청 ${clientOrderId}의 기록이 없습니다")
         change(row)
         row.updatedAt = at
     }

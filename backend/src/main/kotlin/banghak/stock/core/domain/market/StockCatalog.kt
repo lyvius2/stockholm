@@ -20,7 +20,7 @@ enum class ListingBoard(val market: Market) {
 
 /**
  * 증권 종류.
- * 증권사가 새 값을 더할 수 있어 모르는 값은 [UNKNOWN] 임.
+ * 증권사가 새 값을 더할 수 있으므로 모르는 값은 [UNKNOWN]으로 받음.
  */
 enum class SecurityType {
     STOCK,
@@ -44,7 +44,7 @@ enum class ListingStatus {
 
 /**
  * 국내 종목의 거래 상태.
- * [isNxtSuspended] 는 NXT 미지원 종목이면 null 임.
+ * [isNxtSuspended]는 NXT 미지원 종목이면 null임.
  */
 data class KrTradingDetail(
     val isLiquidationTrading: Boolean,
@@ -56,7 +56,7 @@ data class KrTradingDetail(
 /**
  * 종목 기본 정보.
  * 종목 마스터의 한 행이며 하루 한 번 통째로 갱신함.
- * [krDetail] 은 국내 종목에만 있음.
+ * [krDetail]은 국내 종목에만 있음.
  */
 data class StockProfile(
     val symbol: Symbol,
@@ -74,11 +74,11 @@ data class StockProfile(
     val krDetail: KrTradingDetail?,
 ) {
     init {
-        if (name.isBlank()) throw InvalidValueException("$symbol 의 종목명이 비어 있음")
+        if (name.isBlank()) throw InvalidValueException("${symbol}의 종목명이 비어 있습니다")
         if (board.market != symbol.market)
-            throw InvalidValueException("$symbol 은 ${board} 에 상장될 수 없음")
+            throw InvalidValueException("종목 ${symbol}은 ${board}에 상장될 수 없습니다")
         if (krDetail != null && symbol.market != Market.KR)
-            throw InvalidValueException("국내 거래 상태는 국내 종목에만 있음: $symbol")
+            throw InvalidValueException("국내 거래 상태는 국내 종목에만 있습니다: $symbol")
     }
 
     val isPreferred: Boolean
@@ -93,7 +93,7 @@ data class StockProfile(
 
 /**
  * 매수 유의사항 종류.
- * 증권사가 새 값을 더할 수 있어 모르는 값은 [UNKNOWN] 임.
+ * 증권사가 새 값을 더할 수 있으므로 모르는 값은 [UNKNOWN]으로 받음.
  */
 enum class StockWarningType {
     LIQUIDATION_TRADING,
@@ -110,7 +110,7 @@ enum class StockWarningType {
 /**
  * 지금 걸려 있는 매수 유의사항 하나.
  * 날짜는 KST 기준이며 양 끝을 포함함.
- * 날짜가 null 이면 미정이거나 진행 중임.
+ * 날짜가 null이면 미정이거나 진행 중임.
  */
 data class StockWarning(
     val type: StockWarningType,

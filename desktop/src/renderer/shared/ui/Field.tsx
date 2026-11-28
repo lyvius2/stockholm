@@ -5,7 +5,7 @@ interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   readonly hint?: string
 }
 
-/** 라벨 + 입력 한 줄. 비밀 입력은 `type="password"` 로 넘김. */
+/** 라벨 + 입력 한 줄. 비밀 입력은 `type="password"`로 넘김. */
 export function Field({ label, hint, id, ...input }: FieldProps) {
   const inputId = id ?? `field-${label}`
   return (

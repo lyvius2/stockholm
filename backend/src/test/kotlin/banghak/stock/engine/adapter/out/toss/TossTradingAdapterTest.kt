@@ -58,9 +58,9 @@ import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 /**
- * 토스 주문 어댑터를 WireMock 으로 검증함.
+ * 토스 주문 어댑터를 WireMock으로 검증함.
  * 응답 본문은 토스 규격(openapi.json v1.2.17)의 예시로 만든 것임.
- * 실제 주문 API 는 부르지 않음.
+ * 실제 주문 API는 부르지 않음.
  */
 class TossTradingAdapterTest {
     private val server = WireMockServer(wireMockConfig().dynamicPort())

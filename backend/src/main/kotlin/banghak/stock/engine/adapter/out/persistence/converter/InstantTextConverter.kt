@@ -7,7 +7,9 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
 /**
- * `Instant` ↔ ISO-8601 UTC 문자열. 밀리초 3자리를 고정해 문자열 사전순이 시간순과 같게 함. 그래야 `occurred_at` 범위 조회가 인덱스를 탐.
+ * `Instant` ↔ ISO-8601 UTC 문자열.
+ * 밀리초 3자리를 고정해 문자열 사전순이 시간순과 같게 함.
+ * 그래야 `occurred_at` 범위 조회가 인덱스를 사용함.
  */
 @Converter(autoApply = true)
 class InstantTextConverter : AttributeConverter<Instant, String> {

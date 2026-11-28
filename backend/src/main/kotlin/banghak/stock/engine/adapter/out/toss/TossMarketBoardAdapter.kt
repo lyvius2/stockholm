@@ -25,7 +25,7 @@ import org.springframework.stereotype.Component
 
 /**
  * 토스 랭킹·시장 지표 어댑터.
- * 계좌와 무관한 공용 정보라 admin 의 키로 부름.
+ * 계좌와 무관한 공용 정보라 admin의 키로 부름.
  */
 @Component
 @Profile(RuntimeProfiles.ENGINE)
@@ -91,7 +91,7 @@ class TossMarketBoardAdapter(
     @CircuitBreaker(name = "toss-market-indicator", fallbackMethod = "dailyClosesUnavailable")
     override fun dailyCloses(indicator: MarketIndicator, count: Int): List<IndicatorDailyClose> {
         if (count !in 1..MarketDataPort.MAX_CANDLES)
-            throw InvalidValueException("지표 봉 개수는 1~${MarketDataPort.MAX_CANDLES}: $count")
+            throw InvalidValueException("지표 봉 개수는 1~${MarketDataPort.MAX_CANDLES} 사이여야 합니다: $count")
         return TossResponses.marketResultOf(
                 indicators
                     .candles(callers.publicMarketCaller(), indicator.name, DAILY, count)
@@ -113,12 +113,12 @@ class TossMarketBoardAdapter(
         cause: Throwable,
     ): List<IndicatorDailyClose> = TossResponses.marketFallback(cause)
 
-    // 응답 통화가 시장 통화와 다르면 잘못된 금액이 되므로 조회 실패로 봄
+    // 응답 통화가 시장 통화와 다르면 잘못된 금액이 되므로 조회 실패로 처리함
     private fun toRankedStock(query: RankingQuery, item: TossRankingItem): RankedStock {
         val currency = query.market.currency
         if (item.currency != currency.name)
             throw MarketDataUnavailableException(
-                "${query.market} 랭킹은 $currency 인데 토스가 ${item.currency} 로 줌"
+                "${query.market} 랭킹의 통화는 ${currency}인데 토스가 ${item.currency}로 보냈습니다"
             )
         return RankedStock(
             rank = item.rank,

@@ -12,8 +12,8 @@ import java.math.BigDecimal
 import java.time.Instant
 
 /**
- * REST 와 로컬 WebSocket 이 함께 쓰는 값 객체 표기.
- * 모양은 `protocol/schemas/common/_values.schema.json` 이 원본임.
+ * REST와 로컬 WebSocket이 함께 쓰는 값 객체 표기.
+ * 모양은 `protocol/schemas/common/_values.schema.json`이 원본임.
  * 요청의 잘못된 값은 InvalidValueException(400)으로 올림.
  */
 data class SymbolDto(val market: String = "", val code: String = "") {
@@ -48,9 +48,9 @@ fun decimalOf(text: String, label: String): BigDecimal =
     try {
         BigDecimal(text)
     } catch (e: NumberFormatException) {
-        throw InvalidValueException("$label 이 숫자가 아님: '$text'")
+        throw InvalidValueException("$label 값이 숫자가 아닙니다: '$text'")
     }
 
 inline fun <reified E : Enum<E>> enumOf(text: String, label: String): E =
     enumValues<E>().firstOrNull { it.name == text }
-        ?: throw InvalidValueException("모르는 $label 값: '$text'")
+        ?: throw InvalidValueException("알 수 없는 $label 값입니다: '$text'")

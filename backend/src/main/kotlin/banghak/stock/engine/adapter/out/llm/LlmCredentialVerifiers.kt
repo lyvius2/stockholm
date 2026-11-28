@@ -74,7 +74,7 @@ class DeepSeekCredentialVerifier(private val client: DeepSeekModelsClient) : Cre
 
 /**
  * 주소가 곧 자격임.
- * `/api/tags` 가 200 이면 검증됨이고 모델이 없으면 경고를 detail 에 남김.
+ * `/api/tags`가 200이면 검증된 것으로 보고, 모델이 없으면 경고를 detail에 남김.
  */
 @Component
 @Profile(RuntimeProfiles.ENGINE)
@@ -86,7 +86,7 @@ class OllamaCredentialVerifier(private val client: OllamaTagsClient) : Credentia
         val address = asString(fields.getValue(CredentialFields.VALUE)).trim().trimEnd('/')
         val base =
             address.toHttpUrlOrNull()?.takeIf(::isPlainServerAddress)
-                ?: return CredentialCheck.Rejected("주소 형식이 아님(예: http://127.0.0.1:11434)")
+                ?: return CredentialCheck.Rejected("서버 주소 형식이 올바르지 않습니다(예: http://127.0.0.1:11434)")
         // 데몬이 이 주소로 요청을 보내므로 서버 주소 외의 요소(계정·쿼리·조각)는 받지 않음
         val url = base.newBuilder().addPathSegments("api/tags").build()
         val response = client.tags(url.toString()).execute()
@@ -99,7 +99,7 @@ class OllamaCredentialVerifier(private val client: OllamaTagsClient) : Credentia
                 "models" to models.joinToString(",") { it.name },
             )
         return CredentialCheck.Ok(
-            if (models.isEmpty()) detail + ("warning" to "설치된 모델 없음") else detail
+            if (models.isEmpty()) detail + ("warning" to "설치된 모델이 없습니다") else detail
         )
     }
 

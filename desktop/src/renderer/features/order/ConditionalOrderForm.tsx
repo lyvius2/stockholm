@@ -21,10 +21,10 @@ import { formatDecimal, formatMoney } from '@renderer/shared/format/decimal'
 import { newUlid } from '@renderer/shared/id/ulid'
 import { CONDITIONAL_TYPE_LABEL, PLACEMENT_STATE_LABEL } from './conditionalLabels'
 
-/** 만료일 기본값: 오늘(KST)부터 30일 뒤. 토스 문서에 상한이 없어 사용자가 고치게 둠 [제안]. */
+/** 만료일 기본값: 오늘(KST)부터 30일 뒤. 토스 문서에 상한이 없으므로 사용자가 고칠 수 있게 함 [제안]. */
 export const DEFAULT_EXPIRY_DAYS = 30
 
-/** 방향 '' 은 아직 고르지 않음. 조회에 방향이 없는 SINGLE 을 수정할 때만 생김. */
+/** 방향 ''은 아직 고르지 않은 상태. 조회 응답에 방향이 없는 SINGLE을 수정할 때만 생김. */
 interface LegInput {
   readonly side: Side | ''
   readonly triggerPrice: string
@@ -33,7 +33,7 @@ interface LegInput {
 
 interface ConditionalOrderFormProps {
   readonly symbol: StreamSymbol
-  /** 모달을 연 방향. SINGLE 의 기본 방향이 됨. */
+  /** 모달을 연 방향. SINGLE의 기본 방향이 됨. */
   readonly side: OrderSide
   /** 수정할 조건주문. 있으면 폼이 그 값으로 채워지고 등록 대신 수정을 보냄. */
   readonly amendTarget: ApiConditionalOrder | null
@@ -61,14 +61,14 @@ function plusDays(isoDate: string, days: number): string {
   return date.toISOString().slice(0, 10)
 }
 
-/** 타입이 정하는 방향: SINGLE 은 고른 방향, OCO 는 둘 다 매도, OTO 는 매수 뒤 매도. */
+/** 타입이 정하는 방향: SINGLE은 고른 방향, OCO는 둘 다 매도, OTO는 매수 뒤 매도. */
 function sidesFor(type: ConditionalType, single: Side): readonly [Side, Side] {
   if (type === 'OCO') return ['SELL', 'SELL']
   if (type === 'OTO') return ['BUY', 'SELL']
   return [single, 'SELL']
 }
 
-// 토스 조회에는 매매 방향이 없음. 타입이 방향을 정하는 OCO·OTO 는 그대로 쓰고, SINGLE 은 사람이 고르게 비워 둠
+// 토스 조회 응답에는 매매 방향이 없음. 타입이 방향을 정하는 OCO·OTO는 그대로 쓰고, SINGLE은 사람이 고를 수 있게 비워 놓음
 function legOf(record: ApiConditionalOrder['first'] | null, side: Side | ''): LegInput {
   return {
     side,
@@ -90,7 +90,7 @@ const isPrice = (text: string) => /^\d+(\.\d+)?$/.test(text) && !/^0+(\.0+)?$/.t
 /**
  * 조건주문 등록·수정 폼(F1 조건 주문 탭). 지정가만, 항상 확인 창을 거침.
  * 가드레일은 데몬이 등록·수정 순간에 보고, 확인을 요구하면(428) 확인 창에 노트가 붙음.
- * 멱등 키는 제출마다 한 번 만들고 확인 뒤 다시 보낼 때도 같은 값을 씀.
+ * 멱등 키는 제출마다 한 번 만들고 확인 뒤 다시 보낼 때도 같은 값을 사용함.
  */
 export function ConditionalOrderForm({
   symbol,
@@ -107,7 +107,7 @@ export function ConditionalOrderForm({
   const initialSides = sidesFor(initialType, side)
   const amendTargetId = pending?.amendTargetId ?? amendTarget?.conditionalOrderId ?? null
   const isAmend = amendTargetId !== null
-  // SINGLE 수정은 조회에 방향이 없어 사람이 골라야 함
+  // SINGLE 수정은 조회 응답에 방향이 없으므로 사람이 골라야 함
   const singleAmendSide: Side | '' = isAmend && initialType === 'SINGLE' ? '' : initialSides[0]
   const [type, setType] = useState<ConditionalType>(initialType)
   const [quantity, setQuantity] = useState(resumed?.quantity ?? amendTarget?.quantity ?? '')
@@ -132,7 +132,7 @@ export function ConditionalOrderForm({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<{ text: string; isLocking: boolean } | null>(null)
   const [result, setResult] = useState<ApiConditionalOrderPlacement | null>(null)
-  // 결과 모름은 store 에 있고, 폼은 그 요청을 같은 키로만 다시 보냄
+  // 결과를 모르는 요청은 store에 있고, 폼은 그 요청을 같은 키로만 다시 보냄
   const unresolved = pending?.state === 'unresolved' ? pending.request : null
   const isSendingElsewhere = pending?.state === 'sending' && !busy
   const submissionKey = useRef<string | null>(resumed?.clientOrderId ?? null)
@@ -156,24 +156,25 @@ export function ConditionalOrderForm({
   }
 
   function validate(): string | null {
-    if (first.side === '') return 'SINGLE 조건의 매매 방향을 고르세요(조회 결과에는 방향이 없음)'
+    if (first.side === '')
+      return 'SINGLE 조건의 매매 방향을 고르세요(토스 조회 결과에는 방향이 없습니다)'
     if (!/^\d+$/.test(quantity.trim()) || /^0+$/.test(quantity.trim()))
       return '수량은 1주 이상 정수여야 합니다'
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(expireDate)) return '만료일은 YYYY-MM-DD 꼴이어야 합니다'
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(expireDate)) return '만료일은 YYYY-MM-DD 형식이어야 합니다'
     if (expireDate < kstToday()) return '만료일은 오늘 이후여야 합니다'
     if (!isPrice(first.triggerPrice) || !isPrice(first.orderPrice))
-      return '첫 조건의 감시가·주문 가격은 0보다 큰 숫자여야 합니다'
+      return '첫 번째 조건의 감시가와 주문 가격은 0보다 큰 숫자여야 합니다'
     if (hasSecond && (!isPrice(second.triggerPrice) || !isPrice(second.orderPrice)))
-      return '둘째 조건의 감시가·주문 가격은 0보다 큰 숫자여야 합니다'
+      return '두 번째 조건의 감시가와 주문 가격은 0보다 큰 숫자여야 합니다'
     if (type === 'OCO' && Number(first.triggerPrice) <= Number(second.triggerPrice))
-      return 'OCO 의 첫 감시가(익절)는 둘째 감시가(손절)보다 높아야 합니다'
+      return 'OCO의 첫 번째 감시가(익절)는 두 번째 감시가(손절)보다 높아야 합니다'
     return null
   }
 
   function buildRequest(confirmedRules: string[] = []): ApiConditionalOrderRequest {
     submissionKey.current ??= newUlid()
     const toLeg = (leg: LegInput): ApiConditionLeg => ({
-      // validate 가 먼저 막으므로 여기서 '' 은 오지 않음
+      // validate가 먼저 막으므로 여기에는 ''이 오지 않음
       side: leg.side === '' ? 'SELL' : leg.side,
       triggerPrice: { amount: leg.triggerPrice.trim(), currency },
       orderPrice: { amount: leg.orderPrice.trim(), currency },
@@ -226,16 +227,16 @@ export function ConditionalOrderForm({
       onChanged()
     } catch (e) {
       if (!(e instanceof ApiError)) {
-        // 데몬이 받았는지 모름. store 에 남겨 탭 전환·모달 닫힘 뒤에도 같은 키로만 다시 확인함
+        // 데몬이 받았는지 모름. store에 남겨 탭 전환·모달 닫힘 뒤에도 같은 키로만 다시 확인함
         useOrderUiStore.getState().markUnresolved(key)
         setConfirmation(null)
         setError({
-          text: '응답을 받지 못했습니다. 등록됐을 수 있으니 같은 요청으로 결과를 확인하세요.',
+          text: '응답이 오지 않았습니다. 조건주문이 등록됐을 수 있으니 같은 요청으로 다시 보내 결과를 확인하세요.',
           isLocking: false,
         })
         return
       }
-      // 데몬이 답했으면 요청은 나가지 않았거나 기록돼 있으므로 보내는 중 상태를 풂
+      // 데몬이 답했으면 요청은 나가지 않았거나 기록돼 있으므로 보내는 중 상태를 해제함
       useOrderUiStore.getState().resolve(key)
       if (e.status === 428 && e.code === 'ConfirmationRequiredException') {
         setConfirmation({ request, notes: e.details.notes ?? [] })
@@ -259,7 +260,7 @@ export function ConditionalOrderForm({
     <div className="conditional-form" aria-label={actionLabel}>
       {isAmend && (
         <p className="small" role="status">
-          조건주문 {amendTargetId} 수정 중 · 토스는 수정에 새 번호를 발급함
+          조건주문 {amendTargetId} 수정 중 · 토스는 수정하면 새 번호를 발급합니다
         </p>
       )}
       {isSendingElsewhere && (
@@ -310,7 +311,9 @@ export function ConditionalOrderForm({
           </label>
         </div>
         <LegFields
-          title={type === 'OCO' ? '첫 조건 (익절)' : type === 'OTO' ? '첫 조건 (매수)' : '조건'}
+          title={
+            type === 'OCO' ? '첫 번째 조건 (익절)' : type === 'OTO' ? '첫 번째 조건 (매수)' : '조건'
+          }
           leg={first}
           currency={currency}
           canChooseSide={type === 'SINGLE'}
@@ -322,7 +325,7 @@ export function ConditionalOrderForm({
         />
         {hasSecond && (
           <LegFields
-            title={type === 'OCO' ? '둘째 조건 (손절)' : '둘째 조건 (매도)'}
+            title={type === 'OCO' ? '두 번째 조건 (손절)' : '두 번째 조건 (매도)'}
             leg={second}
             currency={currency}
             canChooseSide={false}
@@ -402,8 +405,8 @@ export function ConditionalOrderForm({
         </div>
       )}
       <p className="small">
-        조건주문은 지정가만 받고, 감시와 발동은 토스 서버가 합니다. 가드레일은 등록·수정 순간에만
-        거치며, OCO·OTO 는 종목당 1개입니다.
+        조건주문은 지정가로만 낼 수 있고, 감시와 발동은 토스 서버가 합니다. 가드레일은 등록·수정하는
+        순간에만 거치며, OCO·OTO는 종목당 하나만 둘 수 있습니다.
       </p>
     </div>
   )

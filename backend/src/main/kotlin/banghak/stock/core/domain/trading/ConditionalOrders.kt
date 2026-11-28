@@ -12,7 +12,7 @@ import java.time.LocalDate
 
 /**
  * 조건주문의 조건 개수와 관계.
- * [SINGLE] 은 조건 하나, [OCO] 는 둘 중 먼저 닿은 쪽만, [OTO] 는 첫 조건 체결 뒤 둘째 조건 감시임.
+ * [SINGLE]은 조건 하나, [OCO]는 둘 중 먼저 닿은 쪽만 주문, [OTO]는 첫 조건 체결 뒤 둘째 조건 감시임.
  */
 enum class ConditionalOrderType {
     SINGLE,
@@ -22,20 +22,20 @@ enum class ConditionalOrderType {
 
 /**
  * 감시 조건 하나.
- * 현재가가 [triggerPrice] 에 닿으면 토스 서버가 [orderPrice] 로 지정가 주문을 냄.
+ * 현재가가 [triggerPrice]에 닿으면 토스 서버가 [orderPrice]로 지정가 주문을 제출함.
  */
 data class ConditionLeg(val side: OrderSide, val triggerPrice: Money, val orderPrice: Money) {
     init {
         if (!triggerPrice.isPositive || !orderPrice.isPositive)
-            throw InvalidValueException("감시가·주문 가격은 0보다 커야 함: $triggerPrice, $orderPrice")
+            throw InvalidValueException("감시가·주문 가격은 0보다 커야 합니다: $triggerPrice, $orderPrice")
         if (triggerPrice.currency != orderPrice.currency)
-            throw InvalidValueException("감시가와 주문 가격의 통화가 다름")
+            throw InvalidValueException("감시가와 주문 가격의 통화가 다릅니다")
     }
 }
 
 /**
  * 사람이 등록하려는 조건주문.
- * 감시와 발동은 토스 서버가 하므로 Stockholm 의 가드레일은 등록 순간에만 거침.
+ * 감시와 발동은 토스 서버가 하므로 Stockholm의 가드레일은 등록 순간에만 거침.
  * 지정가만 받음(시장가는 미국 소수점 매도·금액 매수 두 경우에만 허용하는 원칙을 따름).
  * 생성 시 토스 규격의 형태 불변식을 검사함.
  */
@@ -52,7 +52,7 @@ data class ConditionalOrderIntent(
 ) {
     init {
         if (quantity.isZero || !quantity.isWholeShares)
-            throw InvalidValueException("조건주문 수량은 1주 이상 정수 주수여야 함: $quantity")
+            throw InvalidValueException("조건주문 수량은 1주 이상의 정수 주수여야 합니다: $quantity")
         legs.forEach(::requireMarketCurrency)
         when (type) {
             ConditionalOrderType.SINGLE -> requireSingleShape()
@@ -69,41 +69,41 @@ data class ConditionalOrderIntent(
 
     /**
      * 조건마다 주문 가격 × 수량 중 가장 큰 금액.
-     * 고액 판정에 씀.
+     * 고액 판정에 사용함.
      */
     fun largestNotional(): Money = legs.map { it.orderPrice.times(quantity) }.maxBy { it.amount }
 
     private fun requireSingleShape() {
-        if (second != null) throw InvalidValueException("SINGLE 조건주문에는 둘째 조건을 쓰지 않음")
+        if (second != null) throw InvalidValueException("SINGLE 조건주문에는 두 번째 조건을 쓸 수 없습니다")
     }
 
-    // 토스 규격: OCO 는 둘 다 매도이고 첫 감시가 > 현재가 > 둘째 감시가(익절 위, 손절 아래)
+    // 토스 규격: OCO는 둘 다 매도이고 첫 감시가 > 현재가 > 둘째 감시가(익절 위, 손절 아래)
     private fun requireOcoShape() {
-        val stopLoss = second ?: throw InvalidValueException("OCO 조건주문에는 둘째 조건이 필요함")
+        val stopLoss = second ?: throw InvalidValueException("OCO 조건주문에는 두 번째 조건이 필요합니다")
         if (first.side != OrderSide.SELL || stopLoss.side != OrderSide.SELL)
-            throw InvalidValueException("OCO 조건주문은 두 조건 모두 매도임")
+            throw InvalidValueException("OCO 조건주문은 두 조건이 모두 매도여야 합니다")
         if (first.triggerPrice.amount <= stopLoss.triggerPrice.amount)
-            throw InvalidValueException("OCO 의 첫 감시가는 둘째 감시가보다 높아야 함")
+            throw InvalidValueException("OCO의 첫 번째 감시가는 두 번째 감시가보다 높아야 합니다")
     }
 
-    // 토스 규격: OTO 는 첫 조건이 매수, 둘째 조건이 매도임
+    // 토스 규격: OTO는 첫 조건이 매수, 둘째 조건이 매도임
     private fun requireOtoShape() {
-        val exit = second ?: throw InvalidValueException("OTO 조건주문에는 둘째 조건이 필요함")
+        val exit = second ?: throw InvalidValueException("OTO 조건주문에는 두 번째 조건이 필요합니다")
         if (first.side != OrderSide.BUY || exit.side != OrderSide.SELL)
-            throw InvalidValueException("OTO 조건주문은 첫 조건이 매수, 둘째 조건이 매도임")
+            throw InvalidValueException("OTO 조건주문은 첫 번째 조건이 매수, 두 번째 조건이 매도여야 합니다")
     }
 
     private fun requireMarketCurrency(leg: ConditionLeg) {
         if (leg.triggerPrice.currency != market.currency)
             throw InvalidValueException(
-                "$market 조건주문 가격은 ${market.currency} 여야 함: ${leg.triggerPrice.currency}"
+                "$market 조건주문 가격은 ${market.currency}여야 합니다: ${leg.triggerPrice.currency}"
             )
     }
 }
 
 /**
  * 가드레일을 통과해 보낼 수 있는 조건주문.
- * [clientOrderId] 는 등록 요청의 토스 멱등 키임(수정 요청에는 토스 멱등 키가 없어 로컬 키로만 씀).
+ * [clientOrderId]는 등록 요청의 토스 멱등 키임(수정 요청에는 토스 멱등 키가 없으므로 로컬 키로만 사용함).
  */
 data class ConditionalOrderSubmission(
     val intent: ConditionalOrderIntent,
@@ -119,7 +119,7 @@ enum class ConditionalOrderStatus(val isOpen: Boolean) {
     ORDERING(isOpen = true),
     /**
      * 주문이 생성됨.
-     * OTO 는 둘째 조건 감시가 이어짐.
+     * OTO는 둘째 조건 감시가 이어짐.
      */
     ORDERED(isOpen = true),
     COMPLETED(isOpen = false),
@@ -128,7 +128,7 @@ enum class ConditionalOrderStatus(val isOpen: Boolean) {
 
 /**
  * 감시 조건 하나의 상태.
- * 그룹 상태에 없는 [HOLDING]·[CANCELED] 가 있음.
+ * 그룹 상태에 없는 [HOLDING]·[CANCELED]가 있음.
  */
 enum class ConditionLegStatus {
     WATCHING,
@@ -139,15 +139,15 @@ enum class ConditionLegStatus {
     ORDERED,
     COMPLETED,
     EXPIRED,
-    /** OCO 에서 반대편이 먼저 닿아 자동 취소됨. */
+    /** OCO에서 반대편이 먼저 닿아 자동 취소됨. */
     CANCELED,
 }
 
 /**
  * 토스가 알려 준 감시 조건 하나.
  * 토스 응답에는 매매 방향이 없음.
- * [triggerPrice] 는 가격 조건이 아니면(목표 수익률 등, 앱에서 등록) 없음.
- * [triggeredOrderId] 는 발동으로 생긴 일반 주문 번호임.
+ * [triggerPrice]는 가격 조건이 아니면(목표 수익률 등, 앱에서 등록) 없음.
+ * [triggeredOrderId]는 발동으로 생긴 일반 주문 번호임.
  */
 data class ConditionLegRecord(
     val isPriceTrigger: Boolean,
@@ -159,7 +159,7 @@ data class ConditionLegRecord(
 
 /**
  * 토스가 알려 준 조건주문.
- * 다른 채널(토스 앱)에서 등록한 조건주문도 함께 옴.
+ * 다른 채널(토스 앱)에서 등록한 조건주문도 함께 들어옴.
  */
 data class ConditionalOrderRecord(
     val conditionalOrderId: String,
@@ -176,7 +176,7 @@ data class ConditionalOrderRecord(
 
 /**
  * 조건주문 목록의 한 쪽.
- * [nextCursor] 가 없으면 마지막 쪽임.
+ * [nextCursor]가 없으면 마지막 쪽임.
  */
 data class ConditionalOrdersPage(
     val conditionalOrders: List<ConditionalOrderRecord>,
@@ -185,8 +185,8 @@ data class ConditionalOrdersPage(
 
 /**
  * 조건주문 요청 기록.
- * 멱등 키마다 하나이며 보내기 전에 만들어 데몬이 다시 떠도 결과 확인을 이어 감.
- * 수정 요청이면 [replacesConditionalOrderId] 가 원래 조건주문이고, 토스가 새 번호를 발급함.
+ * 멱등 키마다 하나이며, 보내기 전에 만들어 두어 데몬이 다시 떠도 결과 확인을 이어 갈 수 있음.
+ * 수정 요청이면 [replacesConditionalOrderId]가 원래 조건주문이고, 토스가 새 번호를 발급함.
  */
 data class ConditionalSubmissionRecord(
     val submission: ConditionalOrderSubmission,
@@ -221,10 +221,10 @@ data class ConditionalSubmissionRecord(
 
 /**
  * 결과를 모르는 조건주문 등록을 토스 목록에서 찾음.
- * 토스 조건주문 조회에는 멱등 키가 없어 속성으로 맞춤.
- * 응답에 매매 방향이 없어 SINGLE 은 같은 모양이어도 우리 요청이라고 확정하지 않음.
- * 같은 가격·수량의 반대 방향 SINGLE 을 토스 앱에서 등록했을 수 있음.
- * OCO·OTO 는 형태가 방향을 정하므로 속성으로 확정함.
+ * 토스 조건주문 조회에는 멱등 키가 없으므로 속성으로 대조함.
+ * 응답에 매매 방향이 없으므로 SINGLE은 같은 모양이어도 우리 요청이라고 확정하지 않음.
+ * 같은 가격·수량의 반대 방향 SINGLE을 토스 앱에서 등록했을 수 있음.
+ * OCO·OTO는 형태가 방향을 정하므로 속성으로 확정함.
  */
 object ConditionalSubmissionMatcher {
     // 로컬 시계와 토스 등록 시각의 차이
@@ -293,7 +293,7 @@ private fun isSameLeg(left: ConditionLeg, right: ConditionLeg): Boolean =
         isSameAmount(left.triggerPrice, right.triggerPrice) &&
         isSameAmount(left.orderPrice, right.orderPrice)
 
-// 금액은 자릿수가 달라도 값이 같으면 같음(70000 과 70000.00)
+// 금액은 자릿수가 달라도 값이 같으면 같음(70000과 70000.00)
 private fun isSameAmount(left: Money, right: Money?): Boolean =
     right != null && left.currency == right.currency && left.amount.compareTo(right.amount) == 0
 
@@ -310,7 +310,7 @@ enum class ConditionalOrderScope {
 
 /**
  * 조건주문 목록 조회.
- * [symbol] 이 없으면 모든 종목임.
+ * [symbol]이 없으면 모든 종목임.
  */
 data class ConditionalOrdersQuery(
     val scope: ConditionalOrderScope,

@@ -22,9 +22,9 @@ interface DrawerFrameProps {
 
 /**
  * 서랍 한 개의 틀: 제목 줄(✕) · 내용 · 바닥 줄 · 폭 조절 구분선.
- * 폭은 작업 영역의 %이고 구분선을 끌어 15~50% 로 바꾸며 더블클릭으로 기본값.
+ * 폭은 작업 영역의 %이고 구분선을 끌어 15~50%로 바꾸며 더블클릭하면 기본값으로 돌아감.
  * 끄는 동안은 미리보기로 그리고 놓을 때 한 번만 사용자 설정에 저장함.
- * 네 영역을 덮지 않고 밀어내는 배치는 MainShell 의 작업 영역이 함.
+ * 네 영역을 덮지 않고 밀어내는 배치는 MainShell의 작업 영역이 맡음.
  */
 export function DrawerFrame({ kind, title, subtitle, children, footer }: DrawerFrameProps) {
   const savedWidth = useDrawerWidth(kind)
@@ -32,7 +32,7 @@ export function DrawerFrame({ kind, title, subtitle, children, footer }: DrawerF
   const setPreviewWidth = useDrawersStore((s) => s.setPreviewWidth)
   const width = previewWidth ?? savedWidth
   const closeDrawer = useDrawersStore((s) => s.closeDrawer)
-  // 설정을 읽기 전에는 저장할 수 없으므로 폭 조절을 잠금. 읽기 실패면 그 사실을 보임
+  // 설정을 읽기 전에는 저장할 수 없으므로 폭 조절을 잠금. 읽기에 실패했으면 그 사실을 표시함
   const isLoaded = useLayoutViewStore((s) => s.isLoaded)
   const isLoadFailed = useLayoutViewStore((s) => s.isLoadFailed)
   const frameRef = useRef<HTMLElement | null>(null)
@@ -81,8 +81,8 @@ export function DrawerFrame({ kind, title, subtitle, children, footer }: DrawerF
         isLoadFailed
           ? '배치 설정을 읽지 못해 폭을 저장할 수 없습니다'
           : isLoaded
-            ? `드래그로 폭 조절 · 더블클릭으로 ${DEFAULT_LAYOUT_VIEW.drawers[kind]}% 복원`
-            : '배치 설정을 읽는 중'
+            ? `드래그로 폭을 조절하고, 더블클릭하면 ${DEFAULT_LAYOUT_VIEW.drawers[kind]}%로 돌아갑니다`
+            : '배치 설정을 읽는 중입니다'
       }
       onPointerDown={startResize}
       onDoubleClick={() => {

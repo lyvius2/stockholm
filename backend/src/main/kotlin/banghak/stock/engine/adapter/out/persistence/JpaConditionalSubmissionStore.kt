@@ -35,7 +35,7 @@ class JpaConditionalSubmissionStore(
 ) : ConditionalSubmissionStorePort {
     // SQLite 쓰기 풀은 연결 하나라 쓰기 트랜잭션이 직렬화됨.
     // 조회 뒤 삽입이 두 요청 사이에 끼지 않음.
-    // save()는 id 가 있는 엔티티를 merge 로 덮어쓰므로 persist 로 넣음
+    // save()는 id가 있는 엔티티를 merge로 덮어쓰므로 persist로 넣음
     @Transactional
     override fun tryBegin(record: ConditionalSubmissionRecord): Boolean {
         if (repository.existsById(record.clientOrderId.value)) return false
@@ -100,7 +100,7 @@ class JpaConditionalSubmissionStore(
     ) {
         val row =
             repository.findOwned(userId.value, clientOrderId.value)
-                ?: error("조건주문 요청 $clientOrderId 의 기록이 없음")
+                ?: error("조건주문 요청 ${clientOrderId}의 기록이 없습니다")
         change(row)
         row.updatedAt = at
     }
@@ -168,8 +168,8 @@ class JpaConditionalSubmissionStore(
         val side = row.secondSide ?: return null
         return legOf(
             side,
-            row.secondTriggerPrice ?: error("조건주문 요청 ${row.clientOrderId} 의 둘째 감시가가 없음"),
-            row.secondOrderPrice ?: error("조건주문 요청 ${row.clientOrderId} 의 둘째 주문 가격이 없음"),
+            row.secondTriggerPrice ?: error("조건주문 요청 ${row.clientOrderId}의 두 번째 감시가가 없습니다"),
+            row.secondOrderPrice ?: error("조건주문 요청 ${row.clientOrderId}의 두 번째 주문 가격이 없습니다"),
             currency,
         )
     }

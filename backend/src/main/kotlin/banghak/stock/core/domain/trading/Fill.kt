@@ -6,7 +6,7 @@ import java.time.Instant
 
 /**
  * 체결.
- * 토스는 주문 1건에 체결 1행(평균가·총액·수수료·세금)만 주므로 주문 단위임.
+ * 토스는 주문 1건에 체결 1행(평균가·총액·수수료·세금)만 제공하므로 주문 단위임.
  */
 data class Fill(
     val brokerOrderId: String,

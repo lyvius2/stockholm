@@ -14,7 +14,7 @@ export function watchlistApi(client: Client) {
     renameGroup: (groupId: string, name: string) =>
       client.request<null>('PUT', groupPath(groupId), { name }),
     removeGroup: (groupId: string) => client.request<null>('DELETE', groupPath(groupId)),
-    /** groupId 가 없으면 첫 그룹(없으면 기본 그룹이 생김). */
+    /** groupId가 없으면 첫 그룹에 넣음(그룹이 하나도 없으면 기본 그룹이 생김). */
     addItem: (symbol: StreamSymbol, groupId?: string) =>
       client.request<ApiWatchlistItem>('POST', '/watchlist/items', {
         groupId: groupId ?? null,

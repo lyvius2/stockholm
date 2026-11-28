@@ -24,15 +24,15 @@ interface OrderModalProps {
   readonly symbol: StreamSymbol
   readonly side: OrderSide
   readonly ticket: ApiOrderTicket | null
-  /** 응답을 못 받았던 요청을 이어서 확인할 때. 같은 멱등 키만 씀. */
+  /** 응답을 받지 못했던 요청을 이어서 확인할 때 넘김. 같은 멱등 키만 사용함. */
   readonly resume?: PendingPlace | undefined
-  /** 결과를 모르는 조건주문을 이어서 확인할 때 조건주문 탭으로 엶. */
+  /** 결과를 모르는 조건주문을 이어서 확인할 때 조건주문 탭으로 열림. */
   readonly initialTab?: 'plain' | 'conditional' | undefined
   readonly onClose: () => void
   readonly onPlaced: (placement: ApiOrderPlacement) => void
 }
 
-/** 확인 창에 보일 내용. `notes` 는 가드레일이 사람의 확인을 요구한 노트(규칙: 사유). */
+/** 확인 창에 보일 내용. `notes`는 가드레일이 사람의 확인을 요구한 노트(규칙: 사유). */
 interface Confirmation {
   readonly request: ApiOrderRequest
   readonly notes: readonly string[]
@@ -49,17 +49,17 @@ const TIME_IN_FORCE_LABEL: Record<TimeInForce, string> = {
   CLS: '종가 지정가',
 }
 const STATE_LABEL: Record<ApiOrderPlacement['state'], string> = {
-  ACCEPTED: '접수됨',
+  ACCEPTED: '주문이 접수되었습니다',
   PENDING: '확인 중 — 결과를 조회하고 있습니다',
-  NEEDS_REVIEW: '사람 확인 필요 — 토스에서 주문 여부를 확인하세요',
+  NEEDS_REVIEW: '직접 확인이 필요합니다 — 토스 앱에서 주문이 들어갔는지 확인하세요',
 }
 
 /**
  * 주문 모달(F1).
  * 바깥은 흐리지 않고 테두리만 매수 빨강·매도 파랑으로 빛남.
- * "지정가" 는 입력 가격·수량으로 확인 창을 거치고, "현재가 즉시" 는 확인 없이 그 순간의 현재가 지정가로 냄.
- * 즉시 주문도 가드레일을 우회하지 못함: 데몬이 확인을 요구하면(428) 확인 창이 뜨고 같은 멱등 키로 다시 냄.
- * 보내는 중·결과 모름 요청은 모달 밖 store 에 남아 모달이 닫혀도 같은 키로만 확인함.
+ * "지정가"는 입력 가격·수량으로 확인 창을 거치고, "현재가 즉시"는 확인 없이 그 순간의 현재가를 지정가로 해 바로 주문함.
+ * 즉시 주문도 가드레일을 우회하지 못함: 데몬이 확인을 요구하면(428) 확인 창이 뜨고 같은 멱등 키로 다시 보냄.
+ * 보내는 중·결과 모름 요청은 모달 밖 store에 남아 모달이 닫혀도 같은 키로만 확인함.
  */
 export function OrderModal({
   symbol,
@@ -71,7 +71,7 @@ export function OrderModal({
   onPlaced,
 }: OrderModalProps) {
   const live = useLiveQuote(symbol)
-  // 일반 주문과 조건주문(F1 조건 주문 탭)은 같은 모달의 두 탭. 결과 모름을 이어서 확인할 때는 일반 탭
+  // 일반 주문과 조건주문(F1 조건 주문 탭)은 같은 모달의 두 탭임. 결과를 모르는 요청을 이어서 확인할 때는 일반 탭으로 열림
   const [tab, setTab] = useState<'plain' | 'conditional'>(initialTab)
   // 보내는 동안 탭을 바꾸면 폼이 내려가 멱등 키·전송 상태를 잃으므로 탭을 잠금
   const isSending = useIsSending()
@@ -86,7 +86,7 @@ export function OrderModal({
   const [result, setResult] = useState<ApiOrderPlacement | null>(null)
   // 보냈는데 응답을 받지 못한 요청. 새 주문을 막고 같은 멱등 키로만 다시 확인함
   const [unresolved, setUnresolved] = useState<ApiOrderRequest | null>(resume?.request ?? null)
-  // 멱등 키는 제출마다 한 번 만들고, 확인 창을 거쳐 다시 보낼 때도 같은 값을 씀
+  // 멱등 키는 제출마다 한 번 만들고, 확인 창을 거쳐 다시 보낼 때도 같은 값을 사용함
   const submissionKey = useRef<string | null>(resume?.request.clientOrderId ?? null)
 
   useEffect(() => {
@@ -116,7 +116,7 @@ export function OrderModal({
   }
 
   function validate(limitPrice: string | null): string | null {
-    if (limitPrice === null || limitPrice === '') return '가격이 없습니다'
+    if (limitPrice === null || limitPrice === '') return '가격을 입력하세요'
     if (!/^\d+(\.\d+)?$/.test(limitPrice)) return '가격은 숫자여야 합니다'
     if (!/^\d+$/.test(quantity.trim()) || /^0+$/.test(quantity.trim()))
       return '수량은 1주 이상 정수여야 합니다'
@@ -145,12 +145,12 @@ export function OrderModal({
         setUnresolved(request)
         setConfirmation(null)
         setError({
-          text: '응답을 받지 못했습니다. 주문이 접수됐을 수 있으니 같은 주문으로 결과를 확인하세요.',
+          text: '응답이 오지 않았습니다. 주문이 접수됐을 수 있으니 같은 내용으로 다시 보내 결과를 확인하세요.',
           isLocking: false,
         })
         return
       }
-      // 데몬이 답했으면 주문은 나가지 않은 것이라 결과 모름 상태를 풂
+      // 데몬이 답했으면 주문은 나가지 않은 것이므로 "결과를 알 수 없음" 상태를 해제함
       useOrderUiStore.getState().resolve(key)
       setUnresolved(null)
       if (e.status === 428 && e.code === 'ConfirmationRequiredException') {
@@ -173,30 +173,30 @@ export function OrderModal({
     }
   }
 
-  // 지정가: 입력값으로 확인 창
+  // 지정가: 입력값으로 확인 창을 띄움
   function submitLimit() {
     const limitPrice = price.trim() === '' ? currentPrice : price.trim()
     const problem = validate(limitPrice)
     if (problem !== null || limitPrice === null) {
-      setError({ text: problem ?? '가격이 없습니다', isLocking: false })
+      setError({ text: problem ?? '가격을 입력하세요', isLocking: false })
       return
     }
     setError(null)
     setConfirmation({ request: buildRequest(limitPrice), notes: [] })
   }
 
-  // 현재가 즉시: 확인 없이 그 순간의 현재가 지정가. 값이 지금 것인지 모르면 내지 않음
+  // 현재가 즉시: 확인 없이 그 순간의 현재가를 지정가로 주문함. 값이 지금 것인지 모르면 주문하지 않음
   function submitNow() {
     if (!live.isFresh) {
       setError({
-        text: '현재가가 지연돼 즉시 주문을 낼 수 없습니다. 지정가로 내세요.',
+        text: '현재가가 지연되어 즉시 주문을 낼 수 없습니다. 지정가로 주문하세요.',
         isLocking: false,
       })
       return
     }
     const problem = validate(currentPrice)
     if (problem !== null || currentPrice === null) {
-      setError({ text: problem ?? '현재가를 아직 받지 못했습니다', isLocking: false })
+      setError({ text: problem ?? '현재가가 아직 오지 않았습니다', isLocking: false })
       return
     }
     void place(buildRequest(currentPrice))
@@ -208,7 +208,7 @@ export function OrderModal({
     void place({ ...confirmation.request, confirmedRules: rules })
   }
 
-  // 입력이 바뀌면 이전 오류·확인 창은 무효. 결과를 모르는 요청이 없을 때만 새 멱등 키를 씀
+  // 입력이 바뀌면 이전 오류·확인 창은 무효. 결과를 모르는 요청이 없을 때만 새 멱등 키를 만듦
   function onInputChanged() {
     setError(null)
     setConfirmation(null)
@@ -270,8 +270,8 @@ export function OrderModal({
               inputMode="decimal"
               placeholder={
                 currentPrice === null
-                  ? '현재가 대기'
-                  : `비우면 현재가 ${formatDecimal(currentPrice)}`
+                  ? '현재가를 기다리는 중'
+                  : `비우면 현재가 ${formatDecimal(currentPrice)}에 주문합니다`
               }
               value={price}
               disabled={isInputLocked}

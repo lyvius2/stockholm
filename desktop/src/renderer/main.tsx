@@ -7,7 +7,7 @@ import './theme/scrollbar.css'
 import './theme/base.css'
 
 const container = document.getElementById('root')
-if (container === null) throw new Error('#root 요소가 없음')
+if (container === null) throw new Error('#root 요소가 없습니다')
 
 createRoot(container).render(
   <StrictMode>

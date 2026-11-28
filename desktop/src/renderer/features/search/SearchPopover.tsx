@@ -11,7 +11,7 @@ const INPUT_DEBOUNCE_MS = 150
 
 /**
  * 종목 검색 팝오버(F4).
- * 상단 바 종목명을 누르거나 ⌘K 로 열고, 이름·코드·초성으로 찾아 고르면 네 영역이 바뀜.
+ * 상단 바 종목명을 누르거나 ⌘K로 열고, 이름·코드·초성으로 찾아 고르면 네 영역이 바뀜.
  * Esc·바깥 클릭으로 닫힘.
  */
 export function SearchPopover({ onClose }: { readonly onClose: () => void }) {

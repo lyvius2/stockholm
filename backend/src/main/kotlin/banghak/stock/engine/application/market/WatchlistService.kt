@@ -25,8 +25,8 @@ import org.springframework.transaction.annotation.Transactional
 
 /**
  * 관심종목(F4).
- * 변경은 projection 과 동기화 이벤트를 같은 트랜잭션으로 남김.
- * 그룹 소유 검사를 모든 변경 앞에 두어 다른 사용자의 그룹 id 로는 아무것도 못 하게 함.
+ * 변경은 projection과 동기화 이벤트를 같은 트랜잭션으로 남김.
+ * 그룹 소유 검사를 모든 변경 앞에 두어 다른 사용자의 그룹 id로는 아무것도 못 하게 함.
  */
 @Service
 @Profile(RuntimeProfiles.ENGINE)
@@ -47,7 +47,7 @@ class WatchlistService(
     override fun createGroup(userId: UserId, deviceId: DeviceId, name: String): WatchlistGroup {
         val groups = watchlists.groups(userId)
         if (groups.size >= Watchlist.MAX_GROUPS)
-            throw InvalidValueException("그룹은 ${Watchlist.MAX_GROUPS}개까지")
+            throw InvalidValueException("그룹은 ${Watchlist.MAX_GROUPS}개까지 만들 수 있습니다")
         val group =
             WatchlistGroup(
                 groupId = ids.next().value,
@@ -86,7 +86,7 @@ class WatchlistService(
         groupId: String?,
         symbol: Symbol,
     ): WatchlistItem {
-        if (!stocks.isListed(symbol)) throw NotFoundException("상장 중인 종목이 아님: $symbol")
+        if (!stocks.isListed(symbol)) throw NotFoundException("상장 중인 종목이 아닙니다: $symbol")
         val group =
             if (groupId != null) ownedGroup(userId, groupId)
             else watchlists.groups(userId).firstOrNull() ?: createDefaultGroup(userId, deviceId)
@@ -97,7 +97,7 @@ class WatchlistService(
                 return it.copy(name = stocks.find(symbol)?.name)
             }
         if (existing.size >= Watchlist.MAX_ITEMS_PER_GROUP)
-            throw InvalidValueException("그룹당 종목은 ${Watchlist.MAX_ITEMS_PER_GROUP}개까지")
+            throw InvalidValueException("한 그룹에 종목은 ${Watchlist.MAX_ITEMS_PER_GROUP}개까지 담을 수 있습니다")
         val item =
             WatchlistItem(
                 groupId = group.groupId,
@@ -126,7 +126,8 @@ class WatchlistService(
         symbols: List<Symbol>,
     ) {
         ownedGroup(userId, groupId)
-        if (symbols.distinct().size != symbols.size) throw InvalidValueException("순서에 같은 종목이 겹침")
+        if (symbols.distinct().size != symbols.size)
+            throw InvalidValueException("순서에 같은 종목이 두 번 들어 있습니다")
         watchlists.reorderItems(userId, groupId, symbols)
         record(userId, deviceId, WatchlistReordered(groupId, symbols))
     }
@@ -136,7 +137,7 @@ class WatchlistService(
 
     private fun ownedGroup(userId: UserId, groupId: String): WatchlistGroup =
         watchlists.groups(userId).firstOrNull { it.groupId == groupId }
-            ?: throw NotFoundException("관심종목 그룹이 없음: $groupId")
+            ?: throw NotFoundException("관심종목 그룹을 찾을 수 없습니다: $groupId")
 
     private fun record(userId: UserId, deviceId: DeviceId, event: DomainEvent) {
         events.append(userId, deviceId, listOf(event), clock.instant())

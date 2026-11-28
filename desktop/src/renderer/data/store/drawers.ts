@@ -13,7 +13,7 @@ export const DRAWER_SIDE: Record<DrawerKind, DrawerSide> = {
 }
 
 interface DrawersState {
-  /** 열린 서랍. 나중에 연 것이 뒤에 옴(Esc 는 뒤에서부터 닫음). */
+  /** 열린 서랍. 나중에 연 것이 뒤에 놓임(Esc는 뒤에서부터 닫음). */
   readonly open: readonly DrawerKind[]
   /** 끄는 동안의 폭(%). 배치 계산도 이것을 먼저 봐야 경계가 포인터를 따라감. */
   readonly previewWidths: Readonly<Partial<Record<DrawerKind, number>>>

@@ -25,8 +25,8 @@ import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 /**
- * `protocol/schemas/events` 의 스키마와 코덱이 실제로 내는 JSON 이 어긋나지 않아야 함. 스키마가 있는 이벤트마다 표본을 두고, 표본이 없는 스키마는
- * 실패로 봄(스키마만 먼저 생기는 것을 막음).
+ * `protocol/schemas/events`의 스키마와 코덱이 실제로 내는 JSON이 어긋나지 않아야 함.
+ * 스키마가 있는 이벤트마다 표본을 두고, 표본이 없는 스키마는 실패로 처리함(스키마만 먼저 생기는 것을 막음).
  */
 class EventSchemaConformanceTest {
     private val codec = EventPayloadCodec()
@@ -59,7 +59,7 @@ class EventSchemaConformanceTest {
     @Test
     @DisplayName("이벤트 스키마마다 코덱 출력이 스키마를 통과함")
     fun codecOutputConformsToSchemas() {
-        // $id 의 https 주소를 로컬 폴더로 매핑해 $ref 를 네트워크 없이 풀게 함
+        // $id의 https 주소를 로컬 폴더로 매핑해 $ref를 네트워크 없이 해석하게 함
         val factory =
             JsonSchemaFactory.builder(
                     JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012)

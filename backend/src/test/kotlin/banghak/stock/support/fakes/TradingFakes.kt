@@ -63,7 +63,7 @@ import java.time.LocalDate
 
 /**
  * 주문을 실제로 내지 않는 증권사.
- * 접수 결과는 [placeResults] 에 차례로 넣은 값(접수 번호 또는 던질 예외)을 씀.
+ * 접수 결과는 [placeResults]에 차례로 넣은 값(접수 번호 또는 던질 예외)을 사용함.
  */
 class FakeTradingPort : TradingPort {
     val submissions = mutableListOf<OrderSubmission>()
@@ -228,7 +228,7 @@ class FakeMarketCalendar(private val days: Map<Market, TradingDay>) : MarketCale
 
 /**
  * 주문 기록.
- * 우리 주문(의도 포함)과 증권사가 알려 준 진행을 따로 둠.
+ * 우리 주문(의도 포함)과 증권사가 알려 준 진행 상태를 따로 보관함.
  */
 class MemoryBrokerOrderStore : BrokerOrderStorePort {
     val orders = mutableMapOf<String, BrokerOrder>()
@@ -293,7 +293,7 @@ class MemoryBrokerOrderStore : BrokerOrderStorePort {
         applied += record
     }
 
-    /** 화면 목록은 `listings` 에 넣어 둔 것을 그대로 돌려줌. */
+    /** 화면 목록은 `listings`에 넣은 것을 그대로 돌려줌. */
     val listings = mutableListOf<OrderListing>()
 
     override fun findOpen(userId: UserId): List<OrderListing> = listings.filter { it.status.isOpen }

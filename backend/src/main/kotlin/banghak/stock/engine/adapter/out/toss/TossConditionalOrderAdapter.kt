@@ -26,9 +26,9 @@ import org.springframework.stereotype.Component
 
 /**
  * 토스 조건주문 어댑터.
- * 등록·수정·취소는 재시도하지 않고, 결과를 모르면 OrderResultUnknownException 으로 올려 목록 조회로 확정하게 함.
- * 서킷은 일반 주문과 같은 토스 주문 경로를 씀(같은 서버·같은 장애).
- * fallback 은 value class(UserId) 인자 때문에 JVM 이름이 바뀌지 않도록 final + @JvmName 으로 둠.
+ * 등록·수정·취소는 재시도하지 않고, 결과를 모르면 OrderResultUnknownException으로 올려 목록 조회로 확정하게 함.
+ * 서킷은 일반 주문과 같은 토스 주문 경로를 공유함(같은 서버·같은 장애).
+ * fallback은 value class(UserId) 인자 때문에 JVM 이름이 바뀌지 않도록 final + @JvmName으로 선언함.
  */
 @Component
 @Profile(RuntimeProfiles.ENGINE)
@@ -214,7 +214,7 @@ class TossConditionalOrderAdapter(
 
     private inline fun <reified E : Enum<E>> enumOf(text: String, label: String): E =
         enumValues<E>().firstOrNull { it.name == text }
-            ?: throw BrokerUnavailableException("토스가 모르는 $label 값을 줌: $text")
+            ?: throw BrokerUnavailableException("토스가 알 수 없는 $label 값을 보냈습니다: $text")
 
     companion object {
         private const val PRICE_TRIGGER = "STOP"

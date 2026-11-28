@@ -66,8 +66,8 @@ class SetupService(
         verifierByKind[kind] ?: FormatCredentialVerifier(kind)
 
     /**
-     * 읽기만 함.
-     * 설치 행이 없으면 저장하지 않고 NOT_STARTED 로 봄(저장은 쓰기 메서드가 함).
+     * 읽기 전용임.
+     * 설치 행이 없으면 저장하지 않고 NOT_STARTED로 간주함(저장은 쓰기 메서드가 담당함).
      */
     @Transactional(readOnly = true)
     override fun progress(): SetupProgress {
@@ -88,7 +88,7 @@ class SetupService(
         val installation = installationOrNew()
         installation.setupState.requireExactly(SetupState.NOT_STARTED)
         if (users.count() >= UserAccount.MAX_USERS)
-            throw TooManyUsersException("사용자는 최대 ${UserAccount.MAX_USERS}명")
+            throw TooManyUsersException("사용자는 최대 ${UserAccount.MAX_USERS}명까지 등록할 수 있습니다")
         PasswordPolicy.validateDisplayName(command.displayName)
         PasswordPolicy.validate(command.password, command.passwordConfirmation)
         val now = clock.instant()
@@ -129,7 +129,7 @@ class SetupService(
         val now = clock.instant()
         val counter =
             totp.confirmEnrollment(admin.userId, code, now)
-                ?: throw TotpRejectedException("TOTP 코드가 맞지 않음")
+                ?: throw TotpRejectedException("TOTP 코드가 맞지 않습니다")
         users.save(admin.copy(totpEnrolledAt = now, totpLastCounter = counter, updatedAt = now))
         installations.save(installation.advance(SetupState.ADMIN_CREATED, now))
         audit.record(
@@ -161,7 +161,7 @@ class SetupService(
         fields: Map<String, SecretValue>,
     ): CredentialCheck {
         if (kind.scope != SecretScope.SHARED)
-            throw IllegalSetupTransitionException("$kind 는 공유 키가 아님")
+            throw IllegalSetupTransitionException("${kind}는 공유 키가 아닙니다")
         val installation = installationOrNew()
         installation.setupState.requireAtLeast(SetupState.ADMIN_CREATED)
         requireNotComplete(installation)
@@ -173,7 +173,7 @@ class SetupService(
         installation.setupState.requireExactly(SetupState.ADMIN_CREATED)
         val current = progress()
         if (!current.canFinishSharedKeys)
-            throw IllegalSetupTransitionException("LLM 1개 이상과 DART 키가 검증되어야 함")
+            throw IllegalSetupTransitionException("LLM 키 하나 이상과 DART 키가 검증되어야 다음으로 넘어갈 수 있습니다")
         val now = clock.instant()
         installations.save(
             installation.advance(SetupState.SHARED_KEYS_DONE, now).copy(llmPreset = preset)
@@ -203,9 +203,9 @@ class SetupService(
         val installation = installationOrNew()
         installation.setupState.requireExactly(SetupState.SHARED_KEYS_DONE)
         if (decision == TossDecision.NONE)
-            throw IllegalSetupTransitionException("등록 또는 나중에 중 하나를 골라야 함")
+            throw IllegalSetupTransitionException("지금 등록과 나중에 중 하나를 골라야 합니다")
         if (decision == TossDecision.REGISTERED && !progress().hasVerifiedToss)
-            throw IllegalSetupTransitionException("토스 키가 검증되어야 등록으로 진행할 수 있음")
+            throw IllegalSetupTransitionException("토스 키가 검증되어야 등록으로 넘어갈 수 있습니다")
         val admin = adminOf(installation)
         val now = clock.instant()
         users.save(admin.copy(tossKeyDecision = decision, updatedAt = now))
@@ -278,12 +278,12 @@ class SetupService(
 
     private fun requireNotComplete(installation: Installation) {
         if (installation.setupState.isComplete)
-            throw IllegalSetupTransitionException("마법사가 이미 끝남. 키 변경은 설정 화면에서 함")
+            throw IllegalSetupTransitionException("마법사가 이미 끝났습니다. 키는 설정 화면에서 바꾸세요")
     }
 
     private fun adminOf(installation: Installation): UserAccount =
         installation.adminUserId?.let(users::findById)
-            ?: throw IllegalSetupTransitionException("admin 계정이 아직 없음")
+            ?: throw IllegalSetupTransitionException("admin 계정이 아직 없습니다")
 
     private fun installationOrNew(): Installation =
         installations.load() ?: newInstallation().also(installations::save)

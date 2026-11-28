@@ -91,13 +91,13 @@ interface Scene {
 /**
  * Lightweight Charts 래퍼(F3).
  * 간단 모드는 종가 선 하나(구간 최고·최저 표시, 현재가 점선), 자세한 모드는 캔들 + 이동평균 4개 + 아래 칸 거래량.
- * REST 응답이 바뀌면 setData 로 전부, 스트림 진행 봉만 바뀌면 끝 봉부터 update 로 그려 체결마다 다시 그리지 않음.
+ * REST 응답이 바뀌면 setData로 전부, 스트림 진행 봉만 바뀌면 끝 봉부터 update로 그려 체결마다 다시 그리지 않음.
  * 라이선스(Apache-2.0)의 링크 조건은 라이브러리 기본 로고(attributionLogo)로, 귀속 문구는 차트 헤더와 NOTICE 파일로 지킴.
  */
 export function PriceChart({ symbol, resolution, chart, bars, isDetailed }: PriceChartProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const sceneRef = useRef<Scene | null>(null)
-  // 무엇을 그렸는지: 장면 키, 그린 REST 응답, 마지막 봉 시각. REST 가 바뀌면 전부, 스트림만 바뀌면 끝 봉만 그림
+  // 무엇을 그렸는지: 장면 키, 그린 REST 응답, 마지막 봉 시각. REST가 바뀌면 전부, 스트림만 바뀌면 끝 봉만 그림
   const drawnRef = useRef<{ key: string; chart: ApiChart | null; lastTime: number }>({
     key: '',
     chart: null,
@@ -130,7 +130,7 @@ export function PriceChart({ symbol, resolution, chart, bars, isDetailed }: Pric
     if (isNewScene || drawn.chart !== chart) {
       // REST 응답이 새로 왔으면 과거 봉·이동평균이 보정됐을 수 있어 전부 다시 그림
       setAll(scene, chart, bars, market, palette)
-      // 확대·이동은 사용자의 것이라 장면이 새로 생겼을 때만 전체 구간에 맞춤
+      // 확대·이동은 사용자가 조작한 상태이므로 장면이 새로 생겼을 때만 전체 구간이 보이게 조정함
       if (isNewScene) scene.chart.timeScale().fitContent()
     } else {
       updateFrom(scene, bars, market, drawn.lastTime, palette)
@@ -263,7 +263,7 @@ function setAll(
   scene.volumeAverage?.setData(toLineData(toAverageLine(bars, chart.volumeAverage, market)))
 }
 
-/** 스트림만 바뀐 경우: 마지막으로 그린 봉부터 끝까지 update 로 올림(같은 시각은 고치고 새 시각은 붙음). */
+/** 스트림만 바뀌었을 때: 마지막으로 그린 봉부터 끝까지 update로 반영함(같은 시각은 고치고 새 시각은 덧붙임). */
 function updateFrom(
   scene: Scene,
   bars: readonly ApiChartBar[],

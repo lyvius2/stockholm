@@ -58,7 +58,7 @@ import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 /**
- * 토스 시세·달력 어댑터를 WireMock 과 학습 테스트 픽스처로 검증함.
+ * 토스 시세·달력 어댑터를 WireMock과 학습 테스트 픽스처로 검증함.
  * 실제 토스로는 요청이 나가지 않음.
  */
 class TossMarketAdaptersTest {
@@ -209,7 +209,7 @@ class TossMarketAdaptersTest {
 
         marketData.candlePage(samsung, CandleInterval.MINUTE_1, first.nextBefore, 3)
 
-        // 픽스처의 nextBefore 는 19:57(종료 시각) = 19:56 에 시작한 봉
+        // 픽스처의 nextBefore는 19:57(종료 시각) = 19:56에 시작한 봉
         server.verify(
             getRequestedFor(urlPathEqualTo("/api/v1/candles"))
                 .withQueryParam("before", equalTo("2026-09-23T19:57:00+09:00"))

@@ -73,7 +73,7 @@ function harness(session: () => Promise<Record<string, string> | null> = async (
   return { stream, sockets, scheduler, batches, states }
 }
 
-// 헤더 Promise 가 풀리고 소켓이 열릴 때까지 마이크로태스크를 모두 비움
+// 헤더 Promise가 풀리고 소켓이 열릴 때까지 마이크로태스크를 모두 비움
 const settle = (): Promise<void> => new Promise((resolve) => setImmediate(resolve))
 
 function lastSocket(sockets: FakeSocket[]): FakeSocket {
@@ -82,7 +82,7 @@ function lastSocket(sockets: FakeSocket[]): FakeSocket {
   return socket
 }
 
-/** main 의 스트림 클라이언트가 토큰을 붙여 붙고, 끊기면 물러나며 다시 붙어 마지막 선언을 되풀이하는지. */
+/** main의 스트림 클라이언트가 토큰을 붙여 연결하고, 끊기면 물러난 뒤 다시 붙어 마지막 선언을 되풀이하는지 확인함. */
 describe('DaemonStream', () => {
   it('세션이 없으면 연결하지 않고 닫힘 상태로 둠', async () => {
     const { stream, sockets, states } = harness(async () => null)

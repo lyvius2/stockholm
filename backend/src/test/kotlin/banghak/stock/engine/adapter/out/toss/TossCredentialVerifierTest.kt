@@ -129,9 +129,9 @@ class TossCredentialVerifierTest {
         stubAccounts(500, "{}")
         assertThat(verify()).isInstanceOf(CredentialCheck.Unreachable::class.java)
 
-        // 결과 필드가 없는 200 은 빈 계좌 목록과 달리 키 거부가 아님
+        // 결과 필드가 없는 200은 빈 계좌 목록과 달리 키 거부가 아님
         stubAccounts(200, "{}")
-        assertThat((verify() as CredentialCheck.Unreachable).reason).contains("결과가 없음")
+        assertThat((verify() as CredentialCheck.Unreachable).reason).contains("결과가 없습니다")
     }
 
     @Test

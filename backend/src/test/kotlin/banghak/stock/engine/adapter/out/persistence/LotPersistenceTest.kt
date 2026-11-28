@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.jdbc.core.JdbcTemplate
 
-/** lot·소진 기록·체결 대기열·원장이 SQLite 에 설계대로 남음. */
+/** lot·소진 기록·체결 대기열·원장이 SQLite에 설계대로 남음. */
 class LotPersistenceTest : EngineDatabaseTest() {
     @Autowired private lateinit var lots: LotStorePort
     @Autowired private lateinit var fills: FillQueuePort

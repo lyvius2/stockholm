@@ -10,13 +10,13 @@ import banghak.stock.core.domain.identity.UserId
 
 /**
  * 본인 계정(`/me`).
- * 본인 세션만 부름.
+ * 본인 세션에서만 부를 수 있음.
  */
 interface AccountUseCase {
     fun me(principal: Principal): UserSummary
 
     /**
-     * 표시 이름·이메일·Slack 수신 계정·로그아웃 시 자동화 정지.
+     * 표시 이름·이메일·Slack 수신 계정·로그아웃 시 자동화 정지 설정을 바꿈.
      *
      * @throws banghak.stock.core.domain.error.InvalidValueException 이름이 규칙에 어긋나거나 다른 사용자가 쓰는 이름이면
      * 발생함
@@ -27,7 +27,7 @@ interface AccountUseCase {
     fun changePassword(principal: Principal, command: ChangePasswordCommand)
 
     /**
-     * 현재 TOTP 코드 확인 → 새 대기 시드.
+     * 현재 TOTP 코드를 확인한 뒤 새 대기 시드를 만듦.
      * 옛 시드는 [confirmTotpReenrollment] 전까지 유효함.
      */
     fun startTotpReenrollment(principal: Principal, currentCode: String): TotpEnrollment
@@ -35,7 +35,7 @@ interface AccountUseCase {
     fun confirmTotpReenrollment(principal: Principal, newCode: String)
 
     /**
-     * step-up 필요.
+     * step-up이 필요함.
      * 옛 코드는 전부 무효가 되고 새 8개는 이 응답에만 있음.
      */
     fun reissueRecoveryCodes(principal: Principal): List<String>
@@ -54,7 +54,7 @@ class ChangePasswordCommand(
  * 사용자 설정이라 동기화 대상임.
  */
 interface NotificationPreferencesUseCase {
-    /** 설정이 없으면 설계 기본값. */
+    /** 설정이 없으면 설계 기본값을 돌려줌. */
     fun notificationPreferences(userId: UserId): NotificationPreferences
 
     fun saveNotificationPreferences(

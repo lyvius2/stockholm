@@ -14,7 +14,7 @@ import retrofit2.http.Tag
  * 토스 주문 엔드포인트.
  * 주문 경로(`orders`, 조건주문 `conditional-orders` 포함)를 선언한 곳은 이 인터페이스 하나뿐이어야 함(경계 테스트).
  * 이 클라이언트는 OkHttp 자동 재시도를 끈 전용 클라이언트로 만듦.
- * 끊긴 연결에서 POST 가 조용히 다시 가지 않게 함.
+ * 끊긴 연결에서 POST가 조용히 다시 가지 않게 함.
  */
 interface TossOrderClient {
     @POST("api/v1/orders")

@@ -8,7 +8,7 @@ import java.time.Instant
 
 /**
  * 조건주문 요청 기록(`conditional_submission`).
- * 보내기 전에 남겨 데몬이 다시 떠도 결과 확인을 이어 감.
+ * 보내기 전에 기록해 두므로 데몬이 다시 떠도 결과 확인을 이어서 할 수 있음.
  * 모든 조회는 사용자 범위 안에서만 동작함.
  */
 interface ConditionalSubmissionStorePort {

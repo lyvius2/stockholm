@@ -4,14 +4,14 @@ import type { StreamServerMessage } from '../renderer/generated/stream-server-me
 import { DAEMON_BASE_URL } from './daemon'
 import { timerScheduler, type Scheduler } from './timers'
 
-/** 데몬 로컬 WebSocket 주소. REST 와 같은 포트의 `/ws` 하나. */
+/** 데몬 로컬 WebSocket 주소. REST와 같은 포트의 `/ws` 하나임. */
 export const DAEMON_STREAM_URL = `${DAEMON_BASE_URL.replace(/^http/, 'ws')}/ws`
 
 // 끊기면 1초부터 두 배씩 늘려 10초까지 기다린 뒤 다시 붙음
 const FIRST_RETRY_MS = 1_000
 const MAX_RETRY_MS = 10_000
 
-/** 소켓 중 쓰는 부분만. 실제는 Node 의 WebSocket, 테스트는 가짜. */
+/** 소켓 가운데 실제로 쓰는 부분만 추린 타입. 실제 실행에서는 Node의 WebSocket, 테스트에서는 가짜 소켓임. */
 export interface StreamSocket {
   send(text: string): void
   close(): void
@@ -22,20 +22,20 @@ export interface StreamSocket {
 
 export type SocketFactory = (url: string, headers: Record<string, string>) => StreamSocket
 
-/** 받은 묶음과 연결 상태가 가는 곳(렌더러 창들). */
+/** 받은 묶음과 연결 상태를 전달받는 곳(렌더러 창들). */
 export interface StreamSink {
   messages(messages: StreamServerMessage[]): void
   state(state: StreamConnectionState): void
 }
 
 /**
- * 데몬 `/ws` 의 유일한 클라이언트.
- * 로컬 토큰과 세션 토큰은 main 에만 있으므로 연결도 main 이 맺고, 렌더러는 선언과 수신만 IPC 로 함.
+ * 데몬 `/ws`의 유일한 클라이언트.
+ * 로컬 토큰과 세션 토큰은 main에만 있으므로 연결도 main이 맺고, 렌더러는 IPC로 선언과 수신만 함.
  * 끊기면 세션이 있는 동안 물러나기(backoff)로 다시 붙고, 붙을 때마다 마지막 선언을 다시 보냄.
  */
 export class DaemonStream {
   private socket: StreamSocket | null = null
-  // 헤더를 읽는 동안 또 선언이 와도 연결은 하나만 열도록 진행 중인 시도를 붙들어 둠
+  // 헤더를 읽는 동안 선언이 더 와도 연결은 하나만 열리도록 진행 중인 시도를 붙들어 유지함
   private connecting: Promise<void> | null = null
   private declared: StreamSymbol[] = []
   private isWanted = false
@@ -85,10 +85,10 @@ export class DaemonStream {
   }
 
   private async connect(): Promise<void> {
-    // 헤더(토큰 파일)를 읽는 동안도 연결 중으로 보여 화면이 바로 알게 함
+    // 헤더(토큰 파일)를 읽는 동안에도 연결 중 상태로 표시해 화면이 바로 알 수 있게 함
     this.setState('connecting')
     const headers = await this.headers()
-    // 세션이 없으면 데몬이 401 로 거부하므로 시도하지 않음. 로그인하면 화면이 다시 선언함
+    // 세션이 없으면 데몬이 401로 거부하므로 시도하지 않음. 로그인하면 화면이 다시 선언함
     if (headers === null || !this.isWanted) {
       this.setState('closed')
       return
@@ -136,7 +136,7 @@ export class DaemonStream {
   }
 }
 
-// 데몬은 묶음을 배열로 보냄. 배열이 아니거나 JSON 이 아니면 버림
+// 데몬은 묶음을 배열로 보냄. 배열이 아니거나 JSON이 아니면 버림
 function parseBatch(text: string): StreamServerMessage[] {
   try {
     const parsed: unknown = JSON.parse(text)
@@ -146,7 +146,7 @@ function parseBatch(text: string): StreamServerMessage[] {
   }
 }
 
-// Node 의 WebSocket 은 WHATWG 모양이지만 두 번째 인자로 헤더를 받음(undici 확장)
+// Node의 WebSocket은 WHATWG 모양이지만 두 번째 인자로 헤더를 받음(undici 확장)
 function connectNodeSocket(url: string, headers: Record<string, string>): StreamSocket {
   const socket = new WebSocket(url, { headers })
   return {

@@ -28,7 +28,7 @@ import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Service
 
 /**
- * 화면 연결들이 보는 종목을 합쳐 증권사에 구독하고, 받은 시세를 종목별 최신값으로 모았다가 묶어 밈.
+ * 화면 연결들이 보는 종목을 합쳐 증권사에 구독하고, 받은 시세를 종목별 최신값으로 모았다가 묶어 보냄.
  * 시세는 유실 허용 채널이라 중간값은 버리고 최신값만 보냄.
  * 공용 시세는 admin 연결로 받으며, 연결당 구독 한도 안에서 먼저 선언한 화면의 종목이 우선임.
  * 한도 밖이거나 증권사가 거절한 종목은 그 화면에 연결 상태 메시지로 알림.
@@ -67,7 +67,7 @@ class MarketStreamService(
     }
 
     // 최신값을 먼저 적고 바뀜 표시를 남김.
-    // flush 는 표시를 지운 뒤 최신값을 읽으므로 그 사이에 온 값도 이번이나 다음 묶음에 반드시 들어감
+    // flush는 표시를 지운 뒤 최신값을 읽으므로 그 사이에 온 값도 이번이나 다음 묶음에 반드시 들어감
     override fun onTrade(tick: TradeTick) {
         latestQuotes[tick.symbol] = Quote(tick.symbol, tick.price, tick.at)
         changed += tick.symbol
@@ -135,7 +135,7 @@ class MarketStreamService(
         val wanted = watches.values.flatten().distinct()
         val symbols = wanted.take(MAX_STREAM_SYMBOLS)
         if (symbols.size < wanted.size)
-            log.warn("화면이 보는 종목이 구독 한도를 넘어 먼저 선언한 {}개만 받음", MAX_STREAM_SYMBOLS)
+            log.warn("화면이 보는 종목이 구독 한도를 넘어 먼저 선언한 {}개만 받는다", MAX_STREAM_SYMBOLS)
         declared = symbols.toSet()
         val topics = symbols.flatMap { listOf(FeedTopic.Trades(it), FeedTopic.OrderBooks(it)) }
         if (topics.isEmpty()) subscriptions.release(admin, FeedDemand.MARKET_STREAM)

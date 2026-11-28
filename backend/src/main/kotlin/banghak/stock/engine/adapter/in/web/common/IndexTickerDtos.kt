@@ -8,7 +8,7 @@ import java.time.Instant
 
 /**
  * 상단 바 지수 티커.
- * 스트림(`indexTicker`)과 REST(`GET /market/index-ticker`)가 같은 모양을 씀.
+ * 스트림(`indexTicker`)과 REST(`GET /market/index-ticker`)가 같은 모양을 사용함.
  */
 data class IndexTickerDto(
     val market: String,

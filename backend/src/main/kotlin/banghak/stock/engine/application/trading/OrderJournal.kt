@@ -111,7 +111,7 @@ class OrderJournal(
         append(record.deviceId, record.submission, OrderResultUnknown(record.clientOrderId, reason))
     }
 
-    /** 증권사가 받지 않았거나([SubmissionState.REJECTED]) 닿기 전에 실패함([SubmissionState.NOT_SENT]). */
+    /** 증권사가 거부했거나([SubmissionState.REJECTED]) 요청이 닿기 전에 실패한 것([SubmissionState.NOT_SENT])을 기록함. */
     @Transactional
     fun recordRejected(record: SubmissionRecord, state: SubmissionState, reason: String) {
         submissions.markResolved(
@@ -161,7 +161,7 @@ class OrderJournal(
 
     // 새로 체결된 몫은 같은 트랜잭션에서 대기열에 넣어 lot 처리가 실패해도 잃지 않음.
     // 증분은 이미 넣은 요약과의 차이라, 금액이 늦게 채워진 체결도 금액이 생긴 뒤 빠짐없이 들어감.
-    // 처음 보는 주문은 밖에서 낸 것이라 수동 출처임
+    // 처음 보는 주문은 Stockholm 밖에서 낸 것이므로 수동 출처로 기록함
     private fun enqueueNewFill(
         userId: UserId,
         before: RecordedOrder?,
@@ -173,7 +173,7 @@ class OrderJournal(
             FillIncrement.between(userId, queued, record, before?.origin ?: OrderOrigin.MANUAL, now)
         if (increment == null) {
             if (record.filledQuantity.isGreaterThan(queued.quantity))
-                log.warn("체결 금액이 아직 없어 lot 반영을 다음 기록까지 미룸")
+                log.warn("체결 금액이 아직 없어 lot 반영을 다음 기록까지 미룬다")
             return
         }
         fills.enqueue(increment, now)

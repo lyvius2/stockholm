@@ -32,7 +32,7 @@ export function StepUpGate({
   const [, setTick] = useState(0)
   const remaining = steppedUpAt === null ? 0 : STEP_UP_VALIDITY_MS - (now() - steppedUpAt)
   const isFresh = remaining > 0
-  // 만료 순간에 다시 그려 TOTP 입력으로 돌아감(렌더 때만 계산하면 모달을 오래 열어 둔 뒤 돌아오지 못함)
+  // 만료 순간에 다시 그려 TOTP 입력으로 돌아감(렌더 때만 계산하면 모달을 오래 열어 놓은 뒤에는 돌아오지 못함)
   useEffect(() => {
     if (!isFresh) return undefined
     const timer = setTimeout(() => setTick((t) => t + 1), remaining)

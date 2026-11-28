@@ -8,7 +8,7 @@ interface StockState {
   /** 네 영역이 보고 있는 종목. 로그인 직후 시작 종목 규칙이 채움. */
   readonly current: StreamSymbol | null
   readonly summary: ApiStockSummary | null
-  /** 시작 종목을 고른 사유. 첫 진입 토스트에만 쓰고 지움. */
+  /** 시작 종목을 고른 사유. 첫 진입 토스트에만 사용하고 지움. */
   readonly startReason: StartReason | null
   select(symbol: StreamSymbol): void
   setSummary(summary: ApiStockSummary | null): void

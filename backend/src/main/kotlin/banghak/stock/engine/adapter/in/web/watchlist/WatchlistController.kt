@@ -64,7 +64,7 @@ data class WatchlistResponse(
 
 data class WatchlistGroupRequest(val name: String = "")
 
-/** [groupId] 가 없으면 첫 그룹(없으면 기본 그룹을 만듦). */
+/** [groupId]가 없으면 첫 그룹(없으면 기본 그룹을 만듦). */
 data class WatchlistItemRequest(val groupId: String? = null, val symbol: SymbolDto = SymbolDto())
 
 data class WatchlistOrderRequest(val symbols: List<SymbolDto> = emptyList())

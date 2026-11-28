@@ -9,7 +9,7 @@ interface WizardUnlockProps {
   readonly onUnlocked: () => void
 }
 
-/** 앱을 껐다 켜서 마법사 세션이 없을 때 admin 비밀번호와 TOTP 로 다시 여는 카드. */
+/** 앱을 껐다 켜서 마법사 세션이 없을 때 admin 비밀번호와 TOTP로 다시 여는 카드. */
 export function WizardUnlock({ api, adminDisplayName, onUnlocked }: WizardUnlockProps) {
   const [password, setPassword] = useState('')
   const [code, setCode] = useState('')
@@ -29,7 +29,7 @@ export function WizardUnlock({ api, adminDisplayName, onUnlocked }: WizardUnlock
       setError(
         e instanceof ApiError && e.status === 401
           ? '비밀번호 또는 코드가 맞지 않습니다. 인증 앱의 다음 코드를 기다려 보세요.'
-          : '요청에 실패함',
+          : '요청을 처리하지 못했습니다',
       )
     } finally {
       setBusy(false)

@@ -21,7 +21,10 @@ class SetupController(private val setup: SetupWizardUseCase) {
     @GetMapping("/state")
     fun state(): SetupStateResponse = SetupStateResponse.from(setup.progress())
 
-    /** ② 화면의 키 종류 목록. 값·상태 없이 종류 메타만이라 마법사 세션 없이 열림. */
+    /**
+     * ② 화면의 키 종류 목록.
+     * 값·상태 없이 종류 메타만 담으므로 마법사 세션 없이 열림.
+     */
     @GetMapping("/catalog")
     fun catalog(): List<CredentialKindInfo> = CredentialKind.entries.map(CredentialKindInfo::from)
 
@@ -43,14 +46,14 @@ class SetupController(private val setup: SetupWizardUseCase) {
         }
     }
 
-    /** TOTP 확인이 끝나면 ②~④ 에 쓸 마법사 세션 토큰을 함께 돌려줌. */
+    /** TOTP 확인이 끝나면 ②~④에 쓸 마법사 세션 토큰을 함께 돌려줌. */
     @PostMapping("/admin/totp")
     fun confirmTotp(@RequestBody request: TotpCodeRequest): WizardSessionResponse {
         val progress = setup.confirmAdminTotp(request.code)
         return WizardSessionResponse(SetupStateResponse.from(progress), setup.issueWizardSession())
     }
 
-    /** 앱 재시작 등으로 마법사 세션이 없을 때 admin 비밀번호 + TOTP 로 다시 엶. */
+    /** 앱 재시작 등으로 마법사 세션이 없을 때 admin 비밀번호 + TOTP로 마법사 세션을 다시 시작함. */
     @PostMapping("/session")
     fun reopenSession(@RequestBody request: WizardSessionRequest): WizardSessionResponse {
         val password = request.password.toCharArray()

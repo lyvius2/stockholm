@@ -23,11 +23,11 @@ enum class PeriodUnit {
 
 /**
  * 조회 구간.
- * [toExclusive] 는 포함하지 않음.
+ * [toExclusive]는 포함하지 않음.
  */
 data class HistoryRange(val from: Instant, val toExclusive: Instant) {
     init {
-        if (!from.isBefore(toExclusive)) throw InvalidValueException("구간의 끝이 시작보다 늦어야 함")
+        if (!from.isBefore(toExclusive)) throw InvalidValueException("구간의 끝은 시작보다 늦어야 합니다")
     }
 
     fun contains(at: Instant): Boolean = !at.isBefore(from) && at.isBefore(toExclusive)
@@ -39,7 +39,7 @@ data class HistoryRange(val from: Instant, val toExclusive: Instant) {
  */
 data class HistoryDates(val fromDate: LocalDate, val toDate: LocalDate) {
     init {
-        if (fromDate.isAfter(toDate)) throw InvalidValueException("시작일이 종료일보다 늦음")
+        if (fromDate.isAfter(toDate)) throw InvalidValueException("시작일이 종료일보다 늦습니다")
     }
 
     fun rangeFor(market: Market): HistoryRange =
@@ -52,12 +52,12 @@ data class HistoryDates(val fromDate: LocalDate, val toDate: LocalDate) {
 /**
  * 매도 체결이 lot 하나를 소진한 기록의 읽기 모델(`lot_disposal` 한 행).
  * 실현손익의 원천은 이 행들이며 토스 값은 쓰지 않음.
- * [realizedKrw] 와 [fxPnlKrw] 는 매도 시 환율을 못 받았으면 null.
+ * [realizedKrw]와 [fxPnlKrw]는 매도 시점 환율을 받지 못했으면 null임.
  */
 data class RealizedTrade(
     /**
      * `lot_disposal` 행의 id.
-     * 한 매도가 여러 lot 을 소진하면 주문·종목·시각이 같아 이것만 유일함.
+     * 한 매도가 여러 lot을 소진하면 주문·종목·시각이 같으므로 이 값만 유일함.
      */
     val disposalId: String,
     val symbol: Symbol,
@@ -92,22 +92,22 @@ data class RealizedTrade(
 
     /**
      * 매입원가 대비 실현손익.
-     * 매입원가가 0 이면 null.
+     * 매입원가가 0이면 null임.
      */
     val returnRate: Percent?
         get() = if (buyAmount.amount.signum() == 0) null else realized.ratioTo(buyAmount)
 }
 
 /**
- * 묶음 하나의 열쇠.
+ * 묶음 하나를 가리키는 키.
  * 국내는 한국 시간, 미국은 미국 동부시간 날짜로 정함.
  */
 data class PeriodKey(val start: LocalDate, val label: String)
 
 object PeriodGrouping {
     /**
-     * [at] 이 [market] 의 날짜로 어느 묶음에 드는지.
-     * 직접 지정은 구간 전체가 한 묶음.
+     * [at]이 [market]의 날짜 기준으로 어느 묶음에 드는지.
+     * 직접 지정은 구간 전체가 한 묶음임.
      */
     fun keyOf(at: Instant, market: Market, unit: PeriodUnit, dates: HistoryDates): PeriodKey {
         val date = at.atZone(market.zone).toLocalDate()
@@ -154,7 +154,7 @@ data class MoneyTotals(val byCurrency: Map<Currency, Money>) {
 /**
  * 손익 탭의 요약(기간 전체 또는 묶음 하나).
  * 원화 합계는 환율을 모르는 거래가 하나라도 있으면 null("—").
- * [returnRate] 는 매입원가 통화가 하나일 때만(섞이면 null).
+ * [returnRate]는 매입원가 통화가 하나일 때만 계산함(섞이면 null).
  */
 data class RealizedSummary(
     val realized: MoneyTotals,
@@ -224,7 +224,7 @@ data class RealizedHistory(val summary: RealizedSummary, val groups: List<Realiz
     }
 }
 
-/** 매매내역 탭의 묶음: 체결된 주문을 lot 매칭 없이 그대로, 매수·매도 합과 함께. */
+/** 매매내역 탭의 묶음으로, 체결된 주문을 lot 매칭 없이 그대로 담고 매수·매도 합계를 함께 담음. */
 data class TradeGroup(
     val key: PeriodKey,
     val buyAmount: MoneyTotals,

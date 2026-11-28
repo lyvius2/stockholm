@@ -9,7 +9,7 @@ import okhttp3.Response
 /**
  * `http://` 요청은 접속 대상 주소가 루프백·사설·링크로컬 범위일 때만 허용함.
  * 로컬 Ollama·캐시 서버·테스트 스텁은 평문이지만, 인터넷 주소로 키가 평문에 실리는 일은 설정 실수라도 막음.
- * 호스트 이름은 실제로 풀어(`resolve`) 모든 주소가 로컬 범위인지 봄.
+ * 호스트 이름은 실제로 풀어(`resolve`) 모든 주소가 로컬 범위인지 확인함.
  * 풀리지 않는 이름도 거부함.
  */
 class CleartextGuard(private val resolve: (String) -> List<InetAddress> = ::resolveWithSystemDns) :
@@ -40,7 +40,7 @@ class CleartextGuard(private val resolve: (String) -> List<InetAddress> = ::reso
                 isIpv6UniqueLocal(address)
 
         // fc00::/7.
-        // `isSiteLocalAddress` 는 옛 fec0::/10 만 봄
+        // `isSiteLocalAddress`는 옛 fec0::/10만 확인함
         private fun isIpv6UniqueLocal(address: InetAddress): Boolean {
             val bytes = address.address
             return bytes.size == 16 && (bytes[0].toInt() and 0xFE) == 0xFC
@@ -51,4 +51,5 @@ class CleartextGuard(private val resolve: (String) -> List<InetAddress> = ::reso
     }
 }
 
-class CleartextNotAllowedException(host: String) : IOException("평문 HTTP 는 로컬 네트워크 주소에만 허용함: $host")
+class CleartextNotAllowedException(host: String) :
+    IOException("평문 HTTP는 로컬 네트워크 주소에만 쓸 수 있습니다: $host")

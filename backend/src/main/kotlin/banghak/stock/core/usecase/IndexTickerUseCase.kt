@@ -14,7 +14,7 @@ interface LookupIndexTickerUseCase {
     fun current(): IndexTicker
 }
 
-/** 5분마다 세트를 고르고 값을 새로 받아 화면에 밈. */
+/** 5분마다 지수 세트를 고르고 값을 새로 받아 화면에 밀어 보냄. */
 interface RefreshIndexTickerUseCase {
     fun refresh(): IndexTicker
 }

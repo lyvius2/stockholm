@@ -7,7 +7,7 @@ import banghak.stock.core.port.TradingPort
 
 /**
  * 종료 주문을 여러 쪽 읽은 결과.
- * [isTruncated] 면 쪽 수 상한에 걸려 뒤가 남았음.
+ * [isTruncated]면 쪽 수 상한에 걸려 뒤가 남아 있음.
  */
 internal data class ClosedOrders(val orders: List<BrokerOrderRecord>, val isTruncated: Boolean)
 

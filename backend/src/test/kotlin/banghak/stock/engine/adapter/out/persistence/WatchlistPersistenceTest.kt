@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.jdbc.core.JdbcTemplate
 
-/** 관심종목 표가 사용자의 그룹을 거쳐서만 읽히고, 다른 사용자는 그 그룹 id 로 아무것도 못 함. */
+/** 관심종목 표가 사용자의 그룹을 거쳐서만 읽히고, 다른 사용자는 그 그룹 id로 아무것도 못 함. */
 class WatchlistPersistenceTest : EngineDatabaseTest() {
     @Autowired private lateinit var store: WatchlistPort
     @Autowired private lateinit var engineWriteDataSource: HikariDataSource

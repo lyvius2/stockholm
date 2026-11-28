@@ -29,7 +29,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 
-/** 거래내역 API 가 조회 조건을 해석해 usecase 에 넘기고 스키마에 맞는 응답을 줌. */
+/** 거래내역 API가 조회 조건을 해석해 usecase에 넘기고 스키마에 맞는 응답을 돌려줌. */
 class HistoryApiTest {
     private val queries = mutableListOf<HistoryQuery>()
     private val range = HistoryDates(LocalDate.of(2026, 9, 1), LocalDate.of(2026, 9, 30))

@@ -1,6 +1,6 @@
 /**
  * 데몬이 주는 decimal 문자열의 표시용 포맷.
- * 금액을 number 로 바꾸지 않고 문자열만 다룸(계산은 데몬이 함).
+ * 금액을 number로 바꾸지 않고 문자열만 다룸(계산은 데몬이 함).
  */
 
 /** `-1234567.5` → `-1,234,567.5`. 숫자 꼴이 아니면 그대로 돌려줌. */
@@ -12,12 +12,12 @@ export function formatDecimal(text: string): string {
   return fraction === undefined ? `${sign}${grouped}` : `${sign}${grouped}.${fraction}`
 }
 
-/** 비율 문자열(`0.0036`)을 백분율 표기(`0.36%`)로. 소수 둘째 자리까지, 문자열 연산만. */
+/** 비율 문자열(`0.0036`)을 백분율 표기(`0.36%`)로 바꿈. 소수 둘째 자리까지 문자열 연산만으로 처리함. */
 export function formatPercentFromRatio(ratio: string, digits = 2): string {
   const match = /^(-?)(\d+)(?:\.(\d+))?$/.exec(ratio.trim())
   if (match === null) return ratio
   const [, sign, whole, fraction = ''] = match
-  // ×100 은 소수점을 두 칸 옮기는 것과 같음
+  // ×100은 소수점을 두 칸 옮기는 것과 같음
   const integerPart = `${whole}${fraction.slice(0, 2).padEnd(2, '0')}`.replace(/^0+(?=\d)/, '')
   const rounded = roundDigits(integerPart, fraction.slice(2), digits)
   return `${sign}${rounded}%`
@@ -29,7 +29,7 @@ export function formatMoney(amount: string, currency: string): string {
   return currency === 'USD' ? `$${formatted}` : `${formatted}원`
 }
 
-/** 부호 분류. 0 은 flat. */
+/** 부호 분류. 0은 flat. */
 export function signOf(text: string): 'up' | 'down' | 'flat' {
   const trimmed = text.trim()
   if (/^-?0*(\.0*)?$/.test(trimmed)) return 'flat'

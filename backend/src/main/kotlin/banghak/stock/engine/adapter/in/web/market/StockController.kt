@@ -54,7 +54,7 @@ class StockController(private val stocks: LookupStockUseCase) {
     fun find(@PathVariable market: String, @PathVariable code: String): StockSummaryResponse {
         val symbol = SymbolDto(market, code).toSymbol()
         return StockSummaryResponse.of(
-            stocks.find(symbol) ?: throw NotFoundException("상장 중인 종목이 아님: $symbol")
+            stocks.find(symbol) ?: throw NotFoundException("상장 중인 종목이 아닙니다: $symbol")
         )
     }
 }

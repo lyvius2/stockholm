@@ -12,7 +12,7 @@ import { AppModal } from '@renderer/layout/AppModal'
 
 /**
  * 조회 제한 모드의 토스 키 등록 모달(마법사 ③과 같은 안내, F19 4장).
- * 상단 배너·꺼진 영역·매수/매도 버튼이 모두 이 모달을 염.
+ * 상단 배너·꺼진 영역·매수/매도 버튼이 모두 이 모달로 이어짐.
  * 검증·저장은 데몬이 하고(step-up 필요), 성공하면 세션 요약을 다시 받아 제한이 풀리며 화면 데이터를 전부 다시 받음.
  */
 export function TossKeyModal({ user }: { readonly user: ApiUser }) {
@@ -27,7 +27,7 @@ export function TossKeyModal({ user }: { readonly user: ApiUser }) {
       .me()
       .catch(() => null)
     if (me === null) {
-      setError('키는 저장됐지만 세션 정보를 다시 받지 못했습니다. 다시 로그인하면 반영됩니다')
+      setError('키는 저장했지만 세션 정보를 다시 불러오지 못했습니다. 다시 로그인하면 반영됩니다')
       return
     }
     if (!useSessionStore.getState().applyIfCurrent(generation, me)) return

@@ -176,7 +176,7 @@ class IndexTickerServiceTest {
         val sp500 = open.quotes.first { it.code == IndexCode.SP500 }
         assertThat(sp500.proxy).isEqualTo("SPY")
         assertThat(sp500.change).isEqualByComparingTo("10.00")
-        // DJIA·NASDAQ 는 현재가가 없어 값이 비고 지연
+        // DJIA·NASDAQ는 현재가가 없어 값이 비고 지연
         assertThat(open.quotes.map { it.code }).containsExactly(IndexCode.SP500)
         assertThat(open.entries.first { it.code == IndexCode.DJIA }.state)
             .isEqualTo(IndexSourceState.DELAYED)

@@ -13,7 +13,10 @@ import banghak.stock.shared.config.RuntimeProfiles
 import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Component
 
-/** 저장된 값을 Keychain 에서 꺼내 검증기에 넘기고 곧바로 지움. 값은 이 클래스 밖으로 나가지 않음. */
+/**
+ * 저장된 값을 Keychain에서 꺼내 검증기에 넘기고 곧바로 지움.
+ * 값은 이 클래스 밖으로 나가지 않음.
+ */
 @Component
 @Profile(RuntimeProfiles.ENGINE)
 class StoredCredentialRechecker(
@@ -29,7 +32,7 @@ class StoredCredentialRechecker(
             val key =
                 if (userId == null) SecretKey.shared(kind.secretName(field))
                 else SecretKey.user(userId, kind.secretName(field))
-            fields[field] = reader.read(key) ?: return CredentialCheck.Rejected("저장된 키가 없음")
+            fields[field] = reader.read(key) ?: return CredentialCheck.Rejected("저장된 키가 없습니다")
         }
         return try {
             verifier.verify(fields)

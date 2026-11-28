@@ -97,7 +97,7 @@ object GuardrailFixtures {
         )
     }
 
-    /** 현재가·환율은 기본으로 판정 시각의 값을 씀. */
+    /** 현재가·환율은 따로 주지 않으면 판정 시각의 값을 사용함. */
     fun context(
         intent: OrderIntent,
         now: Instant,

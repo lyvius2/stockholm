@@ -14,7 +14,7 @@ import java.time.Instant
 /**
  * 보유 한 종목의 평가.
  * 금액은 그 종목의 거래 통화임.
- * [todayChange] 는 전일 종가 대비 오늘 변동이며 전일 종가를 모르면(신규 상장 등) 없음.
+ * [todayChange]는 전일 종가 대비 오늘 변동이며 전일 종가를 모르면(신규 상장 등) 없음.
  */
 data class HoldingValuation(
     val symbol: Symbol,
@@ -29,7 +29,7 @@ data class HoldingValuation(
 
 /**
  * 한 시장의 평가 합계(그 시장 통화).
- * [returnRate] 는 매수금액이 0이면 없음.
+ * [returnRate]는 매수금액이 0이면 없음.
  */
 data class MarketValuation(
     val market: Market,
@@ -46,7 +46,7 @@ data class MarketValuation(
 /**
  * 보유주식 평가금액 패널(F18)이 보는 값.
  * 전체(원화)는 국내 + 미국 × 환율이며, 미국 보유가 있는데 환율이 없으면 환산하지 않음(null).
- * [isDelayed] 가 true 면 현재가·환율·전일 종가 중 받지 못한 것이 있어 증권사 값이나 마지막 값을 썼음.
+ * [isDelayed]가 true면 현재가·환율·전일 종가 중 받지 못한 것이 있어 증권사 값이나 마지막 값을 썼다는 뜻임.
  */
 data class PortfolioValuation(
     val userId: UserId,
@@ -62,7 +62,7 @@ data class PortfolioValuation(
 
 /**
  * 증권사 보유와 현재가·전일 종가·환율로 평가를 계산함.
- * 현재가가 없는 종목은 증권사가 준 마지막 가격을 씀.
+ * 현재가가 없는 종목은 증권사가 알려 준 마지막 가격을 사용함.
  */
 object PortfolioValuator {
     fun valuate(
@@ -154,6 +154,6 @@ object PortfolioValuator {
 
     private fun requireUsdKrw(fx: ExchangeRate?) {
         if (fx != null && (fx.from != Currency.USD || fx.to != Currency.KRW))
-            throw InvalidValueException("평가 환산 환율은 USD→KRW 여야 함: ${fx.from}→${fx.to}")
+            throw InvalidValueException("평가 환산 환율은 USD→KRW여야 합니다: ${fx.from}→${fx.to}")
     }
 }

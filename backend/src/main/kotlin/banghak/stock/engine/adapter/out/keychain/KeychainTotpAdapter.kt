@@ -19,8 +19,9 @@ import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Component
 
 /**
- * TOTP 시드를 Keychain 에 두고 여기서만 읽음. 활성 시드 `TOTP_SEED`, 등록 중인 시드 `TOTP_SEED_PENDING`. 확인이 끝나야 활성으로
- * 승격함.
+ * TOTP 시드를 Keychain에 두고 여기서만 읽음.
+ * 활성 시드는 `TOTP_SEED`, 등록 중인 시드는 `TOTP_SEED_PENDING`임.
+ * 확인이 끝나야 활성으로 승격함.
  */
 @Component
 @Profile(RuntimeProfiles.ENGINE)

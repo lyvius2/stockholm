@@ -33,8 +33,8 @@ import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 
 /**
- * 로컬 토큰·SetupGate·마법사 API 를 HTTP 로 끝까지 돌림.
- * 비밀 저장소는 메모리 fake 로 바꿔 실제 Keychain 을 건드리지 않음.
+ * 로컬 토큰·SetupGate·마법사 API를 HTTP로 끝까지 돌림.
+ * 비밀 저장소는 메모리 fake로 바꿔 실제 Keychain을 건드리지 않음.
  * 순서가 있는 시나리오라 메서드 순서를 고정함.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -105,7 +105,7 @@ class SetupApiTest {
         assertThat(get("/setup/catalog").statusCode())
             .describedAs("카탈로그는 마법사 세션 없이도 열림")
             .isEqualTo(200)
-        // 앱 재시작을 흉내 냄: 받은 토큰을 버리고 비밀번호 + 다음 TOTP 코드로 마법사 세션을 다시 엶
+        // 앱 재시작을 흉내 내어 받은 토큰을 버리고, 비밀번호 + 다음 TOTP 코드로 마법사 세션을 다시 시작함
         wizardToken = null
         assertThat(
                 post("/setup/session", """{"password":"wrong-password-123","totpCode":"000000"}""")
@@ -126,7 +126,7 @@ class SetupApiTest {
             .contains("\"result\":\"OK\"")
         assertThat(post("/setup/keys/OPENAI", """{"fields":{"VALUE":"sk-$marker"}}""").body())
             .contains("\"result\":\"OK\"")
-        // 형식 검증기만 있는 종류로 거부 경로를 확인함(KRX 등은 WireMock 이 성공 응답을 줌)
+        // 형식 검증기만 있는 종류로 거부 경로를 확인함(KRX 등은 WireMock이 성공 응답을 돌려줌)
         assertThat(post("/setup/keys/SEC_CONTACT_EMAIL", """{"fields":{"VALUE":"x"}}""").body())
             .contains("\"result\":\"REJECTED\"")
         val state = get("/setup/state").body()

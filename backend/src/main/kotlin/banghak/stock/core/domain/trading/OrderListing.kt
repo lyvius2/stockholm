@@ -8,7 +8,7 @@ import java.time.Instant
 /**
  * 화면 목록용 주문 한 줄(3번 영역 미체결·오늘 체결 탭).
  * 로컬 기록(`broker_order`)의 사실만 담고 의도·트리거는 복원하지 않음.
- * 토스 앱에서 낸 주문도 들어오며 그때 [isPlacedByStockholm] 은 false.
+ * 토스 앱에서 낸 주문도 들어오며 그때 [isPlacedByStockholm]은 false임.
  */
 data class OrderListing(
     val brokerOrderId: String,
@@ -41,12 +41,12 @@ data class OrderListing(
     val tax: Money? = null,
 ) {
     init {
-        if (brokerOrderId.isBlank()) throw InvalidValueException("주문 번호가 비어 있음")
+        if (brokerOrderId.isBlank()) throw InvalidValueException("주문 번호가 비어 있습니다")
     }
 
     /**
      * 잔량.
-     * 금액 주문(수량 없음)은 0.
+     * 금액 주문(수량 없음)은 0임.
      */
     val remaining: Quantity
         get() = quantity?.minus(filledQuantity) ?: Quantity.ZERO
@@ -64,7 +64,7 @@ data class OrderListing(
 
     /**
      * 오늘 목록 분류·정렬에 쓰는 종료 시각.
-     * 증권사 시각이 없으면 수집 시각.
+     * 증권사 시각이 없으면 수집 시각을 사용함.
      */
     val closedOrUpdatedAt: Instant
         get() = closedAt ?: updatedAt

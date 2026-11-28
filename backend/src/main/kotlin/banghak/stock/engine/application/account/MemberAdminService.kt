@@ -37,7 +37,10 @@ import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
-/** 회원 관리. 모든 admin 동작은 admin 역할 + 5분 안 step-up 을 요구하고 감사 로그를 남김. */
+/**
+ * 회원 관리.
+ * 모든 admin 동작은 admin 역할 + 5분 안 step-up을 요구하고 감사 로그를 남김.
+ */
 @Service
 @Profile(RuntimeProfiles.ENGINE)
 @Transactional
@@ -64,7 +67,7 @@ class MemberAdminService(
         val now = clock.instant()
         val pending = registrationCodes.findUnused().count { it.isUsable(now) }
         if (users.count() + pending >= UserAccount.MAX_USERS)
-            throw TooManyUsersException("남은 자리가 없음(최대 ${UserAccount.MAX_USERS}명)")
+            throw TooManyUsersException("남은 자리가 없습니다(최대 ${UserAccount.MAX_USERS}명)")
         val code = tokens.newHumanCode()
         registrationCodes.save(
             RegistrationCode(
@@ -98,7 +101,7 @@ class MemberAdminService(
 
     override fun deleteTossCredential(admin: Principal, target: UserId) {
         requireAdmin(admin)
-        val account = users.findById(target) ?: throw InvalidValueException("사용자가 없음")
+        val account = users.findById(target) ?: throw InvalidValueException("사용자를 찾을 수 없습니다")
         val now = clock.instant()
         CredentialKind.TOSS.fields.forEach { field ->
             secrets.delete(SecretKey.user(target, CredentialKind.TOSS.secretName(field)))
@@ -119,10 +122,11 @@ class MemberAdminService(
 
     override fun transferAdmin(admin: Principal, target: UserId) {
         requireAdmin(admin)
-        val current = users.findById(admin.userId) ?: throw InvalidValueException("admin 계정이 없음")
-        val next = users.findById(target) ?: throw InvalidValueException("사용자가 없음")
+        val current =
+            users.findById(admin.userId) ?: throw InvalidValueException("admin 계정을 찾을 수 없습니다")
+        val next = users.findById(target) ?: throw InvalidValueException("사용자를 찾을 수 없습니다")
         if (next.status != UserStatus.ACTIVE || next.userId == current.userId)
-            throw InvalidValueException("활성 상태의 다른 사용자에게만 넘길 수 있음")
+            throw InvalidValueException("활성 상태인 다른 사용자에게만 넘길 수 있습니다")
         val now = clock.instant()
         users.save(next.copy(role = Role.ADMIN, updatedAt = now))
         users.save(current.copy(role = Role.MEMBER, updatedAt = now))
@@ -146,12 +150,12 @@ class MemberAdminService(
                 .filter { it.isUsable(now) }
                 .firstOrNull {
                     passwordHasher.matches(command.registrationCode.toCharArray(), it.codeHash)
-                } ?: throw RegistrationCodeInvalidException("등록 코드가 없거나 만료됨")
+                } ?: throw RegistrationCodeInvalidException("등록 코드가 없거나 만료되었습니다")
         if (users.count() >= UserAccount.MAX_USERS)
-            throw TooManyUsersException("사용자는 최대 ${UserAccount.MAX_USERS}명")
+            throw TooManyUsersException("사용자는 최대 ${UserAccount.MAX_USERS}명까지 등록할 수 있습니다")
         PasswordPolicy.validateDisplayName(command.displayName)
         if (users.findByDisplayName(command.displayName) != null)
-            throw InvalidValueException("이미 있는 표시 이름")
+            throw InvalidValueException("이미 쓰고 있는 표시 이름입니다")
         PasswordPolicy.validate(command.password, command.passwordConfirmation)
         val userId = UserId.from(ulids.next())
         users.save(
@@ -164,12 +168,12 @@ class MemberAdminService(
     }
 
     override fun confirmMemberTotp(userId: UserId, code: String) {
-        val account = users.findById(userId) ?: throw InvalidValueException("사용자가 없음")
-        if (account.isTotpEnrolled) throw InvalidValueException("이미 등록됨")
+        val account = users.findById(userId) ?: throw InvalidValueException("사용자를 찾을 수 없습니다")
+        if (account.isTotpEnrolled) throw InvalidValueException("TOTP가 이미 등록되어 있습니다")
         val now = clock.instant()
         val counter =
             totp.confirmEnrollment(userId, code, now)
-                ?: throw TotpRejectedException("TOTP 코드가 맞지 않음")
+                ?: throw TotpRejectedException("TOTP 코드가 맞지 않습니다")
         users.save(account.copy(totpEnrolledAt = now, totpLastCounter = counter, updatedAt = now))
     }
 
@@ -180,8 +184,8 @@ class MemberAdminService(
         action: AuditAction,
     ) {
         requireAdmin(admin)
-        if (target == admin.userId) throw ForbiddenException("자기 자신은 정지·해제할 수 없음")
-        val account = users.findById(target) ?: throw InvalidValueException("사용자가 없음")
+        if (target == admin.userId) throw ForbiddenException("자기 자신은 정지하거나 해제할 수 없습니다")
+        val account = users.findById(target) ?: throw InvalidValueException("사용자를 찾을 수 없습니다")
         val now = clock.instant()
         users.save(account.copy(status = status, updatedAt = now))
         audit.record(
@@ -190,9 +194,9 @@ class MemberAdminService(
     }
 
     private fun requireAdmin(principal: Principal) {
-        if (!principal.isAdmin) throw ForbiddenException("admin 만 할 수 있음")
+        if (!principal.isAdmin) throw ForbiddenException("admin만 할 수 있습니다")
         if (!principal.session.hasFreshStepUp(clock.instant()))
-            throw ForbiddenException("step-up 인증이 필요함")
+            throw ForbiddenException("step-up 인증이 필요합니다")
     }
 
     private fun newMember(userId: UserId, displayName: String, passwordHash: String, now: Instant) =

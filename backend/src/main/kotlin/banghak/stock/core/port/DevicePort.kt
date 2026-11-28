@@ -18,5 +18,5 @@ interface DevicePort {
      * 여러 디바이스(8단계)에서는 lease 보유 디바이스로 바꿀 것.
      */
     fun localDevice(): DeviceId =
-        findAll().firstOrNull { it.revokedAt == null }?.deviceId ?: error("이 설치의 디바이스가 등록되지 않음")
+        findAll().firstOrNull { it.revokedAt == null }?.deviceId ?: error("이 설치에 등록된 디바이스가 없습니다")
 }

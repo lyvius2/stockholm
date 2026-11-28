@@ -10,7 +10,7 @@ import java.time.Instant
 
 /**
  * 로그인 직후 네 영역에 띄울 종목(F19).
- * 후보마다 외부 조회는 2초 안에 답이 없으면 포기하고 다음으로 감.
+ * 후보마다 외부 조회가 2초 안에 답하지 않으면 포기하고 다음 후보로 넘어감.
  */
 interface LookupStartStockUseCase {
     /** 항상 값을 돌려줌(마지막 후보는 상수). */
@@ -29,6 +29,6 @@ interface RecordLastViewedStockUseCase {
 interface LookupUserSettingsUseCase {
     fun lastViewedStock(userId: UserId): LastViewedStock?
 
-    /** 설정이 없으면 국내. */
+    /** 설정이 없으면 국내 시장을 돌려줌. */
     fun defaultMarket(userId: UserId): Market
 }

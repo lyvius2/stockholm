@@ -52,7 +52,7 @@ class JpaWatchlistStore(
             )
             return
         }
-        // 다른 사용자의 그룹 id 면 손대지 않음
+        // 다른 사용자의 그룹 id면 손대지 않음
         if (row.userId != userId.value) return
         row.name = group.name
         row.sortOrder = group.sortOrder

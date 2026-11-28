@@ -1,4 +1,4 @@
-/** ISO-8601 UTC 순간을 한국 시간 표기로. 계산 없이 표시만 함. */
+/** ISO-8601 UTC 시각을 한국 시간 표기로 바꿈. 계산 없이 표시만 함. */
 
 export function dateLabel(iso: string): string {
   return new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'medium' }).format(
@@ -6,7 +6,7 @@ export function dateLabel(iso: string): string {
   )
 }
 
-/** `10/13 09:12` 꼴. 조회 시각처럼 짧게 보일 때 씀. 로케일 구두점에 기대지 않고 부분을 직접 이음. */
+/** `10/13 09:12` 꼴. 조회 시각처럼 짧게 표시할 때 사용함. 로케일 구두점에 기대지 않고 부분을 직접 이어 붙임. */
 export function shortDateTimeLabel(iso: string): string {
   const parts = new Intl.DateTimeFormat('ko-KR', {
     timeZone: 'Asia/Seoul',

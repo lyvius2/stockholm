@@ -103,7 +103,7 @@ describe('MoversDrawer', () => {
     expect(rows[0]?.textContent).toContain('확인 필요')
     expect(rows[0]?.textContent).toContain('+4.21%')
     expect(rows[1]?.textContent).toContain('↑3')
-    // 경고 조회 자체가 실패한 행(flags null)도 모름을 드러냄
+    // 경고 조회 자체가 실패한 행(flags null)도 값을 모른다는 사실을 드러냄
     expect(rows[1]?.textContent).toContain('확인 필요')
 
     const losers = screen.getByRole('list', { name: '🇰🇷 국내 급락' })

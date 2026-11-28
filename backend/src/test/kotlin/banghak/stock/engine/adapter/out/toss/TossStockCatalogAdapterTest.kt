@@ -39,7 +39,7 @@ import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 /**
- * 토스 종목 정보 어댑터를 WireMock 과 학습 테스트 픽스처로 검증함.
+ * 토스 종목 정보 어댑터를 WireMock과 학습 테스트 픽스처로 검증함.
  * 실제 토스로는 요청이 나가지 않음.
  */
 class TossStockCatalogAdapterTest {

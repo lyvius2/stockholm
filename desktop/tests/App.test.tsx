@@ -27,7 +27,7 @@ describe('App 진입 분기', () => {
   it('데몬에 닿지 못하면 기동 중 안내를 보임', async () => {
     installBridge(() => status(500), false)
     renderApp(<App />)
-    expect(await screen.findByText('데몬 기동 중…')).toBeDefined()
+    expect(await screen.findByText('데몬을 시작하는 중…')).toBeDefined()
   })
 
   it('마법사가 끝나지 않았으면 마법사 ① 을 보임', async () => {

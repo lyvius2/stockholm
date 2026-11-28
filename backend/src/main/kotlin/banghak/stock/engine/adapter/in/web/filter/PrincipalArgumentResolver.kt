@@ -27,7 +27,7 @@ class PrincipalArgumentResolver : HandlerMethodArgumentResolver, WebMvcConfigure
     ): Any {
         val request =
             webRequest.getNativeRequest(HttpServletRequest::class.java)
-                ?: throw IllegalStateException("HTTP 요청이 아님")
+                ?: throw IllegalStateException("HTTP 요청이 아닙니다")
         return SessionAuth.principalOf(request)
     }
 

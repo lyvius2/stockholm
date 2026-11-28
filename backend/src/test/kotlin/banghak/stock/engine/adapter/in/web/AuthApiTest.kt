@@ -33,7 +33,7 @@ import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 
 /**
- * 마법사를 끝낸 설치에서 로그인 → 본인 API → step-up → admin API → 구성원 가입까지 HTTP 로 돌림.
+ * 마법사를 끝낸 설치에서 로그인 → 본인 API → step-up → admin API → 구성원 가입까지 HTTP로 돌림.
  * TOTP 코드는 메모리 저장소의 시드로 직접 계산함(시드는 응답에 없음).
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -44,7 +44,7 @@ class AuthApiTest {
     class FakeSecrets {
         @Bean @Primary fun memorySecretStore(): MemorySecretStore = MemorySecretStore()
 
-        // TOTP 는 같은 30초 구간의 코드를 두 번 받지 않으므로, 단계 사이에 시계를 앞으로 돌림
+        // TOTP는 같은 30초 구간의 코드를 두 번 받지 않으므로, 단계 사이에 시계를 앞으로 돌림
         @Bean @Primary fun mutableClock(): MutableClock = MutableClock(Instant.now())
     }
 

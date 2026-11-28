@@ -6,7 +6,7 @@ import java.time.Instant
 
 /**
  * 로그인 모달·회원 관리 표가 보는 사용자 요약.
- * 비밀·키 값 없음.
+ * 비밀값·키 값은 담지 않음.
  */
 data class UserSummary(
     val userId: UserId,
@@ -24,7 +24,7 @@ data class UserSummary(
 
 /**
  * 회원정보 변경(F21 기본 탭·보안 탭).
- * 이메일·Slack 수신 계정은 비우면 null 로 저장함.
+ * 이메일·Slack 수신 계정은 비우면 null로 저장함.
  */
 data class ProfileUpdate(
     val displayName: String,
@@ -39,7 +39,7 @@ data class ProfileUpdate(
         PasswordPolicy.validateDisplayName(displayName)
         val normalized = normalizedEmail
         if (normalized != null && !EMAIL.matches(normalized))
-            throw banghak.stock.core.domain.error.InvalidValueException("이메일 모양이 아님")
+            throw banghak.stock.core.domain.error.InvalidValueException("이메일 형식이 아닙니다")
     }
 
     val normalizedSlackUserId: String?

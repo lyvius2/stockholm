@@ -53,7 +53,7 @@ class KrxCredentialVerifierTest {
         )
         assertThat((verify() as CredentialCheck.Ok).detail).containsEntry("rowCount", "1")
         respond(200, """{"OutBlock_1":[]}""")
-        assertThat((verify() as CredentialCheck.Unreachable).reason).contains("자료가 없음")
+        assertThat((verify() as CredentialCheck.Unreachable).reason).contains("자료를 돌려주지 않았습니다")
         respond(401)
         assertThat(verify()).isInstanceOf(CredentialCheck.Rejected::class.java)
     }

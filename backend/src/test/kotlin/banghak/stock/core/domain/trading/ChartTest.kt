@@ -35,7 +35,7 @@ class ChartTest {
         @Test
         @DisplayName("주는 월요일, 월은 1일, 년은 1월 1일(한국 시간)에 시작함")
         fun calendarBuckets() {
-            // 2026-09-30 은 수요일
+            // 2026-09-30은 수요일
             val day = kst("2026-09-30T00:00:00")
 
             assertThat(ChartResolution.DAY.bucketStart(day)).isEqualTo(day)
@@ -85,7 +85,7 @@ class ChartTest {
             assertThat(bars.single().open).isEqualTo(TradingFixtures.usd("100.00"))
             assertThat(bars.single().close).isEqualTo(TradingFixtures.usd("101.00"))
             assertThat(bars.single().volume).isEqualTo(Quantity.of(905))
-            // 30분봉은 09:30 이 묶음 경계라 섞이지 않음
+            // 30분봉은 09:30이 묶음 경계라 섞이지 않음
             assertThat(CandleRollup.rollUp(listOf(preMarket, regular), ChartResolution.MINUTE_30))
                 .hasSize(2)
         }

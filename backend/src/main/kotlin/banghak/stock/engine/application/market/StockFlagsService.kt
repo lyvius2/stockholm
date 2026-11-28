@@ -49,7 +49,7 @@ class StockFlagsService(
         else null
 
     companion object {
-        // VI 는 토스에 수 초 안에 반영되므로 짧게 둠
+        // VI는 토스에 수 초 안에 반영되므로 TTL을 짧게 잡음
         private val FLAGS_TTL: Duration = Duration.ofSeconds(10)
     }
 }

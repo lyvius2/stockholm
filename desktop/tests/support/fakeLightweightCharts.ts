@@ -1,6 +1,6 @@
 import { vi } from 'vitest'
 
-/** 테스트에서 캔버스 없이 라이브러리 호출만 기록하는 가짜. `vi.mock('lightweight-charts', fakeLightweightCharts)` 로 씀. */
+/** 테스트에서 캔버스 없이 라이브러리 호출만 기록하는 가짜. `vi.mock('lightweight-charts', fakeLightweightCharts)`로 사용함. */
 export interface FakeSeries {
   readonly kind: string
   readonly setData: ReturnType<typeof vi.fn>

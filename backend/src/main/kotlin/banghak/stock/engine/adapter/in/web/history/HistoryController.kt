@@ -28,7 +28,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 
-/** 통화별 합계는 통화 코드를 키로. */
+/** 통화별 합계는 통화 코드를 키로 삼음. */
 typealias MoneyTotalsDto = Map<String, MoneyDto>
 
 fun MoneyTotals.toDto(): MoneyTotalsDto =
@@ -224,7 +224,8 @@ class HistoryController(private val history: LookupTradeHistoryUseCase) {
 
     @GetMapping("/capital-gains")
     fun capitalGains(principal: Principal, @RequestParam year: Int): CapitalGainsResponse {
-        if (year !in MIN_YEAR..MAX_YEAR) throw InvalidValueException("연도가 범위 밖: $year")
+        if (year !in MIN_YEAR..MAX_YEAR)
+            throw InvalidValueException("연도는 $MIN_YEAR~$MAX_YEAR 사이여야 합니다: $year")
         return CapitalGainsResponse.of(history.capitalGains(principal.userId, year))
     }
 

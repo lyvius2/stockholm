@@ -12,7 +12,7 @@ export function adminApi(client: Client) {
   const credential = (kind: string) => `/admin/credentials/${encodeURIComponent(kind)}`
   return {
     members: () => client.request<ApiUser[]>('GET', '/admin/members'),
-    /** 코드는 이 응답에만 있고 24시간·1회용. */
+    /** 코드는 이 응답에만 있고 24시간 동안 1회만 유효함. */
     issueRegistrationCode: () =>
       client.request<{ code: string }>('POST', '/admin/members/registration-codes', {}),
     suspend: (userId: string) => client.request<null>('POST', `${member(userId)}/suspend`, {}),

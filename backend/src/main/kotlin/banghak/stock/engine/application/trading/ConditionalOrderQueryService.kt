@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service
 
 /**
  * 조건주문 목록은 토스가 원본이라 저장하지 않고 그 자리에서 읽음.
- * 토스 앱에서 등록한 조건주문도 함께 보임.
+ * 토스 앱에서 등록한 조건주문도 함께 표시됨.
  */
 @Service
 @Profile(RuntimeProfiles.ENGINE)

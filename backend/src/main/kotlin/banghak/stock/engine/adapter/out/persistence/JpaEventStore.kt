@@ -16,8 +16,9 @@ import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 
 /**
- * SQLite `event_log` 위의 `EventStore`. append 는 쓰기 트랜잭션 하나 안에서 seq 를 이어 붙임. SQLite 쓰기 연결이 하나뿐이라 seq
- * 경합이 없음.
+ * SQLite `event_log` 위의 `EventStore`.
+ * append는 쓰기 트랜잭션 하나 안에서 seq를 이어 붙임.
+ * SQLite 쓰기 연결이 하나뿐이라 seq 경합이 없음.
  */
 @Component
 @Profile(RuntimeProfiles.ENGINE)

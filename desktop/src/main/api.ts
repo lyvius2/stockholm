@@ -8,7 +8,7 @@ const LOCAL_TOKEN_HEADER = 'X-Stockholm-Local-Token'
 const LOCAL_TOKEN_FILE = 'local-token'
 const HTTP_UNAUTHORIZED = 401
 
-/** 토큰이 실려 오는 경로. main 이 보관하고 렌더러에는 넘기지 않음. */
+/** 토큰이 실려 오는 경로. main이 보관하고 렌더러에는 넘기지 않음. */
 const TOKEN_BEARING_PATHS: ReadonlyMap<string, 'session' | 'wizard'> = new Map([
   ['/session/login', 'session'],
   ['/setup/admin/totp', 'wizard'],
@@ -16,7 +16,7 @@ const TOKEN_BEARING_PATHS: ReadonlyMap<string, 'session' | 'wizard'> = new Map([
 ])
 
 /**
- * 401 이어도 세션이 살아 있는 경우: 로그인·step-up 에서 비밀번호나 TOTP 가 거부된 것.
+ * 401이어도 세션이 살아 있는 예외 코드: 로그인·step-up에서 비밀번호나 TOTP가 거부된 것임.
  * 그 밖의 401(세션 필터·로컬 토큰 필터·SessionInvalidException)은 세션이 끝난 것임.
  */
 const CREDENTIAL_REJECTED_CODES: ReadonlySet<string> = new Set([
@@ -31,8 +31,8 @@ interface TokenBearingBody {
 }
 
 /**
- * 데몬 로컬 API 의 대리인. 로컬 토큰 파일과 세션 토큰은 여기에만 있음.
- * 렌더러는 IPC 로 요청만 보내고 응답에서 토큰은 걷어 낸 채 받음.
+ * 데몬 로컬 API의 대리인. 로컬 토큰 파일과 세션 토큰은 여기에만 있음.
+ * 렌더러는 IPC로 요청만 보내고, 응답은 토큰을 걷어 낸 뒤에 받음.
  * 세션이 끝나면(로그아웃·만료·401) 듣는 쪽에 알려 스트림과 화면이 함께 닫히게 함.
  */
 export class DaemonApi {
@@ -56,7 +56,7 @@ export class DaemonApi {
     this.endSession()
   }
 
-  /** 세션이 끝날 때(로그아웃·만료·비우기) 알림. 로컬 WebSocket 이 이것을 듣고 연결을 닫음. */
+  /** 세션이 끝날 때(로그아웃·만료·비우기) 알림. 로컬 WebSocket이 이것을 듣고 연결을 닫음. */
   onSessionEnded(listener: () => void): void {
     this.sessionEndedListeners.push(listener)
   }
@@ -114,8 +114,8 @@ export class DaemonApi {
     return rest
   }
 
-  // 세션은 로그인 시각부터 고정 길이라 만료 시각에 맞춰 스스로 끝냄.
-  // 열린 WebSocket 은 데몬이 세션을 다시 확인하지 않으므로 이 타이머가 아니면 만료 뒤에도 남음
+  // 세션은 로그인 시각부터 길이가 고정되어 있으므로 만료 시각에 맞춰 스스로 끝냄.
+  // 열린 WebSocket은 데몬이 세션을 다시 확인하지 않으므로 이 타이머가 아니면 만료 뒤에도 남음
   private scheduleExpiry(expiresAt: unknown): void {
     this.cancelExpiry?.()
     this.cancelExpiry = null
@@ -144,7 +144,7 @@ export class DaemonApi {
     return this.localToken
   }
 
-  /** 데몬이 다시 뜨면 토큰 파일이 바뀌므로 잊음. */
+  /** 데몬이 다시 뜨면 토큰 파일이 바뀌므로 읽어 둔 토큰을 버림. */
   forgetLocalToken(): void {
     this.localToken = null
   }

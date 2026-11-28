@@ -13,7 +13,11 @@ import tools.jackson.databind.module.SimpleModule
 import tools.jackson.databind.ser.std.StdSerializer
 import tools.jackson.module.kotlin.KotlinModule
 
-/** 이벤트 payload ↔ JSON. 이벤트 종류는 `type`(클래스 이름)으로 고르므로 JSON 안에 타입 정보를 넣지 않음. 금액은 문자열로 적어 자릿수를 보존함. */
+/**
+ * 이벤트 payload ↔ JSON.
+ * 이벤트 종류는 `type`(클래스 이름)으로 고르므로 JSON 안에 타입 정보를 넣지 않음.
+ * 금액은 문자열로 적어 자릿수를 보존함.
+ */
 @Component
 class EventPayloadCodec {
     private val mapper: JsonMapper =
@@ -35,17 +39,20 @@ class EventPayloadCodec {
 
     private val typesByName: Map<String, KClass<out DomainEvent>> =
         DomainEvent::class.sealedSubclasses.associateBy {
-            it.simpleName ?: error("이벤트 클래스에 이름이 없음")
+            it.simpleName ?: error("이벤트 클래스에 이름이 없습니다")
         }
 
     fun encode(event: DomainEvent): String = mapper.writeValueAsString(event)
 
-    /** 스키마 검증 등 JSON 자체를 다룰 때 씀. Jackson 3 트리와 Jackson 2 트리는 호환되지 않아 문자열을 다시 읽음. */
+    /**
+     * 스키마 검증 등 JSON 자체를 다룰 때 사용함.
+     * Jackson 3 트리와 Jackson 2 트리는 호환되지 않으므로 문자열을 다시 읽음.
+     */
     fun readTree(json: String): com.fasterxml.jackson.databind.JsonNode =
         com.fasterxml.jackson.databind.ObjectMapper().readTree(json)
 
     fun decode(type: String, json: String): DomainEvent {
-        val kClass = typesByName[type] ?: throw IllegalArgumentException("알 수 없는 이벤트 종류: $type")
+        val kClass = typesByName[type] ?: throw IllegalArgumentException("알 수 없는 이벤트 종류입니다: $type")
         return mapper.readValue(json, kClass.java)
     }
 
@@ -60,7 +67,10 @@ class EventPayloadCodec {
     }
 
     companion object {
-        /** payload 스키마 버전. 필드를 호환되지 않게 바꾸면 올리고 구버전 읽기 경로를 둠. */
+        /**
+         * payload 스키마 버전.
+         * 필드를 호환되지 않게 바꾸면 버전을 올리고 구버전 읽기 경로를 따로 마련함.
+         */
         const val CURRENT_VERSION = 1
     }
 }

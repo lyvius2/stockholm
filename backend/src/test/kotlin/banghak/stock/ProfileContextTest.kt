@@ -45,7 +45,7 @@ class ProfileContextTest {
         assertThatThrownBy { start().close() }
             .rootCause()
             .isInstanceOf(IllegalStateException::class.java)
-            .hasMessageContaining("실행 프로필이 없음")
+            .hasMessageContaining("실행 프로필이 없습니다")
     }
 
     private fun start(vararg profiles: String): ConfigurableApplicationContext =

@@ -47,7 +47,7 @@ data class PanelViewDto(
 
 /**
  * 평가금액·거래내역 패널 설정(F18·F20).
- * 세션 사용자의 것만 읽고 씀.
+ * 세션 사용자의 것만 읽고 저장함.
  */
 @RestController
 @RequestMapping("/session")

@@ -41,17 +41,17 @@ class PendingSubmissionResolver(
     private fun resolve(record: SubmissionRecord) {
         val age = Duration.between(record.sentAt, clock.instant())
         val original = record.replacesBrokerOrderId
-        // 정정은 원주문 상태로 판정하므로 결과 모름이어도 토스가 처리할 시간을 줌
+        // 정정은 원주문 상태로 판정하므로 결과를 모르는 상태여도 토스가 처리할 시간을 두고 기다림
         if ((record.state == SubmissionState.SENDING || original != null) && age < IN_FLIGHT_GRACE)
             return
         if (age >= RESOLVE_WINDOW) {
-            giveUp(record, "${RESOLVE_WINDOW.toMinutes()}분 안에 결과를 확인하지 못함")
+            giveUp(record, "${RESOLVE_WINDOW.toMinutes()}분 안에 결과를 확인하지 못했습니다")
             return
         }
         try {
             if (original != null) resolveAmendment(record, original) else resolveNewOrder(record)
         } catch (e: DomainException) {
-            log.warn("주문 요청 확인용 조회 실패({}). 다음에 다시 확인함", e::class.simpleName)
+            log.warn("주문 요청 결과를 확인하는 조회에 실패했다({}). 다음에 다시 확인한다", e::class.simpleName)
         }
     }
 
@@ -66,15 +66,15 @@ class PendingSubmissionResolver(
                 journal.recordRejected(
                     record,
                     SubmissionState.REJECTED,
-                    "정정이 반영되지 않음(원주문이 그대로 열려 있음)",
+                    "정정이 반영되지 않았습니다(원주문이 그대로 열려 있습니다)",
                 )
             original.status == OrderStatus.REPLACED ->
-                giveUp(record, "정정은 반영됐으나 토스가 새 주문 번호를 알려 주지 않음")
+                giveUp(record, "정정은 반영됐지만 토스가 새 주문 번호를 알려 주지 않았습니다")
             else ->
                 journal.recordRejected(
                     record,
                     SubmissionState.REJECTED,
-                    "원주문이 이미 ${original.status} 라 정정되지 않음",
+                    "원주문이 이미 ${original.status} 상태라 정정되지 않았습니다",
                 )
         }
     }
@@ -92,7 +92,7 @@ class PendingSubmissionResolver(
             )
         val closed = trading.closedOrderPages(intent.userId, query, MAX_CLOSED_PAGES)
         if (closed.isTruncated) {
-            log.warn("주문 요청 확인: 종료 주문이 {}쪽을 넘어 이번에는 판정하지 않음", MAX_CLOSED_PAGES)
+            log.warn("주문 요청 결과 확인: 종료 주문이 {}쪽을 넘어 이번에는 판정하지 않는다", MAX_CLOSED_PAGES)
             return
         }
         val candidates = trading.openOrders(intent.userId, intent.market) + closed.orders
@@ -104,14 +104,14 @@ class PendingSubmissionResolver(
             is SubmissionMatcher.Match.Found ->
                 journal.recordAccepted(record, match.record.brokerOrderId)
             is SubmissionMatcher.Match.Ambiguous ->
-                giveUp(record, "맞는 주문이 여러 건임: ${match.brokerOrderIds.joinToString()}")
+                giveUp(record, "같은 내용의 주문이 여러 건입니다: ${match.brokerOrderIds.joinToString()}")
             SubmissionMatcher.Match.NotFound -> Unit
         }
     }
 
     private fun giveUp(record: SubmissionRecord, reason: String) {
-        journal.recordNeedsReview(record, "$reason. 토스에서 직접 확인할 것")
-        log.warn("주문 요청 하나의 결과를 확인하지 못함. 사람이 확인해야 함")
+        journal.recordNeedsReview(record, "$reason. 토스에서 직접 확인하세요")
+        log.warn("주문 요청 하나의 결과를 확인하지 못했다. 사람이 직접 확인해야 한다")
     }
 
     companion object {
@@ -123,7 +123,7 @@ class PendingSubmissionResolver(
         // 이 시간 안에 주문 목록에서 찾지 못하면 사람이 확인함
         private val RESOLVE_WINDOW: Duration = Duration.ofMinutes(5)
 
-        // 종료 주문은 한 쪽에 100건이라 하루 500건까지만 뒤짐
+        // 종료 주문은 한 쪽에 100건씩 오므로 하루 500건까지만 찾음
         private const val MAX_CLOSED_PAGES = 5
     }
 }

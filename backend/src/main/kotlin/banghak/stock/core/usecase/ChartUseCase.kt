@@ -8,7 +8,7 @@ import java.time.Instant
 
 /**
  * 차트 조회 조건.
- * [before] 가 null 이면 가장 최근 봉부터, 있으면 앞선 조회의 [Chart.nextBefore] 를 넘김.
+ * [before]가 null이면 가장 최근 봉부터 조회하고, 있으면 앞선 조회의 [Chart.nextBefore]를 넘김.
  */
 data class ChartQuery(
     val symbol: Symbol,
@@ -17,7 +17,8 @@ data class ChartQuery(
     val count: Int,
 ) {
     init {
-        if (count !in 1..MAX_BARS) throw InvalidValueException("차트 봉 수는 1~$MAX_BARS: $count")
+        if (count !in 1..MAX_BARS)
+            throw InvalidValueException("차트 봉 수는 1~${MAX_BARS}개 사이여야 합니다: $count")
     }
 
     companion object {

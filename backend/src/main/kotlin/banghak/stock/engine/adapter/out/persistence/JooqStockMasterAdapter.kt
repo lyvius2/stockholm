@@ -21,7 +21,7 @@ import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 
 /**
- * 종목 마스터를 jOOQ 일괄 upsert 로 저장함.
+ * 종목 마스터를 jOOQ 일괄 upsert로 저장함.
  * 토스가 채우지 않는 열(약명·업종·시총·출처 키)은 KRX·DART 보강이 채우므로 덮어쓰지 않음.
  */
 @Component
@@ -68,7 +68,7 @@ class JooqStockMasterAdapter(
             ?.let(::summaryOf)
 
     // 앞부분 일치를 먼저, 그 안에서는 이름 순.
-    // 검색어의 % _ 는 글자 그대로 봄
+    // 검색어의 % _는 글자 그대로 다룸
     @Transactional(readOnly = true)
     override fun search(query: StockQuery): List<StockSummary> {
         val text = DSL.escape(query.normalized, ESCAPE)

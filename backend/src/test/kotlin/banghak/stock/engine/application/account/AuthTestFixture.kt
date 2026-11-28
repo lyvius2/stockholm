@@ -27,7 +27,10 @@ import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
 
-/** 인증 서비스 테스트가 공유하는 fake 묶음과 표본 계정. 시계는 고정이고 [tick] 으로만 흐름. */
+/**
+ * 인증 서비스 테스트가 공유하는 fake 묶음과 표본 계정.
+ * 시계는 고정이고 [tick]으로만 흐름.
+ */
 class AuthTestFixture {
     var now: Instant = Instant.parse("2026-09-27T09:00:00Z")
         private set

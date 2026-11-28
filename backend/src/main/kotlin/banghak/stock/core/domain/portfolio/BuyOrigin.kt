@@ -22,7 +22,7 @@ enum class BuyOrigin {
                 OrderOrigin.MANUAL -> MANUAL
                 OrderOrigin.AI_RECOMMENDED -> AI_RECOMMENDED
                 OrderOrigin.AUTO_BUY -> AUTO_BUY
-                OrderOrigin.AUTO_SELL -> throw InvalidValueException("자동 매도 주문은 lot 을 만들지 않음")
+                OrderOrigin.AUTO_SELL -> throw InvalidValueException("자동 매도 주문은 lot을 만들지 않습니다")
             }
     }
 }

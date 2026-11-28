@@ -5,9 +5,9 @@ import banghak.stock.core.domain.trading.OrderIntent
 
 /**
  * 사람이 낸 주문 요청.
- * [clientOrderId] 는 화면이 제출 버튼을 누를 때 한 번 만든 값이며 같은 제출을 다시 보내도 같은 값임.
+ * [clientOrderId]는 화면이 제출 버튼을 누를 때 한 번 만든 값이며 같은 제출을 다시 보내도 같은 값임.
  * 이 값이 곧 토스 멱등 키이고, 같은 값의 두 번째 요청은 새 주문이 아니라 첫 요청의 결과를 돌려받음.
- * [confirmedRules] 는 확인 창에서 사람이 확인한 가드레일 노트의 규칙 이름임.
+ * [confirmedRules]는 확인 창에서 사람이 확인한 가드레일 노트의 규칙 이름임.
  */
 data class ManualOrderRequest(
     val clientOrderId: ClientOrderId,
@@ -27,14 +27,14 @@ sealed interface OrderPlacement {
         OrderPlacement
 
     /**
-     * 접수 여부를 모름(타임아웃 등).
+     * 접수됐는지 알 수 없음(타임아웃 등).
      * 증권사 주문 목록을 읽어 확인하는 동안 화면은 "확인 중"으로 잠금.
      */
     data class Pending(override val clientOrderId: ClientOrderId) : OrderPlacement
 
     /**
      * 정해진 시간 안에 확인하지 못함.
-     * 사람이 토스에서 주문 여부를 확인해야 함.
+     * 사람이 토스에서 주문이 들어갔는지 확인해야 함.
      */
     data class NeedsReview(override val clientOrderId: ClientOrderId) : OrderPlacement
 }

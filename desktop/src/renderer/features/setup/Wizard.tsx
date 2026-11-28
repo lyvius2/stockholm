@@ -25,12 +25,12 @@ function stepIndex(state: ApiSetupState['state']): number {
   }
 }
 
-/** 최초 구동 마법사. 어느 단계를 띄울지는 데몬의 SetupState 만 보고 정함. */
+/** 최초 구동 마법사. 어느 단계를 띄울지는 데몬의 SetupState만 보고 정함. */
 export function Wizard({ state }: { readonly state: ApiSetupState }) {
   const api = setupApi(localClient)
   const queryClient = useQueryClient()
   const catalog = useQuery({ queryKey: ['setup', 'catalog'], queryFn: api.catalog })
-  // ① 뒤 단계는 마법사 세션이 있어야 함. 앱을 껐다 켜면 main 의 토큰이 사라지므로 다시 연다
+  // ① 뒤 단계는 마법사 세션이 있어야 함. 앱을 껐다 켜면 main의 토큰이 사라지므로 다시 열어야 함
   const session = useQuery({
     queryKey: ['session', 'has'],
     queryFn: () => window.stockholm.session.hasSession(),
@@ -39,7 +39,7 @@ export function Wizard({ state }: { readonly state: ApiSetupState }) {
     void queryClient.invalidateQueries({ queryKey: ['setup', 'state'] })
     void queryClient.invalidateQueries({ queryKey: ['session', 'has'] })
   }
-  // 마법사 세션(1시간)이 만료되면 main 이 토큰을 잊고 데몬은 401 을 냄 → 세션 유무를 다시 물어 잠금 카드로 돌아감
+  // 마법사 세션(1시간)이 만료되면 main이 토큰을 버리고 데몬은 401을 돌려줌 → 세션이 있는지 다시 물어 잠금 카드로 돌아감
   useEffect(() => {
     const onUnauthorized = () =>
       void queryClient.invalidateQueries({ queryKey: ['session', 'has'] })

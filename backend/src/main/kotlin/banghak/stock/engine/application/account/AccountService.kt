@@ -54,7 +54,7 @@ class AccountService(
         val account = accountOf(principal)
         val taken = users.findByDisplayName(update.displayName)
         if (taken != null && taken.userId != account.userId)
-            throw InvalidValueException("다른 사용자가 쓰는 이름: ${update.displayName}")
+            throw InvalidValueException("다른 사용자가 이미 쓰는 이름입니다: ${update.displayName}")
         val now = clock.instant()
         val changed =
             account.copy(
@@ -65,7 +65,7 @@ class AccountService(
                 updatedAt = now,
             )
         users.save(changed)
-        // 값은 남기지 않고 무엇이 바뀌었는지만
+        // 값은 남기지 않고 무엇이 바뀌었는지만 기록함
         val fields =
             listOfNotNull(
                 "displayName".takeIf { account.displayName != changed.displayName },
@@ -90,7 +90,7 @@ class AccountService(
     override fun changePassword(principal: Principal, command: ChangePasswordCommand) {
         val account = accountOf(principal)
         if (!passwordHasher.matches(command.current, account.passwordHash))
-            throw AuthenticationFailedException("현재 비밀번호가 맞지 않음")
+            throw AuthenticationFailedException("현재 비밀번호가 맞지 않습니다")
         PasswordPolicy.validate(command.new, command.confirmation)
         val now = clock.instant()
         users.save(account.copy(passwordHash = passwordHasher.hash(command.new), updatedAt = now))
@@ -111,7 +111,7 @@ class AccountService(
         val now = clock.instant()
         val counter = totp.verify(account.userId, currentCode, now)
         if (counter == null || counter <= account.totpLastCounter)
-            throw TotpRejectedException("현재 TOTP 코드가 맞지 않음")
+            throw TotpRejectedException("현재 TOTP 코드가 맞지 않습니다")
         users.save(account.copy(totpLastCounter = counter, updatedAt = now))
         return totp.enroll(account.userId, account.displayName)
     }
@@ -121,7 +121,7 @@ class AccountService(
         val now = clock.instant()
         val counter =
             totp.confirmEnrollment(account.userId, newCode, now)
-                ?: throw TotpRejectedException("새 TOTP 코드가 맞지 않음")
+                ?: throw TotpRejectedException("새 TOTP 코드가 맞지 않습니다")
         users.save(account.copy(totpEnrolledAt = now, totpLastCounter = counter, updatedAt = now))
         audit.record(
             AuditEntry(
@@ -137,7 +137,7 @@ class AccountService(
 
     override fun reissueRecoveryCodes(principal: Principal): List<String> {
         val now = clock.instant()
-        if (!principal.session.hasFreshStepUp(now)) throw ForbiddenException("step-up 인증이 필요함")
+        if (!principal.session.hasFreshStepUp(now)) throw ForbiddenException("step-up 인증이 필요합니다")
         val account = accountOf(principal)
         val plain = List(RecoveryCode.COUNT) { tokens.newHumanCode() }
         recoveryCodes.replaceAll(
@@ -166,5 +166,5 @@ class AccountService(
     }
 
     private fun accountOf(principal: Principal): UserAccount =
-        users.findById(principal.userId) ?: throw AuthenticationFailedException("계정이 없음")
+        users.findById(principal.userId) ?: throw AuthenticationFailedException("계정을 찾을 수 없습니다")
 }

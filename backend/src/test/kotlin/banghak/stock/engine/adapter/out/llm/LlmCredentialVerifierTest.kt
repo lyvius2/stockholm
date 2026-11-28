@@ -20,7 +20,10 @@ import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 
-/** WireMock 으로 200/401/429/연결 실패를 흉내 내어 `CredentialCheck` 매핑을 확인함. 키가 헤더에만 실리는지도 봄. */
+/**
+ * WireMock으로 200/401/429/연결 실패를 흉내 내어 `CredentialCheck` 매핑을 확인함.
+ * 키가 헤더에만 실리는지도 확인함.
+ */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class LlmCredentialVerifierTest {
     private val server = WireMockServer(wireMockConfig().dynamicPort())
@@ -121,7 +124,7 @@ class LlmCredentialVerifierTest {
         val empty =
             verifier.verify(mapOf("VALUE" to SecretValue.of("http://127.0.0.1:${server.port()}")))
                 as CredentialCheck.Ok
-        assertThat(empty.detail["warning"]).isEqualTo("설치된 모델 없음")
+        assertThat(empty.detail["warning"]).isEqualTo("설치된 모델이 없습니다")
         assertThat(verifier.verify(mapOf("VALUE" to SecretValue.of("not a url"))))
             .isInstanceOf(CredentialCheck.Rejected::class.java)
         // 데몬이 요청을 보내는 주소이므로 계정·쿼리·경로가 붙은 주소는 받지 않음

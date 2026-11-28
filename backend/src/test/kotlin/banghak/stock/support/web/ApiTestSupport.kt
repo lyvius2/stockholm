@@ -28,8 +28,8 @@ import tools.jackson.databind.json.JsonMapper
 import tools.jackson.module.kotlin.KotlinModule
 
 /**
- * 컨트롤러를 Spring 컨텍스트 없이 HTTP 로 부르는 보조.
- * 세션은 고정 Principal, 오류는 ErrorAdvice, JSON 은 앱과 같이 Kotlin 모듈을 붙인 매퍼를 씀.
+ * 컨트롤러를 Spring 컨텍스트 없이 HTTP로 부르는 보조.
+ * 세션은 고정 Principal, 오류는 ErrorAdvice, JSON은 앱과 같이 Kotlin 모듈을 붙인 매퍼로 처리함.
  */
 object ApiTestSupport {
     val mapper: JsonMapper = JsonMapper.builder().addModule(KotlinModule.Builder().build()).build()
@@ -62,7 +62,7 @@ object ApiTestSupport {
 
     fun toJson(body: Any): String = mapper.writeValueAsString(body)
 
-    /** 응답 JSON 이 `protocol/schemas/api/<name>.schema.json` 을 통과하는지. */
+    /** 응답 JSON이 `protocol/schemas/api/<name>.schema.json`을 통과하는지 확인함. */
     fun assertConforms(json: String, schemaName: String) {
         val node = ObjectMapper().readTree(json)
         assertThat(schema(schemaName).validate(node)).describedAs(json).isEmpty()

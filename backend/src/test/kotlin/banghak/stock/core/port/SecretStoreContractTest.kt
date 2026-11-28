@@ -13,7 +13,10 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
-/** `SecretStorePort` 구현이 지켜야 할 계약. 메모리 fake 로 검증하고 Keychain 구현이 상속해 같은 계약을 돌림. */
+/**
+ * `SecretStorePort` 구현이 지켜야 할 계약.
+ * 메모리 fake로 검증하고, Keychain 구현이 상속해 같은 계약을 돌림.
+ */
 open class SecretStoreContractTest {
     protected open fun newStore(): SecretStorePort = MemorySecretStore()
 

@@ -75,7 +75,7 @@ class ConditionalSubmissionTest {
         fun singleIsUnverifiable() {
             val single = ConditionalFixtures.single(side = OrderSide.BUY)
             val request = ConditionalOrderSubmission(single, ClientOrderId("KEY-2"), false)
-            // 토스 응답에는 방향이 없어 앱에서 등록한 같은 가격·수량의 매도 SINGLE 과 구별되지 않음
+            // 토스 응답에는 방향이 없어 앱에서 등록한 같은 가격·수량의 매도 SINGLE과 구별되지 않음
             val sameShape = ConditionalFixtures.record(single, "APP-1")
 
             assertThat(

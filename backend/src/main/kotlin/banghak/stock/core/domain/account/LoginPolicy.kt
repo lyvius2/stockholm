@@ -3,7 +3,10 @@ package banghak.stock.core.domain.account
 import java.time.Duration
 import java.time.Instant
 
-/** 로그인 시도 제한. 5회 실패면 15분 잠금. */
+/**
+ * 로그인 시도 제한.
+ * 5회 실패하면 15분 동안 잠금.
+ */
 object LoginPolicy {
     const val MAX_FAILURES = 5
     val LOCK_DURATION: Duration = Duration.ofMinutes(15)

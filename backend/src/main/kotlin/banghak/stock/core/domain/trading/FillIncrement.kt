@@ -10,8 +10,8 @@ import java.time.Instant
 
 /**
  * 주문 하나에서 새로 체결된 몫.
- * 토스는 주문마다 누적 체결 요약만 주므로 이미 반영된 요약과의 차이로 구함.
- * lot 은 이 증분마다 하나씩 생기고, 매도 증분은 lot 을 선입선출로 소진함.
+ * 토스는 주문마다 누적 체결 요약만 제공하므로 이미 반영된 요약과의 차이로 구함.
+ * lot은 이 증분마다 하나씩 생기고, 매도 증분은 lot을 선입선출로 소진함.
  */
 data class FillIncrement(
     val userId: UserId,
@@ -26,10 +26,10 @@ data class FillIncrement(
     val executedAt: Instant,
 ) {
     init {
-        if (quantity.isZero) throw InvalidValueException("체결 증분 수량은 0보다 커야 함")
+        if (quantity.isZero) throw InvalidValueException("체결 증분 수량은 0보다 커야 합니다")
         val currency = symbol.market.currency
         if (listOf(amount, fee, tax).any { it.currency != currency })
-            throw InvalidValueException("$symbol 체결 금액은 $currency 여야 함")
+            throw InvalidValueException("$symbol 체결 금액은 ${currency}여야 합니다")
     }
 
     /**
@@ -48,7 +48,7 @@ data class FillIncrement(
         /**
          * 이미 대기열에 넣은 요약([queued])과 증권사 누적 체결 요약의 차이.
          * 체결 수량이 늘지 않았거나 체결 금액이 아직 없으면 null(금액이 채워진 뒤 넣지 못한 수량 전체가 한 증분이 됨).
-         * 실시간 채널은 체결 시각을 주지 않으므로 그때는 [receivedAt] 을 체결 시각으로 씀.
+         * 실시간 채널은 체결 시각을 알려 주지 않으므로 그때는 [receivedAt]을 체결 시각으로 사용함.
          */
         fun between(
             userId: UserId,

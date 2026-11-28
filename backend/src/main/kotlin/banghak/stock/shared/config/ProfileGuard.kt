@@ -9,7 +9,7 @@ class ProfileGuard(environment: Environment) {
     init {
         val active = environment.activeProfiles.toSet()
         check(active.any { it in RuntimeProfiles.ALL }) {
-            "실행 프로필이 없음. --spring.profiles.active=engine 또는 relay 로 기동할 것 (현재: $active)"
+            "실행 프로필이 없습니다. --spring.profiles.active=engine 또는 relay로 기동하세요(현재: $active)"
         }
     }
 }

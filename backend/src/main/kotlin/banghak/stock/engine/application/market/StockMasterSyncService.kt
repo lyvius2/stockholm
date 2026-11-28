@@ -50,7 +50,7 @@ class StockMasterSyncService(
         }
     }
 
-    // admin 의 토스 키로 공용 정보를 받으므로 설치가 끝나고 그 키가 있어야 함
+    // admin의 토스 키로 공용 정보를 받으므로 설치가 끝나고 그 키가 있어야 함
     private fun isReady(): Boolean {
         val installation = installations.load() ?: return false
         val admin = installation.adminUserId ?: return false
@@ -65,7 +65,7 @@ class StockMasterSyncService(
         return lastSynced.isBefore(latestRefreshPoint())
     }
 
-    // 오늘 갱신 기준 시각이 아직 안 왔으면 어제 기준 시각을 씀
+    // 오늘 갱신 기준 시각이 아직 안 왔으면 어제 기준 시각을 사용함
     private fun latestRefreshPoint(): Instant {
         val now = clock.instant().atZone(Market.KR.zone)
         val today = now.with(DAILY_REFRESH_AT)
@@ -77,14 +77,14 @@ class StockMasterSyncService(
         val failed = ListingBoard.entries.filterNot { trySyncBoard(it, startedAt) }
         if (failed.isEmpty()) {
             master.recordSync(startedAt)
-            log.info("종목 마스터 동기화 완료")
+            log.info("종목 마스터 동기화를 마쳤다")
         } else {
             retryNotBefore = startedAt.plus(RETRY_AFTER_FAILURE)
-            log.warn("종목 마스터 동기화 실패 시장 {}. {} 뒤 다시 시도함", failed, RETRY_AFTER_FAILURE)
+            log.warn("종목 마스터 동기화에 실패한 시장이 있다({}). {} 뒤 다시 시도한다", failed, RETRY_AFTER_FAILURE)
         }
     }
 
-    // 받은 종목 정보는 저장하되, 목록보다 적으면 그 시장을 실패로 봐 완료 시각을 남기지 않고 다시 받게 함
+    // 받은 종목 정보는 저장하되, 목록보다 적으면 그 시장을 실패로 간주해 완료 시각을 남기지 않고 다시 받게 함
     private fun trySyncBoard(board: ListingBoard, at: Instant): Boolean =
         try {
             val symbols = catalog.listedSymbols(board)
@@ -95,7 +95,7 @@ class StockMasterSyncService(
             if (symbols.isNotEmpty()) master.markDelistedExcept(board, symbols.toSet(), at)
             isComplete(board, symbols, profiles)
         } catch (e: DomainException) {
-            log.warn("종목 마스터 {} 실패({}): {}", board, e::class.simpleName, e.message)
+            log.warn("종목 마스터 {} 동기화에 실패했다({}): {}", board, e::class.simpleName, e.message)
             false
         }
 
@@ -106,11 +106,11 @@ class StockMasterSyncService(
     ): Boolean {
         val missing = symbols - profiles.map { it.symbol }.toSet()
         if (missing.isEmpty()) {
-            log.info("종목 마스터 {}: {}종목", board, profiles.size)
+            log.info("종목 마스터 {}: {}종목을 받았다", board, profiles.size)
             return true
         }
         log.warn(
-            "종목 마스터 {}: 종목 정보 {}건이 빠짐(예: {})",
+            "종목 마스터 {}: 종목 정보 {}건이 빠져 있다(예: {})",
             board,
             missing.size,
             missing.take(MISSING_SAMPLE).joinToString { it.code },

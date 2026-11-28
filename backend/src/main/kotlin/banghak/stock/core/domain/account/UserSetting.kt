@@ -10,7 +10,7 @@ import java.time.Instant
 
 /**
  * 사용자 설정 키.
- * 값은 JSON 문자열로 두고 동기화됨(`UserSettingChanged`).
+ * 값은 JSON 문자열로 저장하고 동기화함(`UserSettingChanged`).
  */
 enum class UserSettingKey {
     /** 직전에 네 영역에서 보던 종목(시작 종목 ⑴). */
@@ -32,7 +32,7 @@ enum class UserSettingKey {
 
 /**
  * 사용자 설정 한 건.
- * [value] 는 JSON 문자열임.
+ * [value]는 JSON 문자열임.
  */
 data class UserSetting(
     val userId: UserId,
@@ -41,7 +41,7 @@ data class UserSetting(
     val updatedAt: Instant,
 ) {
     init {
-        if (value.isBlank()) throw InvalidValueException("설정 값이 비어 있음: $key")
+        if (value.isBlank()) throw InvalidValueException("설정 값이 비어 있습니다: $key")
     }
 }
 
@@ -50,7 +50,7 @@ data class LastViewedStock(val symbol: Symbol, val viewedAt: Instant)
 
 /**
  * 설정 값의 JSON 모양.
- * 숫자·따옴표 없는 단순 값이라 손으로 쓰고 읽음.
+ * 숫자·따옴표 없는 단순 값이므로 라이브러리 없이 손으로 쓰고 읽음.
  */
 object UserSettingCodec {
     fun lastViewedStock(value: LastViewedStock): String =
@@ -103,22 +103,22 @@ object UserSettingCodec {
 
     private fun intField(json: String, name: String): Int =
         Regex("\"$name\"\\s*:\\s*(-?\\d+)").find(json)?.groupValues?.get(1)?.toInt()
-            ?: throw InvalidValueException("설정 값에 $name 이 없음")
+            ?: throw InvalidValueException("설정 값에 $name 항목이 없습니다")
 
     private inline fun <reified E : Enum<E>> enumField(json: String, name: String): E {
         val text = field(json, name)
         return enumValues<E>().firstOrNull { it.name == text }
-            ?: throw InvalidValueException("설정 값의 $name 이 모르는 값임: $text")
+            ?: throw InvalidValueException("설정 값의 $name 항목이 알 수 없는 값입니다: $text")
     }
 
     private fun booleanField(json: String, name: String): Boolean =
         when (Regex("\"$name\"\\s*:\\s*(true|false)").find(json)?.groupValues?.get(1)) {
             "true" -> true
             "false" -> false
-            else -> throw InvalidValueException("설정 값에 $name 이 없음")
+            else -> throw InvalidValueException("설정 값에 $name 항목이 없습니다")
         }
 
     private fun field(json: String, name: String): String =
         Regex("\"$name\"\\s*:\\s*\"([^\"]*)\"").find(json)?.groupValues?.get(1)
-            ?: throw InvalidValueException("설정 값에 $name 이 없음")
+            ?: throw InvalidValueException("설정 값에 $name 항목이 없습니다")
 }

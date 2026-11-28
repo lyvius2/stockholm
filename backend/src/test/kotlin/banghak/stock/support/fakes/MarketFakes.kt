@@ -221,7 +221,7 @@ class MemoryCandleStore : CandleStorePort {
     fun count(): Int = candles.size
 }
 
-/** 화면 연결에 민 메시지를 모아 둠. */
+/** 화면 연결로 밀어 보낸 메시지를 모아 보관함. */
 class FakeStreamPush : StreamPushPort {
     val pushed = mutableListOf<Pair<StreamViewerId, List<StreamMessage>>>()
 
@@ -235,7 +235,7 @@ class FakeStreamPush : StreamPushPort {
 
 /**
  * 날짜별 장 달력 가짜.
- * 넣어 둔 날은 그것을, 없는 날은 휴장(세션 없음)을 돌려주며 호출 횟수를 셈.
+ * 등록한 날은 그 달력을, 없는 날은 휴장(세션 없음)을 돌려주며 호출 횟수를 기록함.
  */
 class ScriptedMarketCalendar : MarketCalendarPort {
     val days = mutableMapOf<Pair<Market, LocalDate>, TradingDay>()

@@ -9,7 +9,7 @@ import { Field } from '@renderer/shared/ui/Field'
 
 /**
  * 로그인 모달. 모든 모달 중 유일하게 바깥을 흐림(연출이지 보안 수단이 아님).
- * 사용자 선택 → 비밀번호 → TOTP 6자리(또는 복구 코드). Esc 로 닫히지 않음.
+ * 사용자 선택 → 비밀번호 → TOTP 6자리(또는 복구 코드). Esc로 닫히지 않음.
  */
 export function LoginModal() {
   const api = sessionApi(localClient)
@@ -46,7 +46,7 @@ export function LoginModal() {
     } catch (e) {
       setError(
         e instanceof ApiError && e.status === 401
-          ? '로그인할 수 없습니다. 비밀번호와 코드를 확인하세요. 마법사 직후라면 앱의 다음 코드를 기다리세요.'
+          ? '로그인하지 못했습니다. 비밀번호와 코드를 확인하세요. 마법사를 마친 직후라면 인증 앱의 다음 코드를 기다리세요.'
           : '데몬에 연결할 수 없습니다.',
       )
     } finally {

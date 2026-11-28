@@ -14,7 +14,7 @@ const positions = new Map<AppModalKind, { x: number; y: number }>()
 
 /**
  * 사용자 메뉴 모달의 틀(F16·F21): 폭 760, 바깥 흐림 없음, 테두리 강조색 발광, 제목 바 드래그.
- * Esc 로 닫히지만 안에 확인 창(alertdialog)이 떠 있으면 그것이 먼저임.
+ * Esc로 닫히지만 안에 확인 창(alertdialog)이 떠 있으면 그것이 먼저임.
  */
 export function AppModal({ kind, title, subtitle, children }: AppModalProps) {
   const close = useAppModalsStore((s) => s.close)

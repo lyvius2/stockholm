@@ -131,7 +131,7 @@ describe('AssetModal', () => {
     )
     expect((await screen.findByRole('status')).textContent).toContain('1분')
 
-    // 조회가 실패해 stale 직전 결과가 오면 fetchedAt 이 같아도 1분 제한 안내가 아님
+    // 조회가 실패해 stale인 직전 결과가 오면 fetchedAt이 같아도 1분 제한 안내를 띄우지 않음
     assetsResponse = () => ok({ ...snapshot, isStale: true })
     fireEvent.click(screen.getByRole('button', { name: '새로고침' }))
     expect(await screen.findByText('직전 결과')).toBeDefined()

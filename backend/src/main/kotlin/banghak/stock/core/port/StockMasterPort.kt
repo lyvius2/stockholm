@@ -15,13 +15,13 @@ import java.time.Instant
 interface StockMasterPort {
     fun saveAll(profiles: List<StockProfile>, at: Instant)
 
-    /** [board] 에 속하던 종목 중 [listed] 에 없는 것을 상장폐지로 표시함. */
+    /** [board]에 속하던 종목 중 [listed]에 없는 것을 상장폐지로 표시함. */
     fun markDelistedExcept(board: ListingBoard, listed: Set<Symbol>, at: Instant)
 
-    /** 마지막으로 모든 시장을 빠짐없이 동기화한 시각. */
-    /** 종목 마스터에 있고 상장폐지가 아닌지. */
+    /** 종목 마스터에 있고 상장폐지되지 않았는지 확인함. */
     fun isListed(symbol: Symbol): Boolean
 
+    /** 마지막으로 모든 시장을 빠짐없이 동기화한 시각. */
     fun lastSyncedAt(): Instant?
 
     /**
@@ -32,7 +32,7 @@ interface StockMasterPort {
 
     /**
      * 종목명·코드·영문명 앞부분 또는 초성으로 상장 중인 종목을 찾음.
-     * 앞부분 일치가 먼저 옴.
+     * 앞부분이 일치하는 종목이 먼저 나옴.
      */
     fun search(query: StockQuery): List<StockSummary>
 

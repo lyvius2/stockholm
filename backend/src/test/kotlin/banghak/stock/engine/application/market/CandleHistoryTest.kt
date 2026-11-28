@@ -127,7 +127,7 @@ class CandleHistoryTest {
     fun purgesExpiredMinuteCandles() {
         minutes(0 until 3)
         page(before = null)
-        // at(1) 이 정확히 90일 전이 되는 시각
+        // at(1)이 정확히 90일 전이 되는 시각
         clock.moveTo(at(1).plus(CandleCoverage.MINUTE_RETENTION))
 
         val deleted = history.purgeExpired()

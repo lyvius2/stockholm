@@ -29,7 +29,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.jdbc.core.JdbcTemplate
 
-/** 주문 기록·lot 저장소가 SQLite 에서 사용자 범위와 기록 규칙을 지킴. */
+/** 주문 기록·lot 저장소가 SQLite에서 사용자 범위와 기록 규칙을 지킴. */
 class TradingStoresPersistenceTest : EngineDatabaseTest() {
     @Autowired private lateinit var orders: BrokerOrderStorePort
     @Autowired private lateinit var lots: LotStorePort
@@ -165,7 +165,7 @@ class TradingStoresPersistenceTest : EngineDatabaseTest() {
             "2026-09-30T03:00:00.000Z",
             null,
         )
-        // 어제 취소된 주문을 오늘 재동기로 수집함(updated_at 은 오늘) — 오늘 목록에 들어오면 안 됨
+        // 어제 취소된 주문을 오늘 재동기로 수집함(updated_at은 오늘) — 오늘 목록에 들어오면 안 됨
         row(
             "CLOSED-OLD",
             user,

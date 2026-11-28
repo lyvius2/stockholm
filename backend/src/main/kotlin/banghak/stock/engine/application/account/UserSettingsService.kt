@@ -29,7 +29,7 @@ import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
-/** 사용자 설정을 이벤트(동기화 대상)와 projection 에 같은 트랜잭션으로 남김. */
+/** 사용자 설정을 이벤트(동기화 대상)와 projection에 같은 트랜잭션으로 남김. */
 @Service
 @Profile(RuntimeProfiles.ENGINE)
 class UserSettingsService(

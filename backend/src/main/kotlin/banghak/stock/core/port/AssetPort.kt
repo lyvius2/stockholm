@@ -20,12 +20,12 @@ interface AssetPort {
 
 /**
  * 금융결제원 동의(OAuth) 수명주기.
- * 토큰은 어댑터가 Keychain 에 넣고 꺼내며 값은 밖으로 나오지 않음.
+ * 토큰은 어댑터가 Keychain에 넣고 꺼내며 값은 밖으로 나오지 않음.
  */
 interface AssetConsentPort {
     /**
      * 사용자 동의 화면 주소.
-     * [state] 는 콜백을 사용자와 잇는 1회용 난수임.
+     * [state]는 콜백을 사용자와 잇는 1회용 난수임.
      */
     fun authorizeUrl(userId: UserId, state: String): String
 

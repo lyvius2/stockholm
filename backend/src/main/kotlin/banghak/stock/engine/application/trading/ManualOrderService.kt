@@ -16,8 +16,8 @@ import org.springframework.stereotype.Service
 
 /**
  * 수동 주문을 가드레일 → 증권사 순서로 보냄.
- * 멱등 키는 화면이 주고, 같은 키의 두 번째 요청은 첫 요청의 결과를 돌려받음.
- * 결과를 모르면 [PendingSubmissionResolver] 가 주문 목록을 읽어 확인하고 다시 보내지 않음.
+ * 멱등 키는 화면이 만들어 보내고, 같은 키의 두 번째 요청은 첫 요청의 결과를 돌려받음.
+ * 결과를 모르면 [PendingSubmissionResolver]가 주문 목록을 읽어 확인하고 다시 보내지 않음.
  */
 @Service
 @Profile(RuntimeProfiles.ENGINE)
@@ -55,7 +55,7 @@ class ManualOrderService(
         when (val trigger = intent.trigger) {
             is ManualTrigger -> trigger.device
             is RecommendationTrigger ->
-                throw InvalidValueException("AI 추천 승인 주문은 추천 기능(4단계)과 함께 받음")
-            else -> throw InvalidValueException("수동 주문이 아님: ${trigger::class.simpleName}")
+                throw InvalidValueException("AI 추천 승인 주문은 추천 기능(4단계)이 들어올 때 함께 지원합니다")
+            else -> throw InvalidValueException("수동 주문이 아닙니다: ${trigger::class.simpleName}")
         }
 }

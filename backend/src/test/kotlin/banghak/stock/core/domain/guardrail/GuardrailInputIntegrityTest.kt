@@ -31,7 +31,7 @@ import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
-/** 판정 입력이 주문과 같은 사용자·시장·종목이고 충분히 신선한지, 같은 멱등 키가 다시 들어오지 않는지. */
+/** 판정 입력이 주문과 같은 사용자·시장·종목이고 충분히 신선한지, 같은 멱등 키가 다시 들어오지 않는지 확인함. */
 class GuardrailInputIntegrityTest {
     private val now = kst("23:00")
     private val usMarketSell =

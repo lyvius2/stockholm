@@ -4,13 +4,22 @@ sealed interface CredentialCheck {
     val isOk: Boolean
         get() = this is Ok
 
-    /** 성공. `detail` 은 값이 아닌 메타(계좌 끝 4자리·모델 수 등). */
+    /**
+     * 성공.
+     * `detail`에는 키 값이 아닌 메타데이터(계좌 끝 4자리·모델 수 등)만 담음.
+     */
     data class Ok(val detail: Map<String, String> = emptyMap()) : CredentialCheck
 
-    /** 키가 틀렸거나 권한이 없음. 사용자가 고칠 수 있는 말로 된 사유. */
+    /**
+     * 키가 틀렸거나 권한이 없음.
+     * 사유는 사용자가 고칠 수 있게 쉬운 말로 적음.
+     */
     data class Rejected(val reason: String) : CredentialCheck
 
-    /** 상대 서비스에 닿지 못함. 키의 옳고 그름은 모름. */
+    /**
+     * 상대 서비스에 연결하지 못함.
+     * 키가 맞는지는 알 수 없음.
+     */
     data class Unreachable(val reason: String) : CredentialCheck
 }
 
@@ -22,9 +31,10 @@ enum class CredentialStatus {
 }
 
 /**
- * 자격의 메타데이터. DB 에 두는 것은 이것뿐이고 값은 Keychain 에만 있음.
+ * 자격의 메타데이터.
+ * DB에는 이것만 저장하고 값은 Keychain에만 있음.
  *
- * @property last4 값의 끝 4자리. 비밀이 아닌 종류(주소·이메일)는 값 전체가 detail 에 있음
+ * @property last4 값의 끝 4자리. 비밀이 아닌 종류(주소·이메일)는 값 전체가 detail에 있음
  */
 data class CredentialMeta(
     val kind: CredentialKind,

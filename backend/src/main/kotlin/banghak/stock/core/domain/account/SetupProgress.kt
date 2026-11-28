@@ -15,7 +15,7 @@ data class SetupProgress(
             it.kind == CredentialKind.DART && it.status == CredentialStatus.VERIFIED
         }
 
-    /** ② 를 넘을 조건: LLM 1개 이상 + DART. */
+    /** ②를 넘어갈 조건: LLM 1개 이상 + DART. */
     val canFinishSharedKeys: Boolean
         get() = hasVerifiedLlm && hasVerifiedDart
 

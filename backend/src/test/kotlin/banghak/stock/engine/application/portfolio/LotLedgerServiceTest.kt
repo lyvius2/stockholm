@@ -353,7 +353,7 @@ class LotLedgerServiceTest {
 
             val item = fills.items.single()
             assertThat(item.state).isEqualTo(FillState.BLOCKED)
-            assertThat(item.reason).startsWith("사람 확인 필요")
+            assertThat(item.reason).startsWith("사람이 확인해야 합니다")
             assertThat(trading.holdingsReads).isEqualTo(readsAfterFirst)
             clock.advance(Duration.ofSeconds(1))
             service.processFills()

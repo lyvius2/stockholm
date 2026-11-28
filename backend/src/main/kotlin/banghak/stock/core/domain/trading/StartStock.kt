@@ -18,14 +18,14 @@ enum class StartStockReason {
 
 /**
  * 보유 종목 하나의 평가금액과 매입원가(둘 다 원화 환산).
- * 순위 비교에만 씀.
+ * 순위 비교에만 사용함.
  */
 data class PositionValuation(val symbol: Symbol, val valuationKrw: Money, val costBasisKrw: Money)
 
 /**
  * 시작 종목 후보.
- * 조회는 engine 이 2초 상한으로 하고, 못 받은 후보는 null 로 넘김.
- * [lastViewedIsListed] 는 종목 마스터에 있고 상장폐지가 아닌지임.
+ * 조회는 engine이 2초 상한으로 하고, 받지 못한 후보는 null로 넘김.
+ * [lastViewedIsListed]는 종목 마스터에 있고 상장폐지가 아닌지임.
  */
 data class StartStockCandidates(
     val lastViewed: Symbol?,
@@ -53,8 +53,8 @@ object StartStockResolver {
     }
 
     /**
-     * ⑵ 평가금액 같으면 매입원가 큰 쪽, 그래도 같으면 종목 코드 순.
-     * 보유가 없으면 null.
+     * ⑵ 평가금액이 같으면 매입원가가 큰 쪽, 그래도 같으면 종목 코드 순임.
+     * 보유가 없으면 null임.
      */
     fun largestPosition(valuations: List<PositionValuation>): Symbol? =
         valuations

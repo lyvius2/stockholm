@@ -18,7 +18,7 @@ import org.slf4j.LoggerFactory
  * 연결 하나의 수신 대기열.
  * 읽기 스레드는 넣기만 하고, 가상 스레드 하나가 순서대로 수신자에게 넘김.
  * 시세는 유실 허용 채널이라 종목별 최신값으로 합쳐 쌓이지 않게 함.
- * 내 주문 이벤트는 순서를 지켜 모두 넘기되, 밀린 개수가 상한을 넘으면 [onOverflow] 로 알려 연결을 끊게 함(재연결 뒤 재동기).
+ * 내 주문 이벤트는 순서를 지켜 모두 넘기되, 밀린 개수가 상한을 넘으면 [onOverflow]로 알려 연결을 끊게 함(재연결 뒤 재동기).
  * 상태 알림과 읽지 못한 주문 이벤트 알림은 드물고 잃으면 안 되므로 상한 없이 넘김.
  */
 internal class TossFeedInbox(
@@ -121,7 +121,7 @@ internal class TossFeedInbox(
     private fun notifyAll(call: (FeedListener) -> Unit) {
         listeners.forEach { listener ->
             runCatching { call(listener) }
-                .onFailure { log.warn("실시간 수신자 처리 실패({})", it::class.simpleName) }
+                .onFailure { log.warn("실시간 수신자가 이벤트를 처리하지 못했다({})", it::class.simpleName) }
         }
     }
 

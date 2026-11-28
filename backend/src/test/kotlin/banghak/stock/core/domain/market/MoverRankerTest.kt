@@ -14,8 +14,8 @@ class MoverRankerTest {
     @Test
     @DisplayName("현재가로 등락률을 다시 계산해 급등·급락 각 5개를 가리고, 현재가가 없으면 랭킹 가격을 씀")
     fun reranksByFreshQuotes() {
-        // 랭킹에서는 A 가 1위(+10%)지만 현재가로는 B(+20%)가 앞섬.
-        // C 는 현재가가 없어 랭킹 가격(-5%) 그대로
+        // 랭킹에서는 A가 1위(+10%)지만 현재가로는 B(+20%)가 앞섬.
+        // C는 현재가가 없으므로 랭킹 가격(-5%)을 그대로 사용함
         val candidates =
             listOf(
                 ranked(1, "A00001", last = "1100", base = "1000"),

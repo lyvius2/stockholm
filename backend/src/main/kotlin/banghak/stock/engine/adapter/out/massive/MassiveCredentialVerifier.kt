@@ -17,14 +17,14 @@ import retrofit2.http.Header
 import retrofit2.http.Path
 
 /**
- * Massive 응답은 `status` 와 `results` 를 가짐.
- * 검증은 상태만 봄.
+ * Massive 응답은 `status`와 `results`를 가짐.
+ * 검증은 상태만 확인함.
  */
 data class MassiveStatus(val status: String = "")
 
 /**
  * 종목 참조(REFERENCE) 엔드포인트.
- * 키는 쿼리가 아니라 헤더로 보내 URL 에 남지 않게 함.
+ * 키는 쿼리가 아니라 헤더로 보내 URL에 남지 않게 함.
  */
 interface MassiveReferenceClient {
     @GET("v3/reference/tickers/{ticker}")
@@ -36,7 +36,7 @@ interface MassiveReferenceClient {
 
 /**
  * 종목 개요 1건(AAPL)으로 키를 확인함.
- * 무료 등급은 분당 5회라 429 는 키 문제가 아님.
+ * 무료 등급은 분당 5회라 429는 키 문제가 아님.
  */
 @Component
 @Profile(RuntimeProfiles.ENGINE)
@@ -50,10 +50,10 @@ class MassiveCredentialVerifier(private val client: MassiveReferenceClient) : Cr
                 .ticker("Bearer " + asString(fields.getValue(CredentialFields.VALUE)), PROBE_TICKER)
                 .execute()
         if (!response.isSuccessful) return CredentialChecks.fromStatus(response)
-        // 200 이어도 본문이 비었거나 상태가 OK 가 아니면 검증됐다고 보지 않음
+        // 200이어도 본문이 비었거나 상태가 OK가 아니면 검증됐다고 보지 않음
         val status = response.body()?.status
         if (status != OK_STATUS)
-            return CredentialCheck.Unreachable("Massive 응답 상태 ${status ?: "없음"}")
+            return CredentialCheck.Unreachable("Massive가 예상과 다른 상태를 돌려주었습니다: ${status ?: "없음"}")
         return CredentialCheck.Ok(mapOf("status" to status))
     }
 

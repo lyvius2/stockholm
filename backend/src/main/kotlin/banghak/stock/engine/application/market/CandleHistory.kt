@@ -24,7 +24,7 @@ import org.springframework.stereotype.Component
 /**
  * 봉을 저장소에서 먼저 찾고 없는 구간만 토스에서 받아 저장함(cache-aside).
  * 가장 최근 쪽은 진행 중인 봉이 있어 조회할 때마다 토스에서 한 페이지를 다시 받아 덮어씀.
- * 토스를 받지 못하면 저장된 봉을 주고 지연임을 알림.
+ * 토스에서 받지 못하면 저장된 봉으로 대신하고 지연임을 알림.
  */
 @Component
 @Profile(RuntimeProfiles.ENGINE)
@@ -33,23 +33,23 @@ class CandleHistory(
     private val store: CandleStorePort,
     private val clock: Clock,
 ) {
-    /** [isDelayed] 가 true 면 토스를 받지 못해 저장된 봉만 준 것임. */
+    /** [isDelayed]가 true면 토스에서 받지 못해 저장된 봉만 돌려준 것임. */
     data class Result(val page: CandlePage, val isDelayed: Boolean)
 
-    // 같은 종목·봉 단위의 보유 구간을 두 요청이 동시에 고치면 받지 않은 구간을 가진 것으로 적을 수 있어 직렬화함
+    // 같은 종목·봉 단위의 보유 구간을 두 요청이 동시에 고치면 받지 않은 구간까지 보유한 것으로 기록될 수 있으므로 직렬화함
     private val seriesLocks = ConcurrentHashMap<Pair<Symbol, CandleInterval>, ReentrantLock>()
 
-    // 보존 기간 정리가 봉을 지우는 동안 옛 보유 구간으로 다시 저장하지 않게 조회 전체와 배타로 둠
+    // 보존 기간 정리가 봉을 지우는 동안 옛 보유 구간으로 다시 저장되지 않도록 조회 전체와 겹치지 않게 잠금
     private val purgeLock = ReentrantReadWriteLock()
 
     // 가장 최근 쪽을 토스에서 마지막으로 받은 시각(종목·봉 단위별)
     private val refreshedAt = ConcurrentHashMap<Pair<Symbol, CandleInterval>, Instant>()
 
     /**
-     * 시작 시각이 [before] 이하인 봉을 최신순으로 [count] 개까지(null 이면 가장 최근부터).
-     * 토스에서 받는 구간은 한 번에 200개까지라 [count] 보다 적게 올 수 있으며, 이어 받을 위치는 돌려준 페이지의 `nextBefore` 임.
-     * [maxAge] 는 가장 최근 쪽을 다시 받지 않고 저장된 것으로 때워도 되는 시간임(0이면 매번 다시 받음).
-     * 전일 종가처럼 하루에 한 번 바뀌는 값은 길게 줘 보유 종목마다 토스를 부르지 않게 함.
+     * 시작 시각이 [before] 이하인 봉을 최신순으로 [count]개까지 돌려줌(null이면 가장 최근부터).
+     * 토스에서 받는 구간은 한 번에 200개까지이므로 [count]보다 적게 올 수 있으며, 이어 받을 위치는 돌려준 페이지의 `nextBefore`임.
+     * [maxAge]는 가장 최근 쪽을 다시 받지 않고 저장된 봉으로 대신해도 되는 시간임(0이면 매번 다시 받음).
+     * 전일 종가처럼 하루에 한 번 바뀌는 값은 이 시간을 길게 주어 보유 종목마다 토스를 호출하지 않게 함.
      */
     fun page(
         symbol: Symbol,
@@ -95,7 +95,7 @@ class CandleHistory(
                 marketData.candlePage(symbol, interval, null, MarketDataPort.MAX_CANDLES)
             } catch (e: MarketDataUnavailableException) {
                 if (coverage == null) throw e
-                log.warn("최근 봉을 받지 못해 저장된 봉을 줌({})", e::class.simpleName)
+                log.warn("최근 봉을 가져오지 못해 저장된 봉으로 대신한다({})", e::class.simpleName)
                 return Result(stored(coverage, coverage.to, count), isDelayed = true)
             }
         val merged = coverage?.mergeNewest(page) ?: CandleCoverage.of(symbol, interval, page)

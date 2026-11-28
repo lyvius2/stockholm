@@ -13,11 +13,11 @@ import java.time.Instant
 
 /**
  * 가드레일이 보는 모든 입력.
- * I/O 는 engine 이 하고 이 객체를 만들어 넘김.
- * 규칙은 이 객체만 봄.
+ * I/O는 engine이 맡아 이 객체를 만들어 넘김.
+ * 규칙은 이 객체만 참조함.
  * 생성 시 주문·스냅샷·거래일·현재가가 같은 사용자·시장·종목인지 검사함.
  * 다른 사용자나 다른 시장의 데이터로는 판정하지 않음.
- * [todayOrders] 는 Stockholm 이 오늘 낸 주문 전체(체결·취소 포함)이며 같은 멱등 키의 재접수를 막는 데 씀.
+ * [todayOrders]는 Stockholm이 오늘 낸 주문 전체(체결·취소 포함)이며 같은 멱등 키의 재접수를 막는 데 사용함.
  */
 data class GuardrailContext(
     val intent: OrderIntent,
@@ -31,16 +31,20 @@ data class GuardrailContext(
 ) {
     init {
         if (snapshot.userId != intent.userId)
-            throw InvalidValueException("스냅샷 사용자 ${snapshot.userId} 이 주문 사용자 ${intent.userId} 와 다름")
+            throw InvalidValueException(
+                "스냅샷 사용자(${snapshot.userId})가 주문 사용자(${intent.userId})와 다릅니다"
+            )
         if (snapshot.market != intent.market)
-            throw InvalidValueException("스냅샷 시장 ${snapshot.market} 이 주문 시장 ${intent.market} 과 다름")
+            throw InvalidValueException("스냅샷 시장(${snapshot.market})이 주문 시장(${intent.market})과 다릅니다")
         if (tradingDay.market != intent.market)
-            throw InvalidValueException("거래일 시장 ${tradingDay.market} 이 주문 시장 ${intent.market} 과 다름")
+            throw InvalidValueException(
+                "거래일 시장(${tradingDay.market})이 주문 시장(${intent.market})과 다릅니다"
+            )
         if (quote != null && quote.symbol != intent.symbol)
-            throw InvalidValueException("현재가 종목 ${quote.symbol} 이 주문 종목 ${intent.symbol} 과 다름")
+            throw InvalidValueException("현재가 종목(${quote.symbol})이 주문 종목(${intent.symbol})과 다릅니다")
         todayOrders
             .firstOrNull { it.intent.userId != intent.userId }
-            ?.let { throw InvalidValueException("다른 사용자의 주문이 섞임: ${it.brokerOrderId}") }
+            ?.let { throw InvalidValueException("다른 사용자의 주문이 섞여 있습니다: ${it.brokerOrderId}") }
     }
 }
 
@@ -67,7 +71,7 @@ sealed interface GuardrailFinding {
 
 /**
  * 규칙 전체의 판정.
- * 위반이 하나라도 있으면 [Rejected] 임.
+ * 위반이 하나라도 있으면 [Rejected]임.
  */
 sealed interface GuardrailVerdict {
     val notes: List<GuardrailFinding.Note>
@@ -94,8 +98,8 @@ sealed interface GuardrailVerdict {
 
 /**
  * 규칙 하나.
- * 구현체는 상태가 없고 컨텍스트만 봄.
- * [appliesTo] 로 대상 주문을 거름(수동 주문에는 한도 규칙이 걸리지 않음 등).
+ * 구현체는 상태가 없고 컨텍스트만 참조함.
+ * [appliesTo]로 대상 주문을 거름(수동 주문에는 한도 규칙이 걸리지 않음 등).
  */
 interface Guardrail {
     val name: String

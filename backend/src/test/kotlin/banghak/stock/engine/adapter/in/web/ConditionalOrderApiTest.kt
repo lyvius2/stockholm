@@ -42,7 +42,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPat
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 
 /**
- * 조건주문 REST 가 질의·의도를 usecase 에 넘기고 응답이 스키마에 맞음.
+ * 조건주문 REST가 질의·의도를 usecase에 넘기고 응답이 스키마에 맞음.
  * 증권사는 부르지 않음.
  */
 class ConditionalOrderApiTest {

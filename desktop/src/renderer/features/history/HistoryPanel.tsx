@@ -70,7 +70,7 @@ const FLAG: Record<StreamSymbol['market'], string> = { KR: '🇰🇷', US: '🇺
 
 /**
  * 거래내역 패널(F20): 손익(F2) · 체결내역(F14) · 매매내역.
- * 숫자는 데몬이 계산한 문자열을 표기만 함. 탭·기간 단위·표시 통화·금액 숨김은 사용자 설정(F18 과 공유).
+ * 숫자는 데몬이 계산한 문자열을 표기만 함. 탭·기간 단위·표시 통화·금액 숨김은 사용자 설정(F18과 공유).
  * 날짜 범위와 열림 상태는 저장하지 않음.
  */
 export function HistoryPanel({ now = new Date() }: { readonly now?: Date }) {
@@ -151,8 +151,8 @@ export function HistoryPanel({ now = new Date() }: { readonly now?: Date }) {
           <button
             type="button"
             className="link"
-            title="다시 받기"
-            aria-label="다시 받기"
+            title="다시 불러오기"
+            aria-label="다시 불러오기"
             onClick={() => void queryClient.invalidateQueries({ queryKey: HISTORY_QUERY_PREFIX })}
           >
             ↻
@@ -161,8 +161,12 @@ export function HistoryPanel({ now = new Date() }: { readonly now?: Date }) {
       }
       footer={
         <>
-          <span>토스 종료 주문 조회 캐시 + 선입선출 계산 · 본인 계좌만</span>
-          {showsUs && <span className="warn">🇺🇸 미국 종목 날짜는 미국 동부시간(ET) 기준</span>}
+          <span>
+            토스 종료 주문 조회 캐시에 선입선출로 계산한 내역입니다 · 본인 계좌만 보입니다
+          </span>
+          {showsUs && (
+            <span className="warn">🇺🇸 미국 종목의 날짜는 미국 동부시간(ET) 기준입니다</span>
+          )}
         </>
       }
     >
@@ -267,7 +271,7 @@ export function HistoryPanel({ now = new Date() }: { readonly now?: Date }) {
   )
 }
 
-/** 미국 종목 금액: 외화 그대로 또는 원화(없으면 외화에 "환율 없음"). */
+/** 미국 종목 금액: 외화 그대로 또는 원화 환산(환율이 없으면 외화에 "환율 없음"을 덧붙임). */
 function amountText(
   local: { amount: string; currency: string },
   krw: { amount: string; currency: string } | null,
@@ -337,8 +341,8 @@ function RealizedTab({
     enabled: showsTax,
     retry: false,
   })
-  if (realized.isError) return <p className="warn">손익을 받지 못했습니다</p>
-  if (realized.data === undefined) return <p className="placeholder">받는 중…</p>
+  if (realized.isError) return <p className="warn">손익을 불러오지 못했습니다</p>
+  if (realized.data === undefined) return <p className="placeholder">불러오는 중…</p>
   const summary = realized.data.summary
   return (
     <>
@@ -354,10 +358,10 @@ function RealizedTab({
       {showsTax && (
         <p className="tax-card small" aria-label="양도세 안내">
           {gains.data === undefined
-            ? '받는 중…'
+            ? '불러오는 중…'
             : gains.data.gainKrw === null
-              ? `${gains.data.year}년 해외주식 양도세 · 환율을 모르는 거래가 있어 계산하지 못함`
-              : `${gains.data.year}년 해외주식 양도세 (안내용) · 양도차익 합계 ${maskIf(hide, formatMoney(gains.data.gainKrw.amount, 'KRW'))} − 기본공제 ${formatMoney(gains.data.basicDeductionKrw.amount, 'KRW')} → 대상 금액 ${maskIf(hide, formatMoney(gains.data.taxableKrw?.amount ?? '0', 'KRW'))} · 예상 부과액 ${maskIf(hide, formatMoney(gains.data.estimatedTaxKrw?.amount ?? '0', 'KRW'))} (22% = 양도소득세 20% + 지방소득세 2%) · 환율은 체결 시각 환율로 근사 · 실제 신고는 증권사 자료로`}
+              ? `${gains.data.year}년 해외주식 양도세 · 환율을 알 수 없는 거래가 있어 계산하지 못했습니다`
+              : `${gains.data.year}년 해외주식 양도세 (안내용) · 양도차익 합계 ${maskIf(hide, formatMoney(gains.data.gainKrw.amount, 'KRW'))} − 기본공제 ${formatMoney(gains.data.basicDeductionKrw.amount, 'KRW')} → 대상 금액 ${maskIf(hide, formatMoney(gains.data.taxableKrw?.amount ?? '0', 'KRW'))} · 예상 부과액 ${maskIf(hide, formatMoney(gains.data.estimatedTaxKrw?.amount ?? '0', 'KRW'))} (22% = 양도소득세 20% + 지방소득세 2%) · 환율은 체결 시각의 환율로 어림한 값입니다 · 실제 신고는 증권사 자료를 기준으로 하세요`}
         </p>
       )}
       {realized.data.groups.length === 0 && (
@@ -504,8 +508,8 @@ function OrdersTab({
     refetchInterval: ORDERS_REFRESH_MS,
     retry: false,
   })
-  if (orders.isError) return <p className="warn">체결내역을 받지 못했습니다</p>
-  if (orders.data === undefined) return <p className="placeholder">받는 중…</p>
+  if (orders.isError) return <p className="warn">체결내역을 불러오지 못했습니다</p>
+  if (orders.data === undefined) return <p className="placeholder">불러오는 중…</p>
   const isOpen = (o: ApiOrderListing) =>
     o.canCancel || o.status === 'PENDING_CANCEL' || o.status === 'PENDING_AMEND'
   const rows = orders.data.filter(
@@ -551,7 +555,7 @@ function OrdersTab({
             {rows.length === 0 && (
               <tr>
                 <td colSpan={8} className="placeholder">
-                  주문 없음
+                  주문이 없습니다
                 </td>
               </tr>
             )}
@@ -643,8 +647,8 @@ function TradesTab({
     queryFn: () => historyApi(localClient).trades(request),
     retry: false,
   })
-  if (trades.isError) return <p className="warn">매매내역을 받지 못했습니다</p>
-  if (trades.data === undefined) return <p className="placeholder">받는 중…</p>
+  if (trades.isError) return <p className="warn">매매내역을 불러오지 못했습니다</p>
+  if (trades.data === undefined) return <p className="placeholder">불러오는 중…</p>
   if (trades.data.groups.length === 0)
     return <p className="placeholder small">기간 안에 체결이 없습니다</p>
   return (

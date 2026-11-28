@@ -10,8 +10,9 @@ import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 /**
- * DART 서버의 TLS 구성 학습 테스트. 키 없이 기업개황 1건을 부르며 응답 본문은 보지 않음. 기본 OkHttp 규칙이 통하기 시작하면 `TlsPolicy` 의 완화가
- * 더 필요 없다는 뜻임.
+ * DART 서버의 TLS 구성 학습 테스트.
+ * 키 없이 기업개황 1건을 부르며 응답 본문은 보지 않음.
+ * 기본 OkHttp 규칙이 통하기 시작하면 `TlsPolicy`의 완화가 더 필요 없다는 뜻임.
  */
 class DartTlsLearningTest : LearningTestSupport() {
     private val request =

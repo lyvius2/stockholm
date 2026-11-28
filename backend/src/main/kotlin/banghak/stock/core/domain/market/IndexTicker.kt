@@ -9,7 +9,7 @@ import java.time.Instant
 
 /**
  * 상단 바 지수 티커(F23)의 지수.
- * [market] 은 어느 장 세트에 속하는지이며 NIKKEI 225 는 한국 장 세트에 묶임.
+ * [market]은 어느 장 세트에 속하는지를 나타내며, NIKKEI 225는 한국 장 세트에 묶임.
  */
 enum class IndexCode(val displayName: String, val market: Market) {
     KOSPI("KOSPI", Market.KR),
@@ -26,9 +26,9 @@ enum class IndexCode(val displayName: String, val market: Market) {
 
 /**
  * 지수 하나의 값.
- * [change]·[changeRatio] 는 전일 종가 대비이며 전일 종가를 모르면 없음.
- * [isClosed] 가 true 면 장 밖의 종가임.
- * [proxy] 는 지수 대신 쓴 ETF 티커(미국 장중)이며 화면이 이름 뒤에 표기함.
+ * [change]·[changeRatio]는 전일 종가 대비 값이며 전일 종가를 모르면 없음.
+ * [isClosed]가 true면 장 밖의 종가임.
+ * [proxy]는 지수 대신 사용한 ETF 티커(미국 장중)이며 화면이 이름 뒤에 표기함.
  */
 data class IndexQuote(
     val code: IndexCode,
@@ -41,7 +41,7 @@ data class IndexQuote(
     val source: String,
 ) {
     companion object {
-        /** 전일 종가가 0이면 등락률을 내지 않음. */
+        /** 전일 종가가 0이면 등락률을 계산하지 않음. */
         fun of(
             code: IndexCode,
             value: BigDecimal,
@@ -81,8 +81,9 @@ data class IndexSetChoice(val market: Market, val state: IndexSetState) {
 
 /**
  * 세트 선택 규칙.
- * 한국 정규장 중이면 한국, 미국 정규장 중이면 미국, 미국 개장 30분 전부터 미국(프리), 한국 개장 30분 전부터 한국(종가), 그 밖에는 가장 최근에 닫힌 시장의 종가.
- * 정규장 창은 앞뒤 날까지 넘겨 받아 날짜를 넘는 미국 장도 맞춤.
+ * 한국 정규장 중이면 한국, 미국 정규장 중이면 미국 세트를 고름.
+ * 미국 개장 30분 전부터는 미국(프리), 한국 개장 30분 전부터는 한국(종가)이고, 그 밖에는 가장 최근에 닫힌 시장의 종가임.
+ * 정규장 창은 앞뒤 날까지 함께 받아 날짜를 넘는 미국 장도 바르게 판정함.
  */
 object IndexSetRule {
     val PRE_OPEN: Duration = Duration.ofMinutes(30)
@@ -122,14 +123,14 @@ object IndexSetRule {
         windows
             .firstOrNull { it.session != MarketSession.REGULAR }
             ?.let {
-                throw InvalidValueException("세트 선택은 정규장 창만 받음: ${it.session}")
+                throw InvalidValueException("세트 선택에는 정규장 시간 창만 쓸 수 있습니다: ${it.session}")
             }
     }
 }
 
 /**
  * 지수 하나의 출처 상태.
- * [UNCONFIGURED] 는 출처 키(FRED)가 등록되지 않아 받을 수 없는 것이고, [DELAYED] 는 받지 못해 마지막 값을 쓴 것임.
+ * [UNCONFIGURED]는 출처 키(FRED)가 등록되지 않아 받을 수 없는 상태이고, [DELAYED]는 새 값을 받지 못해 마지막 값을 쓴 상태임.
  */
 enum class IndexSourceState {
     FRESH,
@@ -139,14 +140,14 @@ enum class IndexSourceState {
 
 /**
  * 티커의 한 자리.
- * [quote] 는 마지막으로 아는 값이며 한 번도 받지 못했으면 없음.
+ * [quote]는 마지막으로 아는 값이며 한 번도 받지 못했으면 없음.
  */
 data class IndexEntry(val code: IndexCode, val quote: IndexQuote?, val state: IndexSourceState)
 
 /**
  * 지금 보여 줄 지수 세트와 값.
  * 세트의 지수마다 자리가 하나씩 있어 값이 없는 지수도 상태로 보임.
- * [isDelayed] 가 true 면 하나라도 새로 받지 못해 마지막 값을 썼음(출처 미설정은 지연이 아님).
+ * [isDelayed]가 true면 지수 하나라도 새 값을 받지 못해 마지막 값을 썼다는 뜻임(출처 미설정은 지연이 아님).
  */
 data class IndexTicker(
     val choice: IndexSetChoice,
@@ -155,7 +156,7 @@ data class IndexTicker(
 ) {
     init {
         if (entries.map { it.code } != choice.codes)
-            throw InvalidValueException("티커 자리는 세트의 지수 순서와 같아야 함: ${entries.map { it.code }}")
+            throw InvalidValueException("티커 자리는 세트의 지수 순서와 같아야 합니다: ${entries.map { it.code }}")
     }
 
     val isDelayed: Boolean

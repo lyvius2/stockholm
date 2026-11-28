@@ -59,13 +59,13 @@ class CredentialAdminService(
         fields: Map<String, SecretValue>,
     ): CredentialCheck {
         requireAdmin(admin)
-        if (kind.scope != SecretScope.SHARED) throw InvalidValueException("$kind 는 공유 키가 아님")
+        if (kind.scope != SecretScope.SHARED) throw InvalidValueException("${kind}는 공유 키가 아닙니다")
         return verifyAndStore(admin, kind, null, fields)
     }
 
     override fun deleteShared(admin: Principal, kind: CredentialKind) {
         requireAdmin(admin)
-        if (kind.scope != SecretScope.SHARED) throw InvalidValueException("$kind 는 공유 키가 아님")
+        if (kind.scope != SecretScope.SHARED) throw InvalidValueException("${kind}는 공유 키가 아닙니다")
         kind.fields.forEach { field -> secrets.delete(SecretKey.shared(kind.secretName(field))) }
         credentials.delete(kind, null)
         audit.record(
@@ -114,7 +114,7 @@ class CredentialAdminService(
         fields: Map<String, SecretValue>,
     ): CredentialCheck {
         if (!principal.session.hasFreshStepUp(clock.instant()))
-            throw ForbiddenException("step-up 인증이 필요함")
+            throw ForbiddenException("step-up 인증이 필요합니다")
         return verifyAndStore(principal, CredentialKind.TOSS, principal.userId, fields)
     }
 
@@ -183,9 +183,9 @@ class CredentialAdminService(
     }
 
     private fun requireAdmin(principal: Principal) {
-        if (!principal.isAdmin) throw ForbiddenException("admin 만 할 수 있음")
+        if (!principal.isAdmin) throw ForbiddenException("admin만 할 수 있습니다")
         if (!principal.session.hasFreshStepUp(clock.instant()))
-            throw ForbiddenException("step-up 인증이 필요함")
+            throw ForbiddenException("step-up 인증이 필요합니다")
     }
 
     private fun statusOf(check: CredentialCheck) =

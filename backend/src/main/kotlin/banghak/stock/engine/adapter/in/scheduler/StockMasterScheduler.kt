@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component
 
 /**
  * 종목 마스터가 오래됐는지 자주 확인함.
- * 확인은 DB 한 번이라 가볍고, 마법사를 마친 직후에도 곧 첫 동기화가 돎.
+ * 확인은 DB 조회 한 번이라 가볍고, 마법사를 마친 직후에도 곧 첫 동기화가 실행됨.
  */
 @Component
 @Profile(RuntimeProfiles.ENGINE)

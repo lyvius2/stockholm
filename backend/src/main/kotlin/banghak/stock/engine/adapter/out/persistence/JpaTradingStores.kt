@@ -50,7 +50,7 @@ class JpaBrokerOrderStore(private val repository: BrokerOrderRepository) : Broke
     override fun recordAccepted(order: BrokerOrder, isHighValueConfirmed: Boolean) {
         val existing = repository.findById(order.brokerOrderId).orElse(null)
         if (existing != null && existing.userId != order.intent.userId.value)
-            throw InvalidValueException("주문 ${order.brokerOrderId} 은 다른 사용자의 기록임")
+            throw InvalidValueException("주문 ${order.brokerOrderId}은 다른 사용자의 기록입니다")
         val row = existing ?: newRow(order)
         row.clientOrderId = order.clientOrderId.value
         row.origin = order.intent.origin.name
@@ -82,7 +82,7 @@ class JpaBrokerOrderStore(private val repository: BrokerOrderRepository) : Broke
     override fun applyBrokerRecord(userId: UserId, record: BrokerOrderRecord, at: Instant) {
         val existing = repository.findById(record.brokerOrderId).orElse(null)
         if (existing != null && existing.userId != userId.value)
-            throw InvalidValueException("주문 ${record.brokerOrderId} 은 다른 사용자의 기록임")
+            throw InvalidValueException("주문 ${record.brokerOrderId}은 다른 사용자의 기록입니다")
         val row = existing ?: externalRow(userId, record, at)
         row.kind = record.kind.name
         row.timeInForce = record.timeInForce.name
@@ -111,7 +111,7 @@ class JpaBrokerOrderStore(private val repository: BrokerOrderRepository) : Broke
     override fun markFillQueued(userId: UserId, brokerOrderId: String, queued: FillSummary) {
         val row =
             repository.findOwned(userId.value, brokerOrderId)
-                ?: throw InvalidValueException("주문 기록이 없어 체결 대기열 요약을 남길 수 없음")
+                ?: throw InvalidValueException("주문 기록이 없어 체결 대기열 요약을 남길 수 없습니다")
         row.queuedQuantity = queued.quantity.value
         row.queuedAmount = queued.amount.amount
         row.queuedFee = queued.fee.amount
@@ -122,7 +122,7 @@ class JpaBrokerOrderStore(private val repository: BrokerOrderRepository) : Broke
     override fun openBrokerOrderIds(userId: UserId): Set<String> =
         repository.findIdsByUserIdAndStatuses(userId.value, OPEN_STATUSES).toSet()
 
-    // 처음 보는 주문은 Stockholm 밖에서 낸 것이라 멱등 키·트리거가 없고 출처는 수동으로 둠
+    // 처음 보는 주문은 Stockholm 밖에서 낸 것이라 멱등 키·트리거가 없고 출처는 수동으로 기록함
     private fun externalRow(userId: UserId, record: BrokerOrderRecord, at: Instant) =
         BrokerOrderEntity(
             brokerOrderId = record.brokerOrderId,
@@ -272,7 +272,7 @@ class JpaBrokerOrderStore(private val repository: BrokerOrderRepository) : Broke
         return BrokerOrder(
             clientOrderId =
                 ClientOrderId(
-                    row.clientOrderId ?: error("Stockholm 이 낸 주문 ${row.brokerOrderId} 에 멱등 키가 없음")
+                    row.clientOrderId ?: error("Stockholm이 낸 주문 ${row.brokerOrderId}에 멱등 키가 없습니다")
                 ),
             brokerOrderId = row.brokerOrderId,
             replacesBrokerOrderId = row.replacesBrokerOrderId,
@@ -299,7 +299,7 @@ class JpaBrokerOrderStore(private val repository: BrokerOrderRepository) : Broke
 
     companion object {
         private val OPEN_STATUSES = OrderStatus.entries.filter { it.isOpen }.map { it.name }
-        // 모름(UNKNOWN)은 닫힌 것도 열린 것도 아니라 둘 다에서 뺌
+        // 모름(UNKNOWN)은 닫힌 것도 열린 것도 아니라 둘 다에서 제외함
         private val CLOSED_STATUSES =
             OrderStatus.entries.filter { !it.isOpen && it != OrderStatus.UNKNOWN }.map { it.name }
     }
@@ -350,7 +350,7 @@ class JpaLotStore(
         lots.forEach { lot ->
             val row =
                 repository.findOwned(lot.userId.value, lot.id.value)
-                    ?: throw InvalidValueException("lot ${lot.id} 의 기록이 없음")
+                    ?: throw InvalidValueException("lot ${lot.id}의 기록이 없습니다")
             row.remainingQuantity = lot.remainingQuantity.value
             if (!lot.isOpen) row.closedAt = at
             row.updatedAt = at

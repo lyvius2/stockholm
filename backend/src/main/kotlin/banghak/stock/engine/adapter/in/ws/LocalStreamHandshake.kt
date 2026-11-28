@@ -12,7 +12,7 @@ import org.springframework.web.socket.WebSocketHandler
 import org.springframework.web.socket.server.HandshakeInterceptor
 
 /**
- * 연결 요청은 REST 와 같은 필터(로컬 토큰·마법사 완료·세션)를 지나므로 여기서는 세션이 붙었는지만 확인함.
+ * 연결 요청은 REST와 같은 필터(로컬 토큰·마법사 완료·세션)를 지나므로 여기서는 세션이 붙었는지만 확인함.
  * 세션 없이 연결하려 하면 거부함.
  */
 @Component

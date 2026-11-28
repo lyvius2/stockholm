@@ -18,17 +18,17 @@ import retrofit2.http.POST
 
 data class KrxDailyRequest(val basDd: String)
 
-/** 값은 전부 문자열이고 행 모양은 서비스마다 다르므로 검증은 행 수만 봄. */
+/** 값은 전부 문자열이고 행 모양은 서비스마다 다르므로 검증은 행 수만 확인함. */
 data class KrxOutBlock(
     @get:com.fasterxml.jackson.annotation.JsonProperty("OutBlock_1")
     val rows: List<Map<String, String>> = emptyList()
 )
 
 /**
- * KRX Open API 는 모든 서비스가 같은 모양임.
+ * KRX Open API는 모든 서비스가 같은 모양임.
  * `POST svc/apis/{그룹}/{서비스}`, 헤더 `AUTH_KEY`, 본문 `{"basDd":"YYYYMMDD"}`.
  *
- * TODO(학습 테스트로 확인): JSON 본문 POST 가 되는지, GET 쿼리만 받는지(KRX_DESIGN 2장 [확인 필요])
+ * TODO(학습 테스트로 확인): JSON 본문 POST가 되는지, GET 쿼리만 받는지(KRX_DESIGN 2장 [확인 필요])
  */
 interface KrxDailyTradeClient {
     @POST("svc/apis/sto/stk_bydd_trd")
@@ -40,8 +40,8 @@ interface KrxDailyTradeClient {
 
 /**
  * 유가증권 일별매매정보 한 날로 키를 확인함.
- * 기준일은 달력 계산 없이 지난 거래일 하나를 상수로 둠(일별 확정치는 2010년부터 제공).
- * 빈 응답은 키가 틀렸다는 증거가 아니라 기준일·전송 방식 문제일 수 있어 일시 실패로 둠.
+ * 기준일은 달력 계산 없이 지난 거래일 하나를 상수로 고정함(일별 확정치는 2010년부터 제공).
+ * 빈 응답은 키가 틀렸다는 증거가 아니라 기준일·전송 방식 문제일 수 있어 일시 실패로 처리함.
  */
 @Component
 @Profile(RuntimeProfiles.ENGINE)
@@ -60,7 +60,7 @@ class KrxCredentialVerifier(private val client: KrxDailyTradeClient) : Credentia
         if (!response.isSuccessful) return CredentialChecks.fromStatus(response)
         val rows = response.body()?.rows.orEmpty()
         if (rows.isEmpty())
-            return CredentialCheck.Unreachable("KRX 응답에 자료가 없음(기준일 $PROBE_TRADING_DAY)")
+            return CredentialCheck.Unreachable("KRX가 자료를 돌려주지 않았습니다(기준일 $PROBE_TRADING_DAY)")
         return CredentialCheck.Ok(
             mapOf("rowCount" to rows.size.toString(), "basDd" to PROBE_TRADING_DAY)
         )

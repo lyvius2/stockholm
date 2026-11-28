@@ -10,8 +10,8 @@ import { MainShell } from '@renderer/layout/MainShell'
 const SETUP_COMPLETE = 'COMPLETE'
 
 /**
- * 진입 분기: 데몬 대기 → 마법사(SetupState 가 COMPLETE 아님) → 메인 + 로그인 모달.
- * COMPLETE 뒤에는 /setup/state 가 404 라 그것을 완료로 봄.
+ * 진입 분기: 데몬 대기 → 마법사(SetupState가 COMPLETE가 아님) → 메인 + 로그인 모달.
+ * COMPLETE 뒤에는 /setup/state가 404를 돌려주므로 그것을 완료로 간주함.
  */
 export function App() {
   const daemon = useDaemonStatus()
@@ -31,7 +31,7 @@ export function App() {
   })
 
   if (daemon.state !== 'connected' || setup.isPending) {
-    return <Splash message={daemon.state === 'unreachable' ? '데몬 기동 중…' : '준비 중…'} />
+    return <Splash message={daemon.state === 'unreachable' ? '데몬을 시작하는 중…' : '준비 중…'} />
   }
   if (setup.isError) return <Splash message="데몬 응답을 읽을 수 없습니다. 앱을 다시 시작하세요." />
   if (setup.data !== null && setup.data.state !== SETUP_COMPLETE)

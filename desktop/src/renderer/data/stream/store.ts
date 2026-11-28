@@ -21,17 +21,17 @@ interface LatestBySymbol<T> {
 }
 
 export interface StreamStoreState {
-  /** main 이 데몬 `/ws` 에 맺은 연결의 상태. */
+  /** main이 데몬 `/ws`에 맺은 연결의 상태. */
   readonly connection: StreamConnectionState
-  /** 증권사 시세 연결 상태. 받기 전에는 null. isLive 가 false 면 화면은 "지연". */
+  /** 증권사 시세 연결 상태. 받기 전에는 null. isLive가 false면 화면은 "지연"을 표시함. */
   readonly feed: StreamFeedState | null
   readonly indexTicker: StreamIndexTicker | null
   readonly quotes: LatestBySymbol<StreamQuote>
   readonly orderBooks: LatestBySymbol<StreamOrderBook>
   readonly liveCandles: LatestBySymbol<StreamLiveCandle>
   /**
-   * 종목별로 받은 진행 1분봉을 분(openTime)마다 마지막 값으로 쌓아 둠.
-   * 차트가 조회 뒤에 생긴 분들을 전부 합치는 데 씀(최신 한 분만 두면 직전 분의 고가·거래량을 잃음).
+   * 종목별로 받은 진행 1분봉을 분(openTime)마다 마지막 값으로 쌓아 보관함.
+   * 차트가 조회 뒤에 생긴 분들을 전부 합치는 데 사용함(최신 한 분만 남기면 직전 분의 고가·거래량을 잃음).
    */
   readonly liveMinutes: LatestBySymbol<Readonly<Record<string, StreamLiveCandle>>>
   /** 이 화면이 보는 종목 전체(네 영역 종목 + 서랍이 더한 종목). 바뀌면 데몬에 다시 선언됨. */
@@ -42,14 +42,14 @@ export interface StreamStoreState {
   readonly extras: Readonly<Record<string, readonly StreamSymbol[]>>
   applyMessages(messages: readonly StreamServerMessage[]): void
   setConnection(connection: StreamConnectionState): void
-  /** 네 영역의 종목을 선언함. 서랍이 더한 종목은 그대로 둠. */
+  /** 네 영역의 종목을 선언함. 서랍이 더한 종목은 그대로 유지함. */
   setWatched(symbols: readonly StreamSymbol[]): void
   /** 부가 화면이 더 볼 종목을 출처 이름으로 선언함. 빈 목록이면 거둠. */
   setExtraWatched(source: string, symbols: readonly StreamSymbol[]): void
   reset(): void
 }
 
-/** 데몬이 받는 화면당 구독 상한. 네 영역 종목이 먼저, 서랍 종목은 남는 자리만 */
+/** 데몬이 받는 화면당 구독 상한. 네 영역 종목이 먼저 차지하고, 서랍 종목은 남는 자리만 사용함 */
 export const WATCH_LIMIT = 20
 
 function composeWatched(
@@ -124,8 +124,8 @@ function rewatch(
 
 /**
  * 받은 실시간 값의 최신 상태.
- * 데몬이 종목별 최신값만 묶어 보내므로 여기도 종목별로 마지막 값만 둠.
- * 한 묶음은 한 번의 set 으로 반영해 화면이 묶음마다 한 번만 다시 그림.
+ * 데몬이 종목별 최신값만 묶어 보내므로 여기도 종목별로 마지막 값만 보관함.
+ * 한 묶음은 한 번의 set으로 반영해 화면이 묶음마다 한 번만 다시 그림.
  */
 export const useStreamStore = create<StreamStoreState>((set) => ({
   ...EMPTY,
@@ -161,7 +161,7 @@ export const useStreamStore = create<StreamStoreState>((set) => ({
     }),
   setConnection: (connection) => set({ connection }),
   // 더는 보지 않는 종목의 마지막 값은 버림.
-  // 나중에 그 종목으로 돌아오면 새 체결이 올 때까지 "—" 로 두어 옛 가격이 실시간 값처럼 보이지 않게 함
+  // 나중에 그 종목으로 돌아오면 새 체결이 올 때까지 "—"로 두어 옛 가격이 실시간 값처럼 보이지 않게 함
   setWatched: (symbols) => set((state) => rewatch(state, [...symbols], state.extras)),
   setExtraWatched: (source, symbols) =>
     set((state) => {

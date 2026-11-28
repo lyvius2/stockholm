@@ -14,7 +14,7 @@ import java.time.Instant
 interface CandleStorePort {
     fun coverage(symbol: Symbol, interval: CandleInterval): CandleCoverage?
 
-    /** 시작 시각이 [from] 이상 [before] 이하인 봉을 최신순으로 [limit] 개까지. */
+    /** 시작 시각이 [from] 이상 [before] 이하인 봉을 최신순으로 [limit]개까지 돌려줌. */
     fun candles(
         symbol: Symbol,
         interval: CandleInterval,
@@ -31,7 +31,7 @@ interface CandleStorePort {
     fun save(candles: List<Candle>, coverage: CandleCoverage?, fetchedAt: Instant)
 
     /**
-     * [interval] 봉 중 시작 시각이 [olderThan] 보다 이른 것을 지우고 보유 구간을 그만큼 줄임.
+     * [interval] 봉 중 시작 시각이 [olderThan]보다 이른 것을 지우고 보유 구간을 그만큼 줄임.
      *
      * @return 지운 봉 수
      */

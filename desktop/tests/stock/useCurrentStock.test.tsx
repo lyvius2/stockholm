@@ -8,7 +8,7 @@ import { installBridge, ok, status } from '../support/bridge'
 
 const samsung = { market: 'KR', code: '005930' } as const
 const nvidia = { market: 'US', code: 'NVDA' } as const
-// 테스트에서는 디바운스를 짧게 둠(설계는 2초)
+// 테스트에서는 디바운스를 짧게 잡음(설계는 2초)
 const DEBOUNCE_MS = 60
 
 function Host({ isActive }: { readonly isActive: boolean }) {

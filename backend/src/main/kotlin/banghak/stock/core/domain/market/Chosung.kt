@@ -2,7 +2,7 @@ package banghak.stock.core.domain.market
 
 /**
  * 한글 초성 검색 키.
- * 한글 음절은 초성으로 바꾸고 나머지 글자는 그대로 둠.
+ * 한글 음절은 초성으로 바꾸고 나머지 글자는 그대로 유지함.
  */
 object Chosung {
     private const val INITIALS = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"

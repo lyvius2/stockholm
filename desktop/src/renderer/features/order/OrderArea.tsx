@@ -26,8 +26,8 @@ const SIDE_LABEL: Record<OrderSide, string> = { BUY: '매수', SELL: '매도' }
 
 /**
  * 3번 영역: 왼쪽은 현재가·매수 가능 금액·보유 요약과 매수/매도 버튼, 오른쪽은 세 탭 표.
- * 주문·정정·취소 모달은 한 번에 하나만 열리며 store 의 열린 모달을 ActiveOrderModal 이 그림.
- * 종목이 바뀌면 열려 있던 모달은 닫히지만, 보내는 중·결과 모름 요청은 store 에 남음.
+ * 주문·정정·취소 모달은 한 번에 하나만 열리며 store의 열린 모달을 ActiveOrderModal이 그림.
+ * 종목이 바뀌면 열려 있던 모달은 닫히지만, 보내는 중·결과 모름 요청은 store에 남음.
  */
 export function OrderArea() {
   const symbol = useStockStore((s) => s.current)
@@ -50,7 +50,7 @@ export function OrderArea() {
   )
 }
 
-/** 조회 제한 모드: 버튼은 보이되 누르면 주문 모달 대신 토스 키 등록 안내가 뜸. 주문 가능 정보·표는 받지 않음. */
+/** 조회 제한 모드: 버튼은 보이되 누르면 주문 모달 대신 토스 키 등록 안내가 열림. 주문 가능 정보·표는 받지 않음. */
 function RestrictedOrderArea() {
   const openAppModal = useAppModalsStore((s) => s.open)
   return (
@@ -120,7 +120,7 @@ function OrderOf({ symbol }: { readonly symbol: StreamSymbol }) {
           </>
         )}
       </dl>
-      {ticket.isError && <p className="warn">주문 가능 정보를 받지 못했습니다</p>}
+      {ticket.isError && <p className="warn">주문 가능 정보를 불러오지 못했습니다</p>}
       <UnresolvedPlacesBanner />
       <div className="order-buttons">
         <button
@@ -144,7 +144,7 @@ function OrderOf({ symbol }: { readonly symbol: StreamSymbol }) {
   )
 }
 
-/** 응답을 못 받은 주문·조건주문 안내. 모달을 닫았어도 같은 멱등 키로만 결과를 확인하게 함. */
+/** 응답을 받지 못한 주문·조건주문 안내. 모달을 닫았어도 같은 멱등 키로만 결과를 확인하게 함. */
 function UnresolvedPlacesBanner() {
   const unresolved = useUnresolvedPlaces()
   const unresolvedConditionals = useUnresolvedConditionals()
@@ -154,7 +154,7 @@ function UnresolvedPlacesBanner() {
     <>
       {unresolvedConditionals.map((pending) => (
         <div key={pending.key} className="unresolved-banner" role="status">
-          <span>{describeConditional(pending)} — 결과를 모릅니다</span>
+          <span>{describeConditional(pending)} — 결과를 알 수 없습니다</span>
           <span className="spacer" />
           <button
             type="button"
@@ -173,7 +173,7 @@ function UnresolvedPlacesBanner() {
       ))}
       {unresolved.map((pending) => (
         <div key={pending.key} className="unresolved-banner" role="status">
-          <span>{describe(pending)} — 결과를 모릅니다</span>
+          <span>{describe(pending)} — 결과를 알 수 없습니다</span>
           <span className="spacer" />
           <button
             type="button"

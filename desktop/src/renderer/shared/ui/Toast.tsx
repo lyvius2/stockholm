@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 
 const TOAST_MS = 4000
 
-/** 작은 토스트 하나. 시간이 지나면 onDone 으로 닫음. */
+/** 작은 토스트 하나. 시간이 지나면 onDone으로 닫음. */
 export function Toast({
   message,
   onDone,

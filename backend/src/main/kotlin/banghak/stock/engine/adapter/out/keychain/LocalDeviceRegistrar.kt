@@ -18,8 +18,10 @@ import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 
 /**
- * 이 설치의 디바이스를 처음 기동할 때 등록함. Ed25519 키쌍을 만들어 개인키는 Keychain, 공개키는 표에 둠. 세션은 이 디바이스에 묶임. 다른 디바이스 등록은
- * 8단계(relay).
+ * 이 설치의 디바이스를 처음 기동할 때 등록함.
+ * Ed25519 키쌍을 만들어 개인키는 Keychain에, 공개키는 표에 저장함.
+ * 세션은 이 디바이스에 묶임.
+ * 다른 디바이스 등록은 8단계(relay)에서 함.
  */
 @Component
 @Profile(RuntimeProfiles.ENGINE)
@@ -35,7 +37,7 @@ class LocalDeviceRegistrar(
         if (devices.findAll().any { it.revokedAt == null }) return
         val keyPair = KeyPairGenerator.getInstance(ALGORITHM).generateKeyPair()
         val deviceId = DeviceId.from(ulids.next())
-        // 디바이스 키는 사용자가 아니라 설치 소유라 공유 범위 항목에 둠
+        // 디바이스 키는 사용자가 아니라 설치 소유라 공유 범위 항목으로 저장함
         secrets.put(
             SecretKey.shared(PRIVATE_KEY_NAME),
             SecretValue(Base64.getEncoder().encodeToString(keyPair.private.encoded).toCharArray()),

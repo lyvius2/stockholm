@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component
 import org.springframework.web.filter.OncePerRequestFilter
 
 /**
- * `Authorization: Bearer <토큰>` 을 세션으로 바꿔 요청 속성에 둠.
+ * `Authorization: Bearer <토큰>`을 세션으로 바꿔 요청 속성에 저장함.
  * 세션 없이 되는 경로(헬스·setup·로그인·사용자 목록·가입)를 뺀 나머지는 401.
  */
 @Component
@@ -32,7 +32,7 @@ class SessionAuth(private val login: LoginUseCase) : OncePerRequestFilter() {
     ) {
         val principal = bearer(request)?.let(login::authenticate)
         if (principal == null) {
-            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "세션이 없거나 만료됨")
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "세션이 없거나 만료되었습니다")
             return
         }
         request.setAttribute(PRINCIPAL_ATTRIBUTE, principal)
@@ -61,6 +61,6 @@ class SessionAuth(private val login: LoginUseCase) : OncePerRequestFilter() {
 
         fun principalOf(request: HttpServletRequest): Principal =
             request.getAttribute(PRINCIPAL_ATTRIBUTE) as? Principal
-                ?: throw banghak.stock.core.domain.error.SessionInvalidException("세션이 없음")
+                ?: throw banghak.stock.core.domain.error.SessionInvalidException("세션이 없습니다")
     }
 }

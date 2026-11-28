@@ -10,7 +10,7 @@ import java.time.Instant
 /**
  * 증권사가 아는 보유 한 종목.
  * 금액은 모두 그 종목의 거래 통화임.
- * 출처(lot) 구분은 증권사가 모르므로 engine 이 로컬 lot 과 합쳐 씀.
+ * 출처(lot) 구분은 증권사가 모르므로 engine이 로컬 lot과 합쳐 사용함.
  */
 data class BrokerHolding(
     val symbol: Symbol,
@@ -25,13 +25,13 @@ data class BrokerHolding(
         val currency = symbol.market.currency
         listOf(averagePurchasePrice, lastPrice, purchaseAmount, marketValue, profitLoss)
             .firstOrNull { it.currency != currency }
-            ?.let { throw InvalidValueException("$symbol 보유 금액은 $currency 여야 함: $it") }
+            ?.let { throw InvalidValueException("$symbol 보유 금액은 ${currency}여야 합니다: $it") }
     }
 }
 
 /**
  * 증권사 보유 조회 결과.
- * [marketValueKrw] 는 전체 평가금액의 원화 합계(토스 계산값)임.
+ * [marketValueKrw]는 전체 평가금액의 원화 합계(토스 계산값)임.
  */
 data class BrokerHoldings(
     val items: List<BrokerHolding>,
@@ -40,6 +40,6 @@ data class BrokerHoldings(
 ) {
     init {
         if (marketValueKrw.currency != Currency.KRW)
-            throw InvalidValueException("원화 합계는 KRW 여야 함: $marketValueKrw")
+            throw InvalidValueException("원화 합계는 KRW여야 합니다: $marketValueKrw")
     }
 }

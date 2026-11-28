@@ -27,7 +27,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
-/** 이벤트 40종 전부가 JSON 을 거쳐 같은 값으로 돌아오고, 금액 자릿수가 보존됨. */
+/** 이벤트 40종 전부가 JSON을 거쳐 같은 값으로 돌아오고, 금액 자릿수가 보존됨. */
 class EventPayloadCodecTest {
     private val codec = EventPayloadCodec()
     private val t0 = Instant.parse("2026-09-27T00:00:00Z")

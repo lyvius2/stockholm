@@ -25,7 +25,7 @@ interface ConditionalOrderListProps {
 }
 
 /**
- * 이 종목의 열린 조건주문(토스 앱에서 등록한 것도 보임)과 수정·취소.
+ * 이 종목의 열린 조건주문(토스 앱에서 등록한 것도 표시됨)과 수정·취소.
  * 취소는 가드레일 없이 확인 한 번. 결과를 모르면 데몬이 "확인 중"으로 돌려주고 목록으로 확정됨.
  */
 export function ConditionalOrderList({
@@ -53,7 +53,9 @@ export function ConditionalOrderList({
         cancelTarget.conditionalOrderId,
       )
       setMessage(
-        result.state === 'CANCELED' ? '취소됐습니다' : '취소 확인 중 — 목록으로 확정됩니다',
+        result.state === 'CANCELED'
+          ? '취소됐습니다'
+          : '취소 확인 중 — 목록이 갱신되면 결과가 확정됩니다',
       )
       setCancelTarget(null)
       void queryClient.invalidateQueries({ queryKey: conditionalOrdersQueryKey(symbol) })
@@ -61,7 +63,7 @@ export function ConditionalOrderList({
       setMessage(
         e instanceof ApiError
           ? `취소하지 못했습니다: ${e.message}`
-          : '응답을 받지 못했습니다. 목록을 다시 받아 확인하세요',
+          : '응답이 오지 않았습니다. 목록을 새로 고쳐 결과를 확인하세요',
       )
     } finally {
       setBusy(false)
@@ -136,7 +138,7 @@ export function ConditionalOrderList({
   )
 }
 
-// 토스 조회에는 매매 방향이 없어 방향은 보이지 않음(우리가 등록한 것도 조회 응답에는 없음)
+// 토스 조회 응답에는 매매 방향이 없으므로 방향을 표시하지 않음(우리가 등록한 것도 조회 응답에는 없음)
 function describeLegRecord(leg: ApiConditionLegRecord): string {
   const trigger =
     leg.triggerPrice === null

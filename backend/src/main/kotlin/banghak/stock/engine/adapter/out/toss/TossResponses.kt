@@ -22,14 +22,15 @@ internal object TossResponses {
 
     fun <T> marketResultOf(response: Response<TossEnvelope<T>>): T {
         if (response.isSuccessful) {
-            return response.body()?.result ?: throw MarketDataUnavailableException("토스 응답에 결과가 없음")
+            return response.body()?.result
+                ?: throw MarketDataUnavailableException("토스 응답에 결과가 없습니다")
         }
         throw marketFailure(response.code(), errorCode(response))
     }
 
-    /** 성공 응답에 필수 값이 없으면 0 으로 읽지 않고 시세 없음으로 올림. */
+    /** 성공 응답에 필수 값이 없으면 0으로 읽지 않고 시세 없음으로 올림. */
     fun <T : Any> required(value: T?, label: String): T =
-        value ?: throw MarketDataUnavailableException("토스 응답에 $label 값이 없음")
+        value ?: throw MarketDataUnavailableException("토스 응답에 $label 값이 없습니다")
 
     /**
      * 조회 fallback.
@@ -37,17 +38,17 @@ internal object TossResponses {
      */
     fun marketFallback(cause: Throwable): Nothing =
         throw (cause as? DomainException
-            ?: MarketDataUnavailableException("토스 시세에 연결할 수 없음(${cause::class.simpleName})"))
+            ?: MarketDataUnavailableException("토스 시세에 연결하지 못했습니다(${cause::class.simpleName})"))
 
     private fun marketFailure(status: Int, code: String): DomainException =
         when (status) {
-            // 401 은 Authenticator 가 토큰을 한 번 갱신한 뒤에도 거부된 경우임.
-            // 일시 장애가 아니라 키·권한 문제로 봄
-            401 -> BrokerAccessDeniedException("토스 인증 실패. 토큰을 새로 받아도 거부됨. 키를 확인할 것($code)")
-            403 -> BrokerAccessDeniedException("토스가 접속을 거부함. 허용 IP 등록을 확인할 것($code)")
-            404 -> InvalidValueException("토스에 없는 대상임($code)")
-            429 -> MarketDataUnavailableException("토스 호출 한도 초과($code)")
-            else -> MarketDataUnavailableException("토스 오류 HTTP $status($code)")
+            // 401은 Authenticator가 토큰을 한 번 갱신한 뒤에도 거부된 것임.
+            // 일시 장애가 아니라 키·권한 문제로 처리함
+            401 -> BrokerAccessDeniedException("토스 인증에 실패했습니다. 토큰을 새로 받아도 거부되니 키를 확인하세요($code)")
+            403 -> BrokerAccessDeniedException("토스가 접속을 거부했습니다. 허용 IP 등록을 확인하세요($code)")
+            404 -> InvalidValueException("토스에 없는 대상입니다($code)")
+            429 -> MarketDataUnavailableException("토스 호출 한도를 넘었습니다($code)")
+            else -> MarketDataUnavailableException("토스가 오류를 돌려주었습니다: HTTP $status($code)")
         }
 
     private fun errorCode(response: Response<*>): String = runCatching {

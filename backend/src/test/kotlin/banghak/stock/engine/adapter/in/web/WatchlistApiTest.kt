@@ -23,7 +23,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 
-/** 관심종목 API 가 세션 사용자·디바이스로 usecase 를 부르고 스키마에 맞는 응답을 줌. */
+/** 관심종목 API가 세션 사용자·디바이스로 usecase를 부르고 스키마에 맞는 응답을 돌려줌. */
 class WatchlistApiTest {
     private val calls = mutableListOf<String>()
     private val group = WatchlistGroup("g1", "반도체", 0, TradingFixtures.now)

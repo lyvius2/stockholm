@@ -34,7 +34,7 @@ interface OdcloudNpsClient {
 /**
  * 데이터셋 1행으로 서비스 키를 확인함.
  * 키가 쿼리에 실리므로 예외 메시지(URL)를 밖으로 내지 않음.
- * 포털이 주는 키 두 가지 중 "디코딩" 키를 받아야 함(Retrofit 이 다시 인코딩함).
+ * 포털이 주는 키 두 가지 중 "디코딩" 키를 받아야 함(Retrofit이 다시 인코딩함).
  */
 @Component
 @Profile(RuntimeProfiles.ENGINE)
@@ -46,9 +46,9 @@ class OdcloudCredentialVerifier(private val client: OdcloudNpsClient) : Credenti
         val response =
             client.holdings2017(asString(fields.getValue(CredentialFields.VALUE)), 1, 1).execute()
         if (!response.isSuccessful) return CredentialChecks.fromStatus(response)
-        // 200 이어도 행이 없으면 데이터셋 쪽 문제일 수 있어 검증됐다고 보지 않음
-        val page = response.body() ?: return CredentialCheck.Unreachable("공공데이터포털 응답이 비어 있음")
-        if (page.currentCount < 1) return CredentialCheck.Unreachable("공공데이터포털 응답에 행이 없음")
+        // 200이어도 행이 없으면 데이터셋 쪽 문제일 수 있어 검증됐다고 보지 않음
+        val page = response.body() ?: return CredentialCheck.Unreachable("공공데이터포털 응답이 비어 있습니다")
+        if (page.currentCount < 1) return CredentialCheck.Unreachable("공공데이터포털이 자료를 돌려주지 않았습니다")
         return CredentialCheck.Ok(mapOf("totalCount" to page.totalCount.toString()))
     }
 

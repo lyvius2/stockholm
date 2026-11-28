@@ -58,8 +58,8 @@ data class PriceLimitsDto(val upper: MoneyDto?, val lower: MoneyDto?, val asOf: 
 
 /**
  * 수동 주문 요청.
- * clientOrderId 는 화면이 제출 버튼을 누를 때 한 번 만든 ULID 이며 재시도에도 같은 값을 보냄.
- * confirmedRules 는 확인 창에서 사람이 확인한 가드레일 노트의 규칙 이름임.
+ * clientOrderId는 화면이 제출 버튼을 누를 때 한 번 만든 ULID이며 재시도에도 같은 값을 보냄.
+ * confirmedRules는 확인 창에서 사람이 확인한 가드레일 노트의 규칙 이름임.
  */
 data class PlaceOrderRequest(
     val clientOrderId: String = "",
@@ -103,7 +103,7 @@ data class AmendOrderBody(
 
 /**
  * 주문·정정을 보낸 결과.
- * PENDING 은 확인 중이라 화면이 잠그고, NEEDS_REVIEW 는 사람이 토스에서 확인함.
+ * PENDING은 확인 중이라 화면이 잠그고, NEEDS_REVIEW는 사람이 토스에서 확인함.
  */
 data class PlacementResponse(
     val clientOrderId: String,
@@ -129,7 +129,7 @@ data class PlacementResponse(
 
 /**
  * 취소 요청의 결과.
- * 원주문의 최종 상태는 실시간 주문 채널로 옴.
+ * 원주문의 최종 상태는 실시간 주문 채널로 전달됨.
  */
 data class CancelResponse(val state: String, val cancelBrokerOrderId: String?) {
     companion object {
@@ -146,7 +146,7 @@ fun clientOrderIdOf(text: String): ClientOrderId = ClientOrderId(text)
 
 /**
  * 미체결·오늘 체결 탭의 한 줄.
- * 잔량과 정정·취소 가능 여부를 데몬이 계산해 줌.
+ * 잔량과 정정·취소가 가능한지는 데몬이 계산함.
  */
 data class OrderListingResponse(
     val brokerOrderId: String,

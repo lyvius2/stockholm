@@ -13,7 +13,10 @@ import org.springframework.core.annotation.Order
 import org.springframework.stereotype.Component
 import org.springframework.web.filter.OncePerRequestFilter
 
-/** 마법사가 끝나기 전에는 `/setup/…` 와 헬스 외 모든 API 가 403. 끝난 뒤에는 `/setup/…` 가 404(마법사는 다시 뜨지 않음). */
+/**
+ * 마법사가 끝나기 전에는 `/setup/…`와 헬스 외 모든 API가 403.
+ * 끝난 뒤에는 `/setup/…`가 404(마법사는 다시 뜨지 않음).
+ */
 @Component
 @Profile(RuntimeProfiles.ENGINE)
 @Order(Ordered.HIGHEST_PRECEDENCE + 1)
@@ -31,15 +34,15 @@ class SetupGate(private val setup: SetupWizardUseCase, private val login: LoginU
         val state = setup.progress().state
         when {
             !state.isComplete && !isSetupPath ->
-                response.sendError(HttpServletResponse.SC_FORBIDDEN, "최초 구동 마법사를 먼저 끝내야 함")
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "최초 구동 마법사를 먼저 끝내야 합니다")
             state.isComplete && isSetupPath -> response.sendError(HttpServletResponse.SC_NOT_FOUND)
             isSetupPath && needsWizardSession(state, request) && !hasAdminSession(request) ->
-                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "마법사 세션이 필요함")
+                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "마법사 세션이 필요합니다")
             else -> chain.doFilter(request, response)
         }
     }
 
-    // ① 이 끝난 뒤의 마법사 호출은 admin 비밀번호로 만든 세션이 있어야 함(다른 프로세스의 키 등록 방지)
+    // ①이 끝난 뒤의 마법사 호출은 admin 비밀번호로 만든 세션이 있어야 함(다른 프로세스의 키 등록 방지)
     private fun needsWizardSession(state: SetupState, request: HttpServletRequest): Boolean =
         state.ordinal >= SetupState.ADMIN_CREATED.ordinal &&
             request.requestURI.removePrefix(SETUP_PREFIX) !in OPEN_SETUP_PATHS

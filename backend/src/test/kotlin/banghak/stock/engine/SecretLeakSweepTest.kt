@@ -142,7 +142,7 @@ class SecretLeakSweepTest {
         return appender
     }
 
-    // 다른 테스트의 로그가 섞여 들어오거나 표식이 메모리에 남지 않게 붙인 appender 를 떼고 멈춤
+    // 다른 테스트의 로그가 섞여 들어오거나 표식이 메모리에 남지 않게 붙인 appender를 떼고 멈춤
     @AfterEach
     fun stopCapturing() {
         appenders.forEach {

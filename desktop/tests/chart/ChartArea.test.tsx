@@ -7,7 +7,7 @@ import { useStreamStore } from '@renderer/data/stream/store'
 import { ChartArea } from '@renderer/features/chart/ChartArea'
 import { installBridge, ok, status } from '../support/bridge'
 
-// vi.mock 은 파일 맨 위로 끌어올려지므로 가짜 모듈도 함께 끌어올려 같은 인스턴스를 씀
+// vi.mock은 파일 맨 위로 끌어올려지므로 가짜 모듈도 함께 끌어올려 같은 인스턴스를 공유함
 const { createdCharts, fakeLightweightCharts } = await vi.hoisted(
   () => import('../support/fakeLightweightCharts'),
 )
@@ -61,7 +61,7 @@ describe('ChartArea', () => {
           bar('2026-10-06T00:00:00Z', '110'),
           bar('2026-10-06T00:01:00Z', '105'),
         ]
-        // 같은 조건을 다시 받으면 닫힌 봉이 하나 더 온 것으로 침(REST 보정)
+        // 같은 조건을 다시 받으면 닫힌 봉이 하나 더 온 것으로 간주함(REST 보정)
         const isRefetch = requests.filter((r) => r.path === request.path).length > 1
         return ok(
           chartBody(resolution, isRefetch ? [...bars, bar('2026-10-06T00:02:00Z', '103')] : bars),
@@ -114,7 +114,7 @@ describe('ChartArea', () => {
   })
 
   it('진행 봉이 오면 마지막 점만 update 하고, 스트림이 끊기면 지연 칩', async () => {
-    // 조회 시각을 봉 시각 근처로 고정해 그 뒤의 진행 분이 합쳐지게 함(타이머는 실제로 둠)
+    // 조회 시각을 봉 시각 근처로 고정해 그 뒤의 진행 분이 합쳐지게 함(타이머는 실제 타이머를 그대로 사용함)
     vi.useFakeTimers({ toFake: ['Date'], now: Date.parse('2026-10-06T00:01:20Z') })
     renderArea()
     await waitFor(() => expect(createdCharts[0]?.series[0]?.setData).toHaveBeenCalled())
@@ -204,7 +204,7 @@ describe('ChartArea', () => {
     await act(() => useChartViewStore.getState().load())
     renderArea()
     fireEvent.click(screen.getByRole('tab', { name: '1주' }))
-    await waitFor(() => expect(screen.getByText('차트를 받지 못했습니다')).toBeDefined())
+    await waitFor(() => expect(screen.getByText('차트 데이터를 불러오지 못했습니다')).toBeDefined())
     expect(requests.some((r) => r.method === 'PUT')).toBe(false)
   })
 })

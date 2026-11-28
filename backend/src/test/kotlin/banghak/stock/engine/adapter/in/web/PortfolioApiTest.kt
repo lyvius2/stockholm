@@ -26,7 +26,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 
-/** 평가금액 REST 는 세션 사용자의 평가만 묻고 응답이 스키마에 맞음. */
+/** 평가금액 REST는 세션 사용자의 평가만 묻고 응답이 스키마에 맞음. */
 class PortfolioApiTest {
     private val asked = mutableListOf<UserId>()
     private var valuation: () -> PortfolioValuation = { sample() }

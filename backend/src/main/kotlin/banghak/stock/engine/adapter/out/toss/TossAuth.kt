@@ -29,7 +29,7 @@ import retrofit2.Response as TossHttpResponse
 
 /**
  * 누구의 토스 키로 부르는가.
- * Retrofit `@Tag` 로 요청에 붙어 인증 인터셉터가 읽음.
+ * Retrofit `@Tag`로 요청에 붙어 인증 인터셉터가 읽음.
  */
 data class TossCaller(val userId: UserId)
 
@@ -43,7 +43,7 @@ class TossToken(val value: String, val expiresAt: Instant) {
 
 /**
  * 공용 시세를 부를 때 쓸 호출자.
- * 공용 시세 수집은 admin 의 토스 키로 함.
+ * 공용 시세 수집은 admin의 토스 키로 함.
  */
 fun interface TossCallerResolver {
     fun publicMarketCaller(): TossCaller
@@ -55,14 +55,14 @@ class AdminTossCallerResolver(private val installations: InstallationPort) : Tos
     override fun publicMarketCaller(): TossCaller {
         val admin =
             installations.load()?.adminUserId
-                ?: throw SecretMissingException("admin 이 없어 공용 시세를 부를 토스 키가 없음")
+                ?: throw SecretMissingException("admin이 없어 공용 시세 조회에 쓸 토스 키가 없습니다")
         return TossCaller(admin)
     }
 }
 
 /**
  * 토큰 발급.
- * 키는 호출 직전에 Keychain 에서 꺼내 쓰고 지움.
+ * 키는 호출 직전에 Keychain에서 꺼내 쓰고 지움.
  */
 @Component
 @Profile(RuntimeProfiles.ENGINE)
@@ -71,8 +71,8 @@ class TossTokenIssuer(
     private val secrets: SecretReader,
     private val clock: Clock,
 ) {
-    // 인자는 value class(UserId)가 아닌 TossCaller 로 받음.
-    // value class 인자는 JVM 메서드 이름이 바뀌어 fallback 을 못 찾음
+    // 인자는 value class(UserId)가 아닌 TossCaller로 받음.
+    // value class 인자는 JVM 메서드 이름이 바뀌어 fallback을 못 찾음
     @CircuitBreaker(name = "toss-auth", fallbackMethod = "unavailable")
     fun issue(caller: TossCaller): TossToken {
         // 먼저 읽은 값도 뒤 조회가 실패하면 지워야 하므로 읽자마자 정리 범위에 넣음
@@ -96,7 +96,7 @@ class TossTokenIssuer(
     // 예외 메시지에 요청 본문(키)이 섞일 수 있어 종류 이름만 남김
     fun unavailable(caller: TossCaller, cause: Throwable): TossToken =
         throw (cause as? DomainException
-            ?: BrokerUnavailableException("토스에 연결할 수 없음(${cause::class.simpleName})"))
+            ?: BrokerUnavailableException("토스에 연결하지 못했습니다(${cause::class.simpleName})"))
 
     private fun tokenOf(response: TossHttpResponse<TossTokenResponse>): TossToken {
         val body = response.body()
@@ -104,14 +104,14 @@ class TossTokenIssuer(
             response.isSuccessful && body != null ->
                 TossToken(body.accessToken, clock.instant().plusSeconds(body.expiresIn))
             response.code() in DENIED_STATUSES ->
-                throw BrokerAccessDeniedException("토스가 키 또는 접속 IP 를 거부함(HTTP ${response.code()})")
-            else -> throw BrokerUnavailableException("토스 토큰 발급 실패(HTTP ${response.code()})")
+                throw BrokerAccessDeniedException("토스가 키 또는 접속 IP를 거부했습니다(HTTP ${response.code()})")
+            else -> throw BrokerUnavailableException("토스 토큰을 발급받지 못했습니다(HTTP ${response.code()})")
         }
     }
 
     private fun readSecret(userId: UserId, field: String) =
         secrets.read(SecretKey.user(userId, CredentialKind.TOSS.secretName(field)))
-            ?: throw SecretMissingException("토스 키가 등록되어 있지 않음")
+            ?: throw SecretMissingException("토스 키가 등록되어 있지 않습니다")
 
     companion object {
         private const val GRANT_TYPE = "client_credentials"
@@ -123,7 +123,7 @@ class TossTokenIssuer(
  * 사용자별 토큰 보관.
  * 토스는 클라이언트당 유효 토큰이 하나라 새로 발급하면 직전 토큰이 즉시 무효가 됨.
  * 그래서 사용자마다 잠금을 두고 발급을 직렬화함.
- * 동시에 두 번 발급하면 먼저 받은 토큰으로 가던 요청이 모두 401 이 됨.
+ * 동시에 두 번 발급하면 먼저 받은 토큰으로 가던 요청이 모두 401이 됨.
  */
 @Component
 @Profile(RuntimeProfiles.ENGINE)
@@ -134,8 +134,8 @@ class TossTokenCache(private val issuer: TossTokenIssuer, private val clock: Clo
     fun bearer(userId: UserId): String = current(userId).value
 
     /**
-     * 401 을 받은 토큰이 아직 보관 중인 토큰일 때만 지우고 새로 받음.
-     * 이미 다른 요청이 갱신했으면 그 토큰을 씀.
+     * 401을 받은 토큰이 아직 보관 중인 토큰일 때만 지우고 새로 받음.
+     * 이미 다른 요청이 갱신했으면 그 토큰을 사용함.
      */
     fun renewAfterRejection(userId: UserId, rejected: String): String =
         lockOf(userId).withLock {
@@ -161,7 +161,7 @@ class TossTokenCache(private val issuer: TossTokenIssuer, private val clock: Clo
     }
 }
 
-/** `@Tag` 의 호출자 토큰을 Authorization 헤더로 붙임. */
+/** `@Tag`의 호출자 토큰을 Authorization 헤더로 붙임. */
 class TossAuthInterceptor(private val tokens: TossTokenCache) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val caller =
@@ -171,8 +171,8 @@ class TossAuthInterceptor(private val tokens: TossTokenCache) : Interceptor {
 }
 
 /**
- * 401 이면 토큰을 한 번만 갱신해 다시 보냄.
- * 두 번째 401 은 그대로 돌려줘 어댑터가 오류로 바꿈.
+ * 401이면 토큰을 한 번만 갱신해 다시 보냄.
+ * 두 번째 401은 그대로 돌려주어 어댑터가 오류로 바꿈.
  */
 class TossTokenAuthenticator(private val tokens: TossTokenCache) : Authenticator {
     override fun authenticate(route: Route?, response: Response): Request? {

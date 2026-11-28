@@ -76,14 +76,20 @@ class MemoryAuditLogPort : AuditLogPort {
     }
 }
 
-/** 해시는 접두어만 붙임. 테스트에서 원문이 그대로 남지 않는지 확인하지 않을 때만 씀. */
+/**
+ * 해시는 접두어만 붙임.
+ * 테스트에서 원문이 그대로 남지 않는지 확인하지 않을 때만 사용함.
+ */
 class FakePasswordHasher : PasswordHasherPort {
     override fun hash(password: CharArray): String = "hashed:" + String(password).reversed()
 
     override fun matches(password: CharArray, hash: String): Boolean = hash == hash(password)
 }
 
-/** 고정 코드 하나만 맞는 TOTP. 등록은 대기 → 확인 뒤 활성. */
+/**
+ * 고정 코드 하나만 맞는 TOTP.
+ * 등록은 대기 → 확인 뒤 활성.
+ */
 class FakeTotpPort(private val validCode: String = "123456") : TotpPort {
     val pending = mutableSetOf<UserId>()
     val active = mutableSetOf<UserId>()
@@ -159,7 +165,10 @@ class MemoryRegistrationCodePort : RegistrationCodePort {
     override fun findUnused(): List<RegistrationCode> = codes.values.filter { it.usedAt == null }
 }
 
-/** 예측 가능한 토큰. 해시는 접두어만 붙임. */
+/**
+ * 예측 가능한 토큰.
+ * 해시는 접두어만 붙임.
+ */
 class FakeTokenGenerator : TokenGeneratorPort {
     private var counter = 0
 

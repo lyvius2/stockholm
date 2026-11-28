@@ -22,8 +22,8 @@ import org.springframework.stereotype.Component
 
 /**
  * 토스 종목 정보 어댑터.
- * 공용 정보라 admin 의 키로 부름.
- * 시장별 전체 목록은 코드·이름·종류만 주므로 나머지는 [profiles] 로 200건씩 채움.
+ * 공용 정보라 admin의 키로 부름.
+ * 시장별 전체 목록은 코드·이름·종류만 주므로 나머지는 [profiles]로 200건씩 채움.
  */
 @Component
 @Profile(RuntimeProfiles.ENGINE)
@@ -41,7 +41,7 @@ class TossStockCatalogAdapter(
             )
         val symbols = listed.mapNotNull { symbolOrNull(board, it.symbol) }
         if (symbols.size < listed.size)
-            log.warn("{} 종목 {}건은 코드 형식이 맞지 않아 건너뜀", board, listed.size - symbols.size)
+            log.warn("{} 종목 {}건은 코드 형식이 맞지 않아 건너뛴다", board, listed.size - symbols.size)
         return symbols
     }
 
@@ -54,7 +54,7 @@ class TossStockCatalogAdapter(
         if (symbols.isEmpty()) return emptyList()
         if (symbols.size > StockCatalogPort.MAX_SYMBOLS)
             throw InvalidValueException(
-                "종목 정보는 한 번에 ${StockCatalogPort.MAX_SYMBOLS}개까지 조회함: ${symbols.size}"
+                "종목 정보는 한 번에 ${StockCatalogPort.MAX_SYMBOLS}개까지만 조회할 수 있습니다: ${symbols.size}개"
             )
         val byCode = symbols.associateBy { it.code }
         val result =
@@ -67,7 +67,7 @@ class TossStockCatalogAdapter(
             byCode[info.symbol]?.let { profileOrNull(it, info) }
         }
         if (profiles.size < result.size)
-            log.warn("종목 정보 {}건은 요청과 맞지 않거나 값이 잘못돼 건너뜀", result.size - profiles.size)
+            log.warn("종목 정보 {}건은 요청과 맞지 않거나 값이 잘못되어 건너뛴다", result.size - profiles.size)
         return profiles
     }
 
@@ -103,10 +103,10 @@ class TossStockCatalogAdapter(
         val board =
             ListingBoard.entries.firstOrNull {
                 it.name == info.market && it.market == symbol.market
-            } ?: throw MarketDataUnavailableException("$symbol 의 상장 시장이 ${info.market} 로 옴")
+            } ?: throw MarketDataUnavailableException("${symbol}의 상장 시장이 예상과 다릅니다: ${info.market}")
         if (info.currency != symbol.market.currency.name)
             throw MarketDataUnavailableException(
-                "$symbol 는 ${symbol.market.currency} 인데 ${info.currency} 로 옴"
+                "${symbol}의 통화는 ${symbol.market.currency}인데 토스가 ${info.currency}로 보냈습니다"
             )
         return StockProfile(
             symbol = symbol,
@@ -127,7 +127,7 @@ class TossStockCatalogAdapter(
 
     private fun statusOf(symbol: Symbol, status: String): ListingStatus =
         ListingStatus.entries.firstOrNull { it.name == status }
-            ?: throw MarketDataUnavailableException("$symbol 의 상장 상태를 알 수 없음: $status")
+            ?: throw MarketDataUnavailableException("${symbol}의 상장 상태를 알 수 없습니다: $status")
 
     private fun krDetailOf(symbol: Symbol, detail: TossKrMarketDetail): KrTradingDetail =
         KrTradingDetail(
@@ -141,10 +141,10 @@ class TossStockCatalogAdapter(
     private fun dateOf(symbol: Symbol, text: String): LocalDate = runCatching {
         LocalDate.parse(text)
     }
-        .getOrElse { throw MarketDataUnavailableException("$symbol 의 날짜 형식이 잘못됨: $text") }
+        .getOrElse { throw MarketDataUnavailableException("${symbol}의 날짜 형식이 올바르지 않습니다: $text") }
 
     private fun missing(symbol: Symbol, field: String): Nothing =
-        throw MarketDataUnavailableException("$symbol 의 국내 거래 상태에 $field 가 없음")
+        throw MarketDataUnavailableException("${symbol}의 국내 거래 상태에 ${field} 값이 없습니다")
 
     private fun symbolOrNull(board: ListingBoard, code: String): Symbol? = runCatching {
         Symbol(board.market, code)

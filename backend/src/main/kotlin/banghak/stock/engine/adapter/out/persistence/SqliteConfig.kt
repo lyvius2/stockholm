@@ -30,8 +30,10 @@ import org.sqlite.SQLiteConfig
 import org.sqlite.SQLiteDataSource
 
 /**
- * engine 의 SQLite 영속성 조립. Boot 자동 구성 대신 명시적으로 둠(relay 가 별도 DataSource 를 갖기 때문). 같은 파일에 쓰기 풀(1개)과 읽기
- * 풀(여러 개, 읽기 전용 연결)을 두고 트랜잭션의 readOnly 로 고름. 쓰기 연결이 하나뿐인 것이 주문·lease·노출액 계산의 직렬화 지점임.
+ * engine의 SQLite 영속성 조립.
+ * relay가 별도 DataSource를 갖기 때문에 Boot 자동 구성 대신 명시적으로 조립함.
+ * 같은 파일에 쓰기 풀(1개)과 읽기 풀(여러 개, 읽기 전용 연결)을 두고 트랜잭션의 readOnly로 고름.
+ * 쓰기 연결이 하나뿐인 것이 주문·lease·노출액 계산의 직렬화 지점임.
  */
 @Configuration
 @Profile(RuntimeProfiles.ENGINE)
@@ -107,7 +109,10 @@ class SqliteConfig {
         engineEntityManagerFactory: EntityManagerFactory
     ): PlatformTransactionManager = JpaTransactionManager(engineEntityManagerFactory)
 
-    /** Join·Bulk 전용 jOOQ. JPA 와 같은 DataSource·트랜잭션을 씀. */
+    /**
+     * Join·Bulk 전용 jOOQ.
+     * JPA와 같은 DataSource·트랜잭션을 공유함.
+     */
     @Bean
     fun engineDsl(engineDataSource: DataSource): DSLContext =
         DSL.using(
@@ -142,7 +147,7 @@ class SqliteConfig {
                 poolName = name
                 dataSource = sqlite
                 maximumPoolSize = maxPoolSize
-                // SQLite 는 연결 뒤 read-only 플래그를 못 바꾸므로 풀의 플래그를 연결과 같게 맞춤
+                // SQLite는 연결 뒤 read-only 플래그를 못 바꾸므로 풀의 플래그를 연결과 같게 설정함
                 isReadOnly = readOnly
             }
         )

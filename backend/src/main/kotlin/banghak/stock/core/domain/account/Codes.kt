@@ -4,7 +4,10 @@ import banghak.stock.core.domain.identity.UserId
 import java.time.Duration
 import java.time.Instant
 
-/** 복구 코드 한 장. 해시만 저장하고 1회용. */
+/**
+ * 복구 코드 한 장.
+ * 해시만 저장하며 한 번 쓰면 무효가 됨.
+ */
 data class RecoveryCode(
     val recoveryCodeId: String,
     val userId: UserId,
@@ -20,7 +23,10 @@ data class RecoveryCode(
     }
 }
 
-/** 구성원 등록 코드. admin 이 발급, 24시간, 1회용, 해시만 저장. */
+/**
+ * 구성원 등록 코드.
+ * admin이 발급하며 24시간 동안 한 번만 쓸 수 있고 해시만 저장함.
+ */
 data class RegistrationCode(
     val registrationCodeId: String,
     val codeHash: String,
@@ -37,7 +43,10 @@ data class RegistrationCode(
     }
 }
 
-/** 이 설치(디바이스). 개인키는 Keychain, 공개키는 표. */
+/**
+ * 이 설치(디바이스)의 키쌍 정보.
+ * 개인키는 Keychain에, 공개키는 이 표에 저장함.
+ */
 data class Device(
     val deviceId: banghak.stock.core.domain.identity.DeviceId,
     val publicKey: String,

@@ -143,7 +143,7 @@ class ChartServiceTest {
                     ),
                 ),
             )
-        // 15:00 부터 1분봉 60개(15:00~15:59)
+        // 15:00부터 1분봉 60개(15:00~15:59)
         repeat(60) { index ->
             val price = krw("70000")
             marketData.candles +=
@@ -175,8 +175,8 @@ class ChartServiceTest {
             .isInstanceOf(InvalidValueException::class.java)
     }
 
-    // 09:00 부터 1분봉 n 개.
-    // 종가는 100 부터 1씩 오르고 거래량은 1
+    // 09:00부터 1분봉 n개.
+    // 종가는 100부터 1씩 오르고 거래량은 1
     private fun minutes(n: Int) {
         repeat(n) { index ->
             val price = krw("${100 + index}")

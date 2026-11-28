@@ -25,7 +25,7 @@ interface TossAuthClient {
 
 /**
  * MARKET_DATA 그룹(초당 15).
- * `@Tag` 로 누구의 키로 부를지 알림.
+ * `@Tag`로 누구의 키로 부를지 알림.
  */
 interface TossPriceClient {
     @GET("api/v1/prices")

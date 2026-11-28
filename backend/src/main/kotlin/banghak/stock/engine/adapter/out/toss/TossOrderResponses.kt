@@ -24,7 +24,7 @@ import retrofit2.Response
 
 /**
  * 토스 주문 응답과 전송 실패를 도메인 예외로 바꿈.
- * 원칙: 요청이 증권사에 닿았는지 모르면 [OrderResultUnknownException] 으로 올려 조회 전 재시도를 막음.
+ * 원칙: 요청이 증권사에 닿았는지 모르면 [OrderResultUnknownException]으로 올려 조회 전 재시도를 막음.
  * 요청이 나가지 않은 것이 확실할 때만 [BrokerUnavailableException](주문 안 됨)임.
  */
 internal object TossOrderResponses {
@@ -35,7 +35,7 @@ internal object TossOrderResponses {
 
     /**
      * 주문·정정·취소처럼 상태를 바꾸는 요청.
-     * 보낸 뒤의 실패는 결과를 모르는 것으로 봄.
+     * 보낸 뒤의 실패는 결과를 모르는 것으로 처리함.
      */
     fun receiptOf(call: Call<TossEnvelope<TossOrderReceipt>>): TossOrderReceipt =
         mutationResultOf(call)
@@ -45,7 +45,7 @@ internal object TossOrderResponses {
         val response = send(call)
         if (response.isSuccessful) {
             return response.body()?.result
-                ?: throw OrderResultUnknownException("토스가 결과 없이 성공 응답을 줌")
+                ?: throw OrderResultUnknownException("토스가 결과 없는 성공 응답을 보냈습니다")
         }
         throw mutationFailure(response.code(), errorOf(response))
     }
@@ -65,49 +65,50 @@ internal object TossOrderResponses {
 
     /**
      * 조회 요청.
-     * 실패해도 주문에는 영향이 없으므로 증권사 연결 실패로 봄.
+     * 실패해도 주문에는 영향이 없으므로 증권사 연결 실패로 처리함.
      */
     fun <T> readResultOf(call: Call<TossEnvelope<T>>): T {
         val response =
             try {
                 call.execute()
             } catch (e: IOException) {
-                throw BrokerUnavailableException("토스에 연결할 수 없음(${e::class.simpleName})", e)
+                throw BrokerUnavailableException("토스에 연결하지 못했습니다(${e::class.simpleName})", e)
             }
         if (response.isSuccessful) {
-            return response.body()?.result ?: throw BrokerUnavailableException("토스 응답에 결과가 없음")
+            return response.body()?.result ?: throw BrokerUnavailableException("토스 응답에 결과가 없습니다")
         }
         throw readFailure(response.code(), errorOf(response).code)
     }
 
-    /** 성공 응답에 필수 값이 없으면 0 으로 읽지 않고 조회 실패로 올림. */
+    /** 성공 응답에 필수 값이 없으면 0으로 읽지 않고 조회 실패로 올림. */
     fun <T : Any> required(value: T?, label: String): T =
-        value ?: throw BrokerUnavailableException("토스 응답에 $label 값이 없음")
+        value ?: throw BrokerUnavailableException("토스 응답에 $label 값이 없습니다")
 
     /**
      * 돈이 걸린 경로의 fallback.
      * 새로 주문하거나 재시도하지 않음.
      * 서킷·호출 한도로 막힌 요청은 나가지 않았으므로 주문 안 됨.
-     * 그 밖의 알 수 없는 오류는 결과 모름으로 봄.
+     * 그 밖의 알 수 없는 오류는 결과 모름으로 처리함.
      */
     fun mutationFallback(cause: Throwable): Nothing =
         throw when (cause) {
             is DomainException -> cause
             is CallNotPermittedException,
-            is RequestNotPermitted -> BrokerUnavailableException("토스 주문 경로가 잠시 막혀 주문하지 않음")
-            else -> OrderResultUnknownException("주문 결과를 알 수 없음(${cause::class.simpleName})", cause)
+            is RequestNotPermitted -> BrokerUnavailableException("토스 주문 경로가 잠시 막혀 있어 주문하지 않았습니다")
+            else ->
+                OrderResultUnknownException("주문 결과를 알 수 없습니다(${cause::class.simpleName})", cause)
         }
 
     fun readFallback(cause: Throwable): Nothing =
         throw (cause as? DomainException
-            ?: BrokerUnavailableException("토스에 연결할 수 없음(${cause::class.simpleName})"))
+            ?: BrokerUnavailableException("토스에 연결하지 못했습니다(${cause::class.simpleName})"))
 
     // 연결 단계에서 실패하면 요청이 나가지 않은 것이 확실함.
     // 읽기 타임아웃 등은 증권사가 처리했을 수 있음
     private fun sendFailure(e: IOException): DomainException =
         if (isBeforeSend(e))
-            BrokerUnavailableException("토스에 연결하지 못해 주문하지 않음(${e::class.simpleName})", e)
-        else OrderResultUnknownException("주문을 보냈으나 응답을 받지 못함(${e::class.simpleName})", e)
+            BrokerUnavailableException("토스에 연결하지 못해 주문하지 않았습니다(${e::class.simpleName})", e)
+        else OrderResultUnknownException("주문을 보냈지만 응답이 오지 않았습니다(${e::class.simpleName})", e)
 
     private fun isBeforeSend(e: IOException): Boolean =
         e is ConnectException ||
@@ -121,26 +122,27 @@ internal object TossOrderResponses {
         when {
             status == 400 ->
                 OrderRejectedException(
-                    "주문 요청이 올바르지 않음(${error.code})",
+                    "주문 요청이 올바르지 않습니다(${error.code})",
                     error.tickSize,
                     error.nearestPrices,
                 )
             status == 401 || status == 403 ->
-                BrokerAccessDeniedException("토스가 주문을 거부함. 키·허용 IP 를 확인할 것(${error.code})")
+                BrokerAccessDeniedException("토스가 주문을 거부했습니다. 키와 허용 IP를 확인하세요(${error.code})")
             // 같은 멱등 키의 요청이 처리 중이면 이미 접수됐을 수 있음
             status == 409 && error.code == REQUEST_IN_PROGRESS ->
-                OrderResultUnknownException("같은 주문이 처리 중임. 조회로 확인할 것")
-            status in REJECTED_STATUSES -> OrderRejectedException("토스가 주문을 받지 않음(${error.code})")
-            status == 429 -> BrokerUnavailableException("토스 주문 호출 한도 초과. 주문하지 않음")
-            else -> OrderResultUnknownException("토스 주문 처리 중 오류 HTTP $status(${error.code})")
+                OrderResultUnknownException("같은 주문이 처리 중입니다. 주문 조회로 결과를 확인하세요")
+            status in REJECTED_STATUSES -> OrderRejectedException("토스가 주문을 받지 않았습니다(${error.code})")
+            status == 429 -> BrokerUnavailableException("토스 주문 호출 한도를 넘어 주문하지 않았습니다")
+            else ->
+                OrderResultUnknownException("토스가 주문 처리 중 오류를 돌려주었습니다: HTTP $status(${error.code})")
         }
 
     private fun readFailure(status: Int, code: String): DomainException =
         when (status) {
             401,
-            403 -> BrokerAccessDeniedException("토스가 조회를 거부함. 키·허용 IP 를 확인할 것($code)")
-            404 -> InvalidValueException("토스에 없는 주문·계좌임($code)")
-            else -> BrokerUnavailableException("토스 조회 오류 HTTP $status($code)")
+            403 -> BrokerAccessDeniedException("토스가 조회를 거부했습니다. 키와 허용 IP를 확인하세요($code)")
+            404 -> InvalidValueException("토스에 없는 주문이나 계좌입니다($code)")
+            else -> BrokerUnavailableException("토스 조회에 실패했습니다: HTTP $status($code)")
         }
 
     private fun errorOf(response: Response<*>): TossError =

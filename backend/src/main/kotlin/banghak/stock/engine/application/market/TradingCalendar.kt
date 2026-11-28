@@ -21,7 +21,7 @@ import org.springframework.stereotype.Service
 /**
  * 장 달력을 저장소에서 먼저 찾고 없으면 토스에서 받아 저장함(cache-aside).
  * 지난 날은 바뀌지 않아 한 번만 받고, 오늘·앞날은 받은 지 한 시간이 지나면 다시 받음(임시 휴장 반영).
- * 토스를 받지 못하면 저장된 것을 그대로 씀.
+ * 토스에서 받지 못하면 저장된 것을 그대로 사용함.
  */
 @Service
 @Profile(RuntimeProfiles.ENGINE)
@@ -32,14 +32,14 @@ class TradingCalendar(
 ) : SyncMarketCalendarUseCase {
     /**
      * 메모리 항목.
-     * 성공해 받은 값([stored])과 마지막 실패 시각([failedAt])을 따로 둠.
+     * 성공해 받은 값([stored])과 마지막 실패 시각([failedAt])을 따로 보관함.
      */
     private data class Entry(val stored: MarketCalendarStorePort.Stored?, val failedAt: Instant?)
 
-    // 차트 한 번에 봉 수만큼 묻기 때문에 저장소도 매번 읽지 않고 메모리에 둠
+    // 차트 한 번에 봉 수만큼 묻기 때문에 저장소도 매번 읽지 않고 메모리에 보관함
     private val cache = ConcurrentHashMap<Pair<Market, LocalDate>, Entry>()
 
-    /** @throws MarketDataUnavailableException 받지 못했고 저장된 것도 없으면 발생함 */
+    /** @throws MarketDataUnavailableException 토스에서 받지 못했고 저장된 것도 없으면 발생함 */
     fun tradingDay(market: Market, date: LocalDate): TradingDay {
         val key = market to date
         val entry = cache[key] ?: Entry(store.find(market, date), null).also { cache[key] = it }
@@ -48,20 +48,22 @@ class TradingCalendar(
         // 받지 못한 직후에는 잠시 다시 묻지 않음(차트가 봉마다 묻기 때문)
         if (isRetryTooSoon(entry.failedAt))
             return stored?.day
-                ?: throw MarketDataUnavailableException("$market $date 달력을 방금 받지 못해 잠시 뒤 다시 물음")
+                ?: throw MarketDataUnavailableException(
+                    "$market $date 장 달력을 불러오지 못했습니다. 잠시 뒤 다시 시도하세요"
+                )
         return fetch(key, stored)
     }
 
     /**
-     * [at] 이 들어 있는 세션의 시작 시각.
-     * 세션이 날짜를 넘을 수 있어(미국 데이마켓·애프터는 한국 시간 기준으로 다른 날) 앞뒤 날도 봄.
+     * [at]이 들어 있는 세션의 시작 시각.
+     * 세션이 날짜를 넘을 수 있어(미국 데이마켓·애프터는 한국 시간 기준으로 다른 날) 앞뒤 날도 함께 찾음.
      * 한 날의 달력을 받지 못해도 다른 날의 세션은 찾음.
      * 장 밖이거나 그 날 달력을 모르면 null.
      */
     fun sessionStartAt(market: Market, at: Instant): Instant? = windowAt(market, at)?.start
 
     /**
-     * [at] 의 장 세션.
+     * [at]의 장 세션.
      * 장 밖이거나 달력을 모르면 CLOSED.
      */
     fun sessionAt(market: Market, at: Instant): MarketSession =
@@ -87,7 +89,12 @@ class TradingCalendar(
                         tradingDay(market, date)
                         0
                     } catch (e: MarketDataUnavailableException) {
-                        log.warn("{} {} 달력을 받지 못함({}). 다음에 다시 함", market, date, e::class.simpleName)
+                        log.warn(
+                            "{} {} 장 달력을 가져오지 못했다({}). 다음에 다시 시도한다",
+                            market,
+                            date,
+                            e::class.simpleName,
+                        )
                         failures + 1
                     }
                 date = date.plusDays(1)
@@ -117,7 +124,8 @@ class TradingCalendar(
             day
         } catch (e: MarketDataUnavailableException) {
             cache[key] = Entry(fallback, clock.instant())
-            fallback?.day?.also { log.warn("{} {} 달력을 새로 받지 못해 저장된 것을 씀", market, date) } ?: throw e
+            fallback?.day?.also { log.warn("{} {} 장 달력을 새로 가져오지 못해 저장된 것을 쓴다", market, date) }
+                ?: throw e
         }
     }
 
@@ -137,7 +145,7 @@ class TradingCalendar(
         // 임시 휴장·조기 종료가 당일에 바뀔 수 있어 오늘·앞날은 한 시간마다 다시 받음
         private val TODAY_TTL: Duration = Duration.ofHours(1)
 
-        // 1분봉 보존 기간(90일)에 맞춰 그만큼의 달력을 미리 받아 둠
+        // 1분봉 보존 기간(90일)에 맞춰 그만큼의 달력을 미리 받아 보관함
         private const val BACKFILL_DAYS = 90L
 
         // 받지 못한 날짜는 이 간격으로만 다시 물음

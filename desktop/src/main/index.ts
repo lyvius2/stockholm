@@ -5,7 +5,7 @@ import { DaemonApi } from './api'
 import { DaemonProcess, probeDaemon } from './daemon'
 import { DaemonStream } from './stream'
 
-// 마법사·로그인은 폭 1100 으로 시작하고, 메인이 열리면 넓힘
+// 마법사·로그인은 폭 1100으로 시작하고, 메인이 열리면 넓힘
 const WIZARD_SIZE = { width: 1100, height: 760 }
 const MAIN_SIZE = { width: 1440, height: 900 }
 const WINDOW_MIN_WIDTH = 1100
@@ -15,12 +15,12 @@ const DAEMON_START_TIMEOUT_MS = 60_000
 const dataDir = process.env['STOCKHOLM_DATA_DIR'] ?? join(app.getPath('appData'), 'Stockholm')
 const daemonApi = new DaemonApi(dataDir)
 const daemonProcess = new DaemonProcess(join(process.resourcesPath, 'daemon'), dataDir)
-// 실시간 스트림은 세션 토큰이 있는 main 이 맺고, 받은 것은 열린 창 전부에 밈
+// 실시간 스트림은 세션 토큰을 가진 main이 맺고, 받은 묶음은 열린 창 전부에 전달함
 const daemonStream = new DaemonStream(() => daemonApi.authHeaders(), {
   messages: (messages) => broadcast('stream:messages', messages),
   state: (state) => broadcast('stream:state', state),
 })
-// 로그아웃·만료·401 로 세션이 끝나면 스트림을 닫고 창에 알려 로그인 모달로 돌아가게 함
+// 로그아웃·만료·401로 세션이 끝나면 스트림을 닫고 창에 알려 로그인 모달로 돌아가게 함
 daemonApi.onSessionEnded(() => {
   daemonStream.close()
   broadcast('session:ended', null)
@@ -40,9 +40,9 @@ function createMainWindow(): BrowserWindow {
     titleBarStyle: 'hiddenInset',
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#0f1418' : '#f3f5f7',
     webPreferences: {
-      // 샌드박스 렌더러의 preload 는 CommonJS 여야 함(ESM preload 는 sandbox 해제 필요)
+      // 샌드박스 렌더러의 preload는 CommonJS여야 함(ESM preload는 sandbox 해제 필요)
       preload: join(import.meta.dirname, '../preload/index.cjs'),
-      // 렌더러는 Node 에 닿지 못함. preload 가 노출하는 최소 API 만 씀
+      // 렌더러는 Node에 닿지 못함. preload가 노출하는 최소 API만 사용함
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -51,7 +51,7 @@ function createMainWindow(): BrowserWindow {
 
   window.once('ready-to-show', () => window.show())
   window.webContents.setWindowOpenHandler(({ url }) => {
-    // 외부 링크는 항상 기본 브라우저로 염. 우리 창 안에 남의 페이지를 띄우지 않음
+    // 외부 링크는 항상 기본 브라우저에서 열림. 우리 창 안에 남의 페이지를 띄우지 않음
     void shell.openExternal(url)
     return { action: 'deny' }
   })

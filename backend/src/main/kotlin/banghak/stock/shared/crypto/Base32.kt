@@ -1,6 +1,9 @@
 package banghak.stock.shared.crypto
 
-/** RFC 4648 base32(패딩 없음). TOTP 시드 표기용. */
+/**
+ * RFC 4648 base32(패딩 없음).
+ * TOTP 시드 표기용.
+ */
 object Base32 {
     private const val ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
     private val DECODE = ALPHABET.withIndex().associate { (index, char) -> char to index }
@@ -28,7 +31,7 @@ object Base32 {
         var bits = 0
         var index = 0
         for (char in clean) {
-            val value = DECODE[char] ?: throw IllegalArgumentException("base32 가 아닌 문자: '$char'")
+            val value = DECODE[char] ?: throw IllegalArgumentException("base32에 없는 문자입니다: '$char'")
             buffer = (buffer shl 5) or value
             bits += 5
             if (bits >= 8) {

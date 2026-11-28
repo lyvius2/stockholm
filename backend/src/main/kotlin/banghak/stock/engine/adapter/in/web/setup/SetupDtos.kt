@@ -9,7 +9,10 @@ import banghak.stock.core.domain.account.SetupState
 import banghak.stock.core.domain.account.TossDecision
 import java.time.Instant
 
-/** 마법사 API 의 요청·응답. 값(키·비밀번호)은 응답에 절대 들어가지 않음. */
+/**
+ * 마법사 API의 요청·응답.
+ * 값(키·비밀번호)은 응답에 절대 들어가지 않음.
+ */
 data class SetupStateResponse(
     val state: SetupState,
     val adminDisplayName: String?,
@@ -99,7 +102,10 @@ data class TossDecisionRequest(val decision: TossDecision)
 
 data class WizardSessionResponse(val progress: SetupStateResponse, val wizardToken: String)
 
-/** 마법사 ② 화면의 키 종류 목록. 값·상태 없이 종류 메타만. */
+/**
+ * 마법사 ② 화면의 키 종류 목록.
+ * 값·상태 없이 종류 메타만 담음.
+ */
 data class CredentialKindInfo(
     val kind: CredentialKind,
     val group: String,

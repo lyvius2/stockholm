@@ -43,7 +43,7 @@ interface StepUpControl {
 export function ProfileModal({ user }: { readonly user: ApiUser }) {
   const [tab, setTab] = useState<Tab>('basic')
   const [steppedUpAt, setSteppedUpAt] = useState<number | null>(null)
-  // 이메일·Slack 같은 개인정보는 로그인 전에도 보이는 세션 요약에 없어 본인 프로필을 따로 받음
+  // 이메일·Slack 같은 개인정보는 로그인 전에도 보이는 세션 요약에 없으므로 본인 프로필을 따로 받음
   const profile = useQuery({
     queryKey: ME_QUERY_KEY,
     queryFn: () => accountApi(localClient).me(),
@@ -58,12 +58,12 @@ export function ProfileModal({ user }: { readonly user: ApiUser }) {
     <AppModal
       kind="profile"
       title={`👤 회원정보 · ${user.displayName}`}
-      subtitle="항목마다 따로 저장"
+      subtitle="항목마다 따로 저장합니다"
     >
       {profile.isError ? (
-        <p className="error">회원정보를 받지 못했습니다</p>
+        <p className="error">회원정보를 불러오지 못했습니다</p>
       ) : profile.data === undefined ? (
-        <p className="placeholder">받는 중…</p>
+        <p className="placeholder">불러오는 중…</p>
       ) : (
         <div className="modal-columns">
           <VerticalTabs tabs={TABS} active={tab} onSelect={setTab} />
@@ -131,25 +131,25 @@ function BasicTab({ user }: { readonly user: ApiProfile }) {
     >
       <Field
         label="표시 이름"
-        hint="로그인 때 고르는 이름. 별도 ID 는 없음. 1~20자, 설치 안에서 유일"
+        hint="로그인할 때 고르는 이름입니다. 별도 ID는 없습니다. 1~20자, 이 설치 안에서 겹칠 수 없습니다"
         maxLength={20}
         value={displayName}
         onChange={(e) => setDisplayName(e.target.value)}
       />
       <div className="field">
         <span className="field-label">역할</span>
-        <span>{user.role === 'ADMIN' ? 'admin · 바꿀 수 없음' : '구성원'}</span>
+        <span>{user.role === 'ADMIN' ? 'admin · 바꿀 수 없습니다' : '구성원'}</span>
       </div>
       <Field
         label="이메일 (선택)"
-        hint="relay 서버를 붙인 뒤 새 디바이스 등록·계정 복구의 보조 인증에만 씀"
+        hint="relay 서버를 붙인 뒤 새 디바이스 등록과 계정 복구의 보조 인증에만 씁니다"
         type="email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
       />
       <Field
         label="Slack 수신 계정 (선택)"
-        hint="Slack 사용자 ID(U0…) 또는 표시 이름. 비밀값이 아님"
+        hint="Slack 사용자 ID(U0…) 또는 표시 이름입니다. 비밀값이 아닙니다"
         value={slackUserId}
         onChange={(e) => setSlackUserId(e.target.value)}
       />
@@ -303,7 +303,7 @@ function TotpReenroll({ isEnrolled }: { readonly isEnrolled: boolean }) {
         <form onSubmit={(e) => void start(e)} className="form-narrow">
           <Field
             label="현재 TOTP 6자리"
-            hint="확인되면 새 QR 이 나오고, 새 코드를 확인하기 전까지 옛 시드가 유효함"
+            hint="확인되면 새 QR이 나옵니다. 새 코드를 확인하기 전까지는 옛 시드가 유효합니다"
             inputMode="numeric"
             pattern="[0-9]{6}"
             autoComplete="one-time-code"
@@ -438,7 +438,7 @@ function KeysTab({ user, stepUp }: { readonly user: ApiProfile; readonly stepUp:
     revoke: revokeConsent,
   } = useAssetConsent()
 
-  // 토스 키 등록 뒤 tossKeyDecision 이 바뀌므로 프로필과 세션 요약을 다시 받음(요청 때 세대일 때만 반영)
+  // 토스 키 등록 뒤 tossKeyDecision이 바뀌므로 프로필과 세션 요약을 다시 받음(요청 때의 세대일 때만 반영)
   async function refreshMe() {
     const generation = useSessionStore.getState().generation
     const me = await accountApi(localClient)
@@ -454,7 +454,7 @@ function KeysTab({ user, stepUp }: { readonly user: ApiProfile; readonly stepUp:
         <h3>토스증권 키</h3>
         <p className="small">
           {user.tossKeyDecision === 'REGISTERED'
-            ? '등록됨 · 값은 누구에게도 다시 보이지 않음'
+            ? '등록됨 · 값은 다시 볼 수 없습니다'
             : '미등록(조회 제한 모드) · 등록하면 시세·계좌·주문이 열립니다'}
         </p>
         {!isReplacing ? (
@@ -493,7 +493,7 @@ function KeysTab({ user, stepUp }: { readonly user: ApiProfile; readonly stepUp:
         <h3>금융결제원 동의</h3>
         <p className="small">
           {consent.data === undefined
-            ? '상태를 받는 중…'
+            ? '상태를 확인하는 중…'
             : consent.data.status === 'ACTIVE'
               ? `동의 유효${consent.data.expiresAt === null ? '' : ` · 만료 ${dateLabel(consent.data.expiresAt)}`}`
               : '미동의'}

@@ -63,7 +63,7 @@ data class LayoutViewDto(
 
 /**
  * 메인 화면 배치 설정(11.3).
- * 세션 사용자의 것만 읽고 씀.
+ * 세션 사용자의 것만 읽고 저장함.
  */
 @RestController
 @RequestMapping("/session")
