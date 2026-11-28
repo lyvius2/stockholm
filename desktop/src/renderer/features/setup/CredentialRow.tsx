@@ -12,7 +12,7 @@ const KIND_LABELS: Record<string, string> = {
   DART: 'DART 인증키',
   KRX: 'KRX Open API 인증키',
   MASSIVE: 'Massive 키',
-  NAVER: '네이버 검색',
+  NAVER: 'NAVER API HUB 검색',
   ODCLOUD: '공공데이터포털 서비스 키',
   SEC_CONTACT_EMAIL: 'SEC EDGAR 연락처 이메일',
   FRED: 'FRED API 키',
@@ -54,10 +54,10 @@ export function CredentialRow({ kind, meta, verify, onVerified }: CredentialRowP
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
   const filled = kind.fields.every((field) => (fields[field] ?? '').trim().length > 0)
-  // 검증된 항목은 잠금. 값은 이 화면에 있는 동안만 남고, 다시 열면 끝 4자리만 보임
+  // 검증된 항목은 잠금. 값은 이 화면에 있는 동안만 남고, 다시 열면 끝 4자리만 표시됨
   const locked = meta?.status === 'VERIFIED' && !editing
 
-  /** 재입력: 값을 모두 지우고 잠금을 풀어 처음 상태로. 저장된 값은 새 값이 검증될 때까지 유지됨. */
+  /** 재입력: 값을 모두 지우고 잠금을 풀어 처음 상태로 되돌림. 저장된 값은 새 값이 검증될 때까지 유지됨. */
   function reenter() {
     setFields(defaultsFor(kind.kind))
     setFailure(null)
@@ -73,10 +73,10 @@ export function CredentialRow({ kind, meta, verify, onVerified }: CredentialRowP
         setEditing(false)
         onVerified()
       } else {
-        setFailure(check.reason ?? '검증 실패')
+        setFailure(check.reason ?? '검증에 실패했습니다')
       }
     } catch (e) {
-      setFailure(e instanceof ApiError ? e.message : '요청에 실패함')
+      setFailure(e instanceof ApiError ? e.message : '요청을 처리하지 못했습니다')
     } finally {
       setBusy(false)
     }
@@ -136,7 +136,7 @@ function statusLabel(meta: Credential | undefined, failure: string | null): stri
     case 'REJECTED':
       return `실패: ${meta.statusDetail ?? '거부됨'}`
     case 'UNREACHABLE':
-      return `연결 안 됨: ${meta.statusDetail ?? ''}`
+      return `연결 실패: ${meta.statusDetail ?? ''}`
     case 'UNREGISTERED':
       return '미등록'
   }

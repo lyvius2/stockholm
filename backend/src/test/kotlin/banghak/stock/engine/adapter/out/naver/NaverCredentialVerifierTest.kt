@@ -34,9 +34,9 @@ class NaverCredentialVerifierTest {
 
     private fun respond(status: Int, body: String = "{}") =
         stub.respond(
-            get(urlPathEqualTo("/v1/search/news.json"))
-                .withHeader("X-Naver-Client-Id", equalTo(clientId))
-                .withHeader("X-Naver-Client-Secret", equalTo(clientSecret))
+            get(urlPathEqualTo("/search/v1/news"))
+                .withHeader("X-NCP-APIGW-API-KEY-ID", equalTo(clientId))
+                .withHeader("X-NCP-APIGW-API-KEY", equalTo(clientSecret))
                 .withQueryParam("query", equalTo(NaverCredentialVerifier.PROBE_QUERY))
                 .withQueryParam("display", equalTo("1")),
             status,
@@ -52,13 +52,16 @@ class NaverCredentialVerifierTest {
         )
 
     @Test
-    @DisplayName("두 키를 헤더로 보내 뉴스 1건 검색이 200 이면 검증됨, 401 은 거부, 5xx 는 닿지 못함")
+    @DisplayName("API HUB 헤더 두 개로 뉴스 1건 검색이 200 이면 검증됨, 401 은 거부, 5xx 는 닿지 못함")
     fun statusMapping() {
         respond(200, """{"total":1,"items":[]}""")
         assertThat((verify() as CredentialCheck.Ok).detail).containsEntry("total", "1")
         respond(200, "{}")
         assertThat(verify()).isInstanceOf(CredentialCheck.Unreachable::class.java)
-        respond(401, """{"errorMessage":"Authentication failed","errorCode":"024"}""")
+        respond(
+            401,
+            """{"error":{"errorCode":"200","message":"Authentication Failed","details":"Invalid authentication information."}}""",
+        )
         assertThat(verify()).isInstanceOf(CredentialCheck.Rejected::class.java)
         respond(500)
         assertThat(verify()).isInstanceOf(CredentialCheck.Unreachable::class.java)

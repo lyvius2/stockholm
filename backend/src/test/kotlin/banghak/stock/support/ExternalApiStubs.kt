@@ -10,10 +10,10 @@ import com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig
 import org.springframework.test.context.DynamicPropertyRegistry
 
 /**
- * 통합 테스트에서 외부 API(OpenAI·Claude·DeepSeek·DART·FRED·토스·Massive·네이버·공공데이터포털·Slack·KRX)를 WireMock 으로
+ * 통합 테스트에서 외부 API(OpenAI·Claude·DeepSeek·DART·FRED·토스·Massive·네이버·공공데이터포털·Slack·KRX)를 WireMock으로
  * 대신함.
- * 진짜 주소로 요청이 나가지 않게 base URL 을 전부 여기로 돌림.
- * 모두 "검증 성공" 응답.
+ * 진짜 주소로 요청이 나가지 않게 base URL을 전부 여기로 돌림.
+ * 모두 "검증 성공" 응답을 돌려줌.
  */
 object ExternalApiStubs {
     private val server: WireMockServer by lazy {
@@ -56,7 +56,7 @@ object ExternalApiStubs {
                     .willReturn(json("""{"status":"OK","results":{}}"""))
             )
             it.stubFor(
-                get(urlPathEqualTo("/v1/search/news.json"))
+                get(urlPathEqualTo("/search/v1/news"))
                     .willReturn(json("""{"total":1,"items":[]}"""))
             )
             it.stubFor(

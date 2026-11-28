@@ -19,14 +19,15 @@ import retrofit2.http.Query
 data class NaverSearchSummary(val total: Int = 0)
 
 /**
- * 네이버 검색 API(뉴스).
- * 키 두 개는 헤더로 보냄.
+ * NAVER API HUB 검색 API(뉴스).
+ * 옛 개발자센터(openapi.naver.com)의 키·헤더는 HUB에서 통하지 않음.
+ * 출처: https://api.ncloud-docs.com/docs/naver-api-hub-search-news
  */
 interface NaverSearchClient {
-    @GET("v1/search/news.json")
+    @GET("search/v1/news")
     fun news(
-        @Header("X-Naver-Client-Id") clientId: String,
-        @Header("X-Naver-Client-Secret") clientSecret: String,
+        @Header("X-NCP-APIGW-API-KEY-ID") clientId: String,
+        @Header("X-NCP-APIGW-API-KEY") clientSecret: String,
         @Query("query") query: String,
         @Query("display") display: Int,
     ): Call<NaverSearchSummary>
@@ -34,10 +35,7 @@ interface NaverSearchClient {
 
 /**
  * 뉴스 검색 1건(삼성전자)으로 키를 확인함.
- * 틀린 키는 401 로 옴.
- *
- * TODO(학습 테스트로 확인): 개발자 문서를 자동으로 읽지 못해 엔드포인트·헤더 이름은 공개 문서 기억에 기댐.
- * 실제 키로 한 번 확인할 것
+ * 틀린 키도, 애플리케이션에 검색 API 권한이 없을 때도 모두 401로 돌아옴(게이트웨이 공통 오류).
  */
 @Component
 @Profile(RuntimeProfiles.ENGINE)
@@ -56,9 +54,9 @@ class NaverCredentialVerifier(private val client: NaverSearchClient) : Credentia
                 )
                 .execute()
         if (!response.isSuccessful) return CredentialChecks.fromStatus(response)
-        // 200 이어도 검색 결과가 없으면 응답 모양이 다른 것이라 검증됐다고 보지 않음
+        // 200이어도 검색 결과가 없으면 응답 모양이 다른 것이라 검증됐다고 보지 않음
         val total = response.body()?.total ?: 0
-        if (total < 1) return CredentialCheck.Unreachable("네이버 응답에 검색 결과가 없음")
+        if (total < 1) return CredentialCheck.Unreachable("네이버 응답에 검색 결과가 없습니다")
         return CredentialCheck.Ok(mapOf("total" to total.toString()))
     }
 

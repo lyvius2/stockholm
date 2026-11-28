@@ -3,9 +3,9 @@ package banghak.stock.engine.config
 import org.springframework.boot.context.properties.ConfigurationProperties
 
 /**
- * 외부 API 의 기본 주소.
- * 테스트는 WireMock 주소로 바꿔 끼움.
- * 키는 여기 없음(Keychain).
+ * 외부 API의 기본 주소.
+ * 테스트에서는 WireMock 주소로 교체함.
+ * 키는 여기에 두지 않음(Keychain 전용).
  */
 @ConfigurationProperties("stockholm.external")
 data class ExternalEndpointProperties(
@@ -15,7 +15,7 @@ data class ExternalEndpointProperties(
     val dartBaseUrl: String = "https://opendart.fss.or.kr/",
     val fredBaseUrl: String = "https://api.stlouisfed.org/",
     val massiveBaseUrl: String = "https://api.massive.com/",
-    val naverBaseUrl: String = "https://openapi.naver.com/",
+    val naverBaseUrl: String = "https://naverapihub.apigw.ntruss.com/",
     val odcloudBaseUrl: String = "https://api.odcloud.kr/",
     val slackBaseUrl: String = "https://slack.com/",
     val krxBaseUrl: String = "https://data-dbg.krx.co.kr/",

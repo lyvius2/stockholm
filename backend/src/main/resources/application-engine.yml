@@ -34,7 +34,7 @@ stockholm:
     dart-base-url: https://opendart.fss.or.kr/
     fred-base-url: https://api.stlouisfed.org/
     massive-base-url: https://api.massive.com/
-    naver-base-url: https://openapi.naver.com/
+    naver-base-url: https://naverapihub.apigw.ntruss.com/
     odcloud-base-url: https://api.odcloud.kr/
     slack-base-url: https://slack.com/
     krx-base-url: https://data-dbg.krx.co.kr/
