@@ -12,7 +12,10 @@ export interface LiveQuote {
   readonly quote: StreamQuote | undefined
   /** 스트림이 끊겼거나 이 종목의 구독이 거절돼 폴링 중. */
   readonly isDelayed: boolean
-  /** 값이 지금 것이라 믿을 수 있는지. 스트림이 살아 있거나 폴링으로 방금 받은 값이면 true. */
+  /**
+   * 값이 지금 것이라 믿을 수 있는지. 스트림으로 받았거나 폴링으로 방금 받은 값이면 true.
+   * 스트림 값이 오기 전에 REST로 한 번 받아 둔 값은 표시만 하고 false로 둠(즉시 주문에 쓰지 않음).
+   */
   readonly isFresh: boolean
 }
 
@@ -25,7 +28,11 @@ export function useLiveQuote(symbol: StreamSymbol): LiveQuote {
   const streamed = useStreamStore((state) => state.quotes[key])
   const polled = usePollStore((state) => state.polled[key]?.quote ?? null)
   const isDelayed = useIsFeedDelayed(symbol)
-  if (!isDelayed) return { quote: streamed, isDelayed: false, isFresh: streamed !== undefined }
+  const seeded = usePollStore((state) => state.seeded[key]?.quote ?? null)
+  if (!isDelayed) {
+    const seed = seeded === null ? undefined : { last: seeded.last, asOf: seeded.asOf }
+    return { quote: streamed ?? seed, isDelayed: false, isFresh: streamed !== undefined }
+  }
   if (polled !== null)
     return { quote: { last: polled.last, asOf: polled.asOf }, isDelayed: true, isFresh: true }
   return { quote: streamed, isDelayed: true, isFresh: false }
@@ -36,6 +43,9 @@ export function useLiveOrderBook(symbol: StreamSymbol): StreamOrderBook | undefi
   const streamed = useStreamStore((state) => state.orderBooks[key])
   const polled = usePollStore((state) => state.polled[key]?.orderBook ?? null)
   const isDelayed = useIsFeedDelayed(symbol)
+  const seeded = usePollStore((state) => state.seeded[key]?.orderBook ?? null)
+  if (!isDelayed && streamed === undefined && seeded !== null)
+    return { asks: seeded.asks, bids: seeded.bids, asOf: seeded.asOf }
   if (!isDelayed || polled === null) return streamed
   return { asks: polled.asks, bids: polled.bids, asOf: polled.asOf }
 }
