@@ -90,4 +90,34 @@ describe('useCurrentStock', () => {
     expect(savedSymbols()).toEqual([samsung])
     expect(useStreamStore.getState().watched).toEqual([samsung])
   })
+
+  it('종목 마스터에 아직 없어 이름을 받지 못하면 다시 물어, 동기화가 끝난 뒤 이름이 채워짐', async () => {
+    let isSynced = false
+    installBridge((request) => {
+      if (request.path === '/session/start-stock') return ok({ symbol: samsung, reason: 'DEFAULT' })
+      if (request.path.startsWith('/stocks/KR/005930'))
+        return isSynced
+          ? ok({
+              symbol: samsung,
+              name: '삼성전자',
+              englishName: 'Samsung',
+              board: 'KOSPI',
+              securityType: 'STOCK',
+              isPreferred: false,
+            })
+          : status(404)
+      return ok(null)
+    })
+    function RetryHost() {
+      useCurrentStock(true, localClient, DEBOUNCE_MS, 30)
+      return null
+    }
+    render(<RetryHost />)
+
+    await waitFor(() => expect(useStockStore.getState().current).toEqual(samsung))
+    await sleep(50)
+    expect(useStockStore.getState().summary).toBeNull()
+    isSynced = true
+    await waitFor(() => expect(useStockStore.getState().summary?.name).toBe('삼성전자'))
+  })
 })
