@@ -196,6 +196,29 @@ class IndexTickerServiceTest {
     }
 
     @Test
+    @DisplayName("값이 하나도 없으면 주기를 기다리지 않고 새로 받고, 값이 생긴 뒤에는 다시 받지 않음")
+    fun fillsOnlyWhileEmpty() {
+        koreanRegular(LocalDate.of(2026, 10, 2))
+        indicators.failure = MarketDataUnavailableException("토스 지표 없음")
+        service.refreshIfEmpty()
+        assertThat(service.current().entries).allMatch { it.quote == null }
+
+        indicators.failure = null
+        indicators.quotes[MarketIndicator.KOSPI] =
+            IndicatorQuote(MarketIndicator.KOSPI, BigDecimal("3412.85"), clock.instant())
+        indicators.dailyCloses[MarketIndicator.KOSPI] =
+            listOf(close(MarketIndicator.KOSPI, "2026-10-01", "3400.55"))
+        service.refreshIfEmpty()
+        assertThat(service.current().quotes.map { it.code }).contains(IndexCode.KOSPI)
+
+        indicators.quotes[MarketIndicator.KOSPI] =
+            IndicatorQuote(MarketIndicator.KOSPI, BigDecimal("3500"), clock.instant())
+        service.refreshIfEmpty()
+        assertThat(service.current().quotes.first { it.code == IndexCode.KOSPI }.value)
+            .isEqualByComparingTo("3412.85")
+    }
+
+    @Test
     @DisplayName("새로 받지 못한 지수는 마지막 값을 두고 지연으로 표시하며, 재시작 뒤에는 저장된 마지막 값을 씀")
     fun keepsLastValueWhenSourceFails() {
         koreanRegular(LocalDate.of(2026, 10, 2))

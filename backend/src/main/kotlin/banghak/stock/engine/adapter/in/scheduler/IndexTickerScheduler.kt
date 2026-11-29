@@ -15,4 +15,11 @@ class IndexTickerScheduler(private val ticker: RefreshIndexTickerUseCase) {
         fixedDelayString = "\${stockholm.index-ticker.interval:PT5M}",
     )
     fun refresh() = ticker.refresh()
+
+    // 값이 하나도 없는 동안(설치·키 등록 직후)에는 5분을 기다리지 않고 30초마다 다시 받음
+    @Scheduled(
+        initialDelayString = "\${stockholm.index-ticker.fill-interval:PT30S}",
+        fixedDelayString = "\${stockholm.index-ticker.fill-interval:PT30S}",
+    )
+    fun fillWhenEmpty() = ticker.refreshIfEmpty()
 }

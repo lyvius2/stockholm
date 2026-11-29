@@ -87,6 +87,10 @@ class IndexTickerService(
         built
     }
 
+    override fun refreshIfEmpty() {
+        if (current().entries.none { it.quote != null }) refresh()
+    }
+
     private fun fromLastQuotes(now: Instant): IndexTicker {
         val choice = choose(now)
         return IndexTicker(

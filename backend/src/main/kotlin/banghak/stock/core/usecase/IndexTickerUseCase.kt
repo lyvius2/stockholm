@@ -17,4 +17,10 @@ interface LookupIndexTickerUseCase {
 /** 5분마다 지수 세트를 고르고 값을 새로 받아 화면에 밀어 보냄. */
 interface RefreshIndexTickerUseCase {
     fun refresh(): IndexTicker
+
+    /**
+     * 아직 값이 하나도 없을 때만 새로 받음.
+     * 설치 직후나 키 등록 직후에 다음 5분 주기까지 티커가 비어 있지 않게 하려는 것임.
+     */
+    fun refreshIfEmpty()
 }
