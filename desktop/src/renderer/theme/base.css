@@ -77,6 +77,11 @@ select {
   background: var(--warn-soft);
   color: var(--warn);
 }
+/* 장이 열려 있는 시장의 상태 칩 */
+.chip.session-open {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
 .chip.selected {
   background: var(--accent-soft);
   color: var(--accent);

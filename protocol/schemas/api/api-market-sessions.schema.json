@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockholm.banghak/protocol/api/api-market-sessions.schema.json",
+  "title": "ApiMarketSessions",
+  "description": "GET /market/sessions 응답. 상단 바의 장 상태 칩이 봄.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sessions"],
+  "properties": {
+    "sessions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["market", "session", "isKnown"],
+        "properties": {
+          "market": { "$ref": "../common/_values.schema.json#/$defs/market" },
+          "session": {
+            "type": "string",
+            "enum": ["DAY_MARKET", "PRE", "REGULAR", "AFTER", "CLOSED"]
+          },
+          "isKnown": {
+            "type": "boolean",
+            "description": "오늘 장 달력을 알고 있는지. false 면 session 은 믿을 수 없는 CLOSED"
+          }
+        }
+      }
+    }
+  }
+}

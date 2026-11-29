@@ -4,6 +4,7 @@ import { useAppModalsStore } from '@renderer/data/store/appModals'
 import { useDrawersStore } from '@renderer/data/store/drawers'
 import { usePanelsStore } from '@renderer/data/store/panels'
 import { useStockStore } from '@renderer/data/store/stock'
+import { MarketSessionChips } from '@renderer/features/session/MarketSessionChips'
 import { IndexTicker } from '@renderer/features/ticker/IndexTicker'
 import { RESTRICTED_BANNER_TEXT, isRestricted } from '@renderer/features/restricted/restrictedMode'
 
@@ -88,8 +89,7 @@ export function TopBar({ user, onLogout, onSearch }: TopBarProps) {
           📒 거래내역
         </button>
         <span className="spacer" />
-        <span className="chip">KR 장 —</span>
-        <span className="chip">US 장 —</span>
+        <MarketSessionChips isActive={user !== null} />
         <span className="chip">자동화 꺼짐</span>
         {user !== null && (
           <div className="user-menu">

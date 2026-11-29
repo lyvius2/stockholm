@@ -27,8 +27,10 @@ import banghak.stock.core.domain.trading.TradingFixtures.krw
 import banghak.stock.core.usecase.ChartQuery
 import banghak.stock.core.usecase.LoadChartUseCase
 import banghak.stock.core.usecase.LookupIndexTickerUseCase
+import banghak.stock.core.usecase.LookupMarketSessionsUseCase
 import banghak.stock.core.usecase.LookupMoversUseCase
 import banghak.stock.core.usecase.LookupQuoteUseCase
+import banghak.stock.core.usecase.MarketSessionState
 import banghak.stock.engine.adapter.`in`.web.market.MarketController
 import banghak.stock.support.web.ApiTestSupport
 import banghak.stock.support.web.ApiTestSupport.assertConforms
@@ -73,7 +75,16 @@ class MarketApiTest {
                     asOf,
                 )
         }
-    private val mvc = ApiTestSupport.mockMvc(MarketController(charts, movers, indexTicker, quotes))
+    private val sessions =
+        object : LookupMarketSessionsUseCase {
+            override fun current() =
+                listOf(
+                    MarketSessionState(Market.KR, MarketSession.REGULAR, true),
+                    MarketSessionState(Market.US, MarketSession.CLOSED, false),
+                )
+        }
+    private val mvc =
+        ApiTestSupport.mockMvc(MarketController(charts, movers, indexTicker, quotes, sessions))
 
     @Test
     @DisplayName("현재가·호가 단건은 종목을 붙여 돌려주고 스키마에 맞음")
@@ -215,6 +226,21 @@ class MarketApiTest {
         mvc.perform(get("/market/movers").param("market", "US"))
             .andExpect(status().isServiceUnavailable)
             .andExpect(jsonPath("$.code").value("MarketDataUnavailableException"))
+    }
+
+    @Test
+    @DisplayName("장 상태는 시장별 세션과 달력을 아는지를 돌려주고 스키마에 맞음")
+    fun marketSessionsConform() {
+        val body =
+            mvc.perform(get("/market/sessions"))
+                .andExpect(status().isOk)
+                .andExpect(jsonPath("$.sessions[0].market").value("KR"))
+                .andExpect(jsonPath("$.sessions[0].session").value("REGULAR"))
+                .andExpect(jsonPath("$.sessions[1].isKnown").value(false))
+                .andReturn()
+                .response
+                .contentAsString
+        assertConforms(body, "api-market-sessions")
     }
 
     @Test

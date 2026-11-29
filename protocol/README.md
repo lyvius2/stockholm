@@ -44,6 +44,7 @@ JSON Schema(draft 2020-12)가 원본이고, 타입은 `generate.sh`가 quicktype
 | `GET /market/chart?market&code&resolution&before&count` | — | `api-chart` |
 | `GET /market/movers?market` | — | `api-mover-board` |
 | `GET /market/quote?market&code` · `GET /market/order-book?market&code` | — | `api-quote` · `api-order-book`(스트림 끊김 시 폴링) |
+| `GET /market/sessions` | — | `api-market-sessions` |
 | `GET /market/index-ticker` | — | `api-index-ticker`(스트림 `indexTicker` 와 같은 모양) |
 | `GET /portfolio/valuation` | — | `api-portfolio-valuation` |
 | `GET /orders/ticket?market&code` | — | `api-order-ticket` |

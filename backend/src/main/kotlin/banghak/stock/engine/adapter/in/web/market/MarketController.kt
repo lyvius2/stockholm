@@ -5,12 +5,15 @@ import banghak.stock.core.domain.trading.ChartResolution
 import banghak.stock.core.usecase.ChartQuery
 import banghak.stock.core.usecase.LoadChartUseCase
 import banghak.stock.core.usecase.LookupIndexTickerUseCase
+import banghak.stock.core.usecase.LookupMarketSessionsUseCase
 import banghak.stock.core.usecase.LookupMoversUseCase
 import banghak.stock.core.usecase.LookupQuoteUseCase
+import banghak.stock.core.usecase.MarketSessionState
 import banghak.stock.engine.adapter.`in`.web.common.IndexTickerDto
 import banghak.stock.engine.adapter.`in`.web.common.SymbolDto
 import banghak.stock.engine.adapter.`in`.web.common.enumOf
 import banghak.stock.shared.config.RuntimeProfiles
+import com.fasterxml.jackson.annotation.JsonProperty
 import java.time.Instant
 import org.springframework.context.annotation.Profile
 import org.springframework.web.bind.annotation.GetMapping
@@ -30,6 +33,7 @@ class MarketController(
     private val movers: LookupMoversUseCase,
     private val indexTicker: LookupIndexTickerUseCase,
     private val quotes: LookupQuoteUseCase,
+    private val sessions: LookupMarketSessionsUseCase,
 ) {
     /** 스트림이 끊겼을 때 화면이 1초 간격으로 묻는 현재가. */
     @GetMapping("/quote")
@@ -62,8 +66,26 @@ class MarketController(
     @GetMapping("/index-ticker")
     fun indexTicker(): IndexTickerDto = IndexTickerDto.of(indexTicker.current())
 
+    /** 상단 바의 장 상태 칩. */
+    @GetMapping("/sessions")
+    fun sessions(): MarketSessionsResponse =
+        MarketSessionsResponse(sessions.current().map(MarketSessionDto::of))
+
     companion object {
         // 화면 폭 하나를 채우고도 이동평균 120을 구할 수 있는 양
         private const val DEFAULT_BAR_COUNT = "300"
     }
 }
+
+data class MarketSessionDto(
+    val market: String,
+    val session: String,
+    @get:JsonProperty("isKnown") val isKnown: Boolean,
+) {
+    companion object {
+        fun of(state: MarketSessionState) =
+            MarketSessionDto(state.market.name, state.session.name, state.isKnown)
+    }
+}
+
+data class MarketSessionsResponse(val sessions: List<MarketSessionDto>)

@@ -7,6 +7,8 @@ import banghak.stock.core.domain.market.SessionWindow
 import banghak.stock.core.domain.market.TradingDay
 import banghak.stock.core.port.MarketCalendarPort
 import banghak.stock.core.port.MarketCalendarStorePort
+import banghak.stock.core.usecase.LookupMarketSessionsUseCase
+import banghak.stock.core.usecase.MarketSessionState
 import banghak.stock.core.usecase.SyncMarketCalendarUseCase
 import banghak.stock.shared.config.RuntimeProfiles
 import java.time.Clock
@@ -29,7 +31,7 @@ class TradingCalendar(
     private val broker: MarketCalendarPort,
     private val store: MarketCalendarStorePort,
     private val clock: Clock,
-) : SyncMarketCalendarUseCase {
+) : SyncMarketCalendarUseCase, LookupMarketSessionsUseCase {
     /**
      * 메모리 항목.
      * 성공해 받은 값([stored])과 마지막 실패 시각([failedAt])을 따로 보관함.
@@ -68,6 +70,20 @@ class TradingCalendar(
      */
     fun sessionAt(market: Market, at: Instant): MarketSession =
         windowAt(market, at)?.session ?: MarketSession.CLOSED
+
+    override fun current(): List<MarketSessionState> {
+        val now = clock.instant()
+        return Market.entries.map { MarketSessionState(it, sessionAt(it, now), isTodayKnown(it)) }
+    }
+
+    // 달력을 받지 못한 것을 휴장으로 보이지 않게 구분함
+    private fun isTodayKnown(market: Market): Boolean =
+        try {
+            tradingDay(market, today(market))
+            true
+        } catch (e: MarketDataUnavailableException) {
+            false
+        }
 
     private fun windowAt(market: Market, at: Instant): SessionWindow? {
         val date = at.atZone(market.zone).toLocalDate()

@@ -1,4 +1,5 @@
 import type { ApiChart, Resolution } from '@renderer/generated/api-chart'
+import type { ApiMarketSessions } from '@renderer/generated/api-market-sessions'
 import type { ApiIndexTicker } from '@renderer/generated/api-index-ticker'
 import type { ApiMoverBoard, Market } from '@renderer/generated/api-mover-board'
 import type { ApiOrderBook } from '@renderer/generated/api-order-book'
@@ -25,6 +26,7 @@ export function marketApi(client: Client) {
     movers: (market: Market) =>
       client.request<ApiMoverBoard>('GET', `/market/movers?${query({ market })}`),
     indexTicker: () => client.request<ApiIndexTicker>('GET', '/market/index-ticker'),
+    sessions: () => client.request<ApiMarketSessions>('GET', '/market/sessions'),
     quote: (symbol: StreamSymbol) =>
       client.request<ApiQuote>(
         'GET',

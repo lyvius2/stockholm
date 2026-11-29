@@ -43,6 +43,20 @@ class TradingCalendarTest {
     }
 
     @Test
+    @DisplayName("장 상태는 시장마다 지금 세션을 알려 주고, 오늘 달력을 받지 못한 시장은 모름으로 구분함")
+    fun currentSessionsMarkUnknownCalendar() {
+        assertThat(calendar.current().map { it.market }).containsExactlyElementsOf(Market.entries)
+        assertThat(calendar.current()).allMatch { it.isKnown }
+
+        val failing = TradingCalendar(broker, MemoryMarketCalendarStore(), clock)
+        broker.failure = MarketDataUnavailableException("토스에 연결할 수 없음")
+
+        assertThat(failing.current()).allMatch {
+            !it.isKnown && it.session == MarketSession.CLOSED
+        }
+    }
+
+    @Test
     @DisplayName("저장된 날은 새 인스턴스(데몬 재시작)에서도 토스를 부르지 않음")
     fun survivesRestart() {
         calendar.tradingDay(Market.US, yesterday)
