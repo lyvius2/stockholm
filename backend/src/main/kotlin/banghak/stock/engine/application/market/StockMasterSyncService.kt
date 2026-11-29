@@ -40,6 +40,11 @@ class StockMasterSyncService(
 
     @Volatile private var retryNotBefore: Instant = Instant.MIN
 
+    // 이번 주기에 아직 받지 못한 시장과 연속 실패 횟수.
+    // [running] 잠금 안에서만 바꿈
+    private var remainingBoards: Set<ListingBoard> = emptySet()
+    private var consecutiveFailures = 0
+
     override fun syncIfStale() {
         if (!isReady() || !isStale() || clock.instant().isBefore(retryNotBefore)) return
         if (!running.tryLock()) return
@@ -74,14 +79,20 @@ class StockMasterSyncService(
 
     private fun syncAllBoards() {
         val startedAt = clock.instant()
-        val failed = ListingBoard.entries.filterNot { trySyncBoard(it, startedAt) }
+        // 이미 받은 시장을 다시 부르면 호출 한도만 더 쓰므로 실패한 시장만 이어서 받음
+        val targets = remainingBoards.ifEmpty { ListingBoard.entries.toSet() }
+        val failed = ListingBoard.entries.filter { it in targets && !trySyncBoard(it, startedAt) }
+        remainingBoards = failed.toSet()
         if (failed.isEmpty()) {
+            consecutiveFailures = 0
             master.recordSync(startedAt)
             log.info("종목 마스터 동기화를 마쳤다")
-        } else {
-            retryNotBefore = startedAt.plus(RETRY_AFTER_FAILURE)
-            log.warn("종목 마스터 동기화에 실패한 시장이 있다({}). {} 뒤 다시 시도한다", failed, RETRY_AFTER_FAILURE)
+            return
         }
+        val delay = RETRY_DELAYS[minOf(consecutiveFailures, RETRY_DELAYS.lastIndex)]
+        consecutiveFailures++
+        retryNotBefore = startedAt.plus(delay)
+        log.warn("종목 마스터 동기화에 실패한 시장이 있다({}). {} 뒤 그 시장만 다시 시도한다", failed, delay)
     }
 
     // 받은 종목 정보는 저장하되, 목록보다 적으면 그 시장을 실패로 간주해 완료 시각을 남기지 않고 다시 받게 함
@@ -124,7 +135,8 @@ class StockMasterSyncService(
         // 토스는 종목 목록을 일 배치로 갱신함(시각 미공개).
         // 국내 프리마켓 08:00 전에 받도록 정함
         private val DAILY_REFRESH_AT: LocalTime = LocalTime.of(7, 0)
-        private val RETRY_AFTER_FAILURE: Duration = Duration.ofMinutes(30)
+        // 실패는 대부분 호출 한도(429)라 곧 풀리므로 짧게 시작해 30분까지 늘림
+        private val RETRY_DELAYS: List<Duration> = listOf(1L, 2L, 5L, 30L).map(Duration::ofMinutes)
         private const val MISSING_SAMPLE = 5
         private val USABLE_KEY = setOf(CredentialStatus.VERIFIED, CredentialStatus.UNREACHABLE)
     }

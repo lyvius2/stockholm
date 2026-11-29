@@ -91,7 +91,8 @@ resilience4j:
       toss-market-data: { base-config: toss, limit-for-period: 15 }
       toss-chart: { base-config: toss, limit-for-period: 20 }
       toss-market-info: { base-config: toss, limit-for-period: 3 }
-      toss-stock: { base-config: toss, limit-for-period: 5 }
+      # STOCK 은 초당 5 이지만 고정 창은 경계에서 두 배로 몰려 429 가 나므로 250ms 에 하나씩 고르게 보냄
+      toss-stock: { base-config: toss, limit-for-period: 1, limit-refresh-period: 250ms }
       toss-ranking: { base-config: toss, limit-for-period: 5 }
       toss-market-indicator: { base-config: toss, limit-for-period: 10 }
       toss-market-indicator-chart: { base-config: toss, limit-for-period: 5 }

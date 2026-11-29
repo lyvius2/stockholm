@@ -70,8 +70,8 @@ class StockMasterSyncServiceTest {
     }
 
     @Test
-    @DisplayName("한 시장이 실패하면 동기화 시각을 남기지 않고 30분 뒤에야 다시 시도함")
-    fun failedBoardBacksOff() {
+    @DisplayName("한 시장이 실패하면 동기화 시각을 남기지 않고 1분 뒤 그 시장만 다시 받아 마침")
+    fun failedBoardIsRetriedAlone() {
         catalog.unavailableBoards += ListingBoard.NYSE
 
         service.syncIfStale()
@@ -79,12 +79,33 @@ class StockMasterSyncServiceTest {
         assertThat(master.syncedAt).isNull()
         assertThat(master.saved.keys).describedAs("성공한 시장은 저장됨").contains(samsung, nvidia)
         catalog.listedCalls.clear()
-        clock.advance(Duration.ofMinutes(29))
+        clock.advance(Duration.ofSeconds(59))
         service.syncIfStale()
         assertThat(catalog.listedCalls).isEmpty()
-        clock.advance(Duration.ofMinutes(1))
+        catalog.unavailableBoards.clear()
+        clock.advance(Duration.ofSeconds(1))
         service.syncIfStale()
-        assertThat(catalog.listedCalls).isNotEmpty()
+        assertThat(catalog.listedCalls).containsExactly(ListingBoard.NYSE)
+        assertThat(master.syncedAt).isEqualTo(clock.instant())
+    }
+
+    @Test
+    @DisplayName("실패가 이어지면 다시 시도하는 간격이 1·2·5분을 거쳐 30분으로 늘어남")
+    fun retryDelayGrowsToThirtyMinutes() {
+        catalog.unavailableBoards += ListingBoard.NYSE
+        service.syncIfStale()
+
+        listOf(1L, 2L, 5L, 30L, 30L).forEach { minutes ->
+            catalog.listedCalls.clear()
+            clock.advance(Duration.ofMinutes(minutes).minusSeconds(1))
+            service.syncIfStale()
+            assertThat(catalog.listedCalls).describedAs("${minutes}분 직전").isEmpty()
+            clock.advance(Duration.ofSeconds(1))
+            service.syncIfStale()
+            assertThat(catalog.listedCalls)
+                .describedAs("${minutes}분")
+                .containsExactly(ListingBoard.NYSE)
+        }
     }
 
     @Test
