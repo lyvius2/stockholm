@@ -198,7 +198,7 @@ class MeController(
                 principal,
                 request.fields
                     .filterValues { it.isNotBlank() }
-                    .mapValues { SecretValue.of(it.value) },
+                    .mapValues { SecretValue.of(it.value.trim()) },
             )
         )
 }

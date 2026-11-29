@@ -9,6 +9,8 @@ import banghak.stock.engine.adapter.out.credential.CredentialChecks
 import banghak.stock.engine.adapter.out.credential.RevealedSecrets.asString
 import banghak.stock.shared.config.RuntimeProfiles
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker
+import java.net.URLDecoder
+import java.nio.charset.StandardCharsets
 import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Component
 import retrofit2.Call
@@ -34,7 +36,8 @@ interface OdcloudNpsClient {
 /**
  * 데이터셋 1행으로 서비스 키를 확인함.
  * 키가 쿼리에 실리므로 예외 메시지(URL)를 밖으로 내지 않음.
- * 포털이 주는 키 두 가지 중 "디코딩" 키를 받아야 함(Retrofit이 다시 인코딩함).
+ * 포털은 Encoding·Decoding 키 두 가지를 주는데 Retrofit이 다시 인코딩하므로 Decoding 키로 보내야 함.
+ * Encoding 키(`%2B` 같은 퍼센트 표기 포함)가 들어오면 풀어서 보냄.
  */
 @Component
 @Profile(RuntimeProfiles.ENGINE)
@@ -44,7 +47,9 @@ class OdcloudCredentialVerifier(private val client: OdcloudNpsClient) : Credenti
     @CircuitBreaker(name = "odcloud-verify", fallbackMethod = "unreachable")
     override fun verify(fields: Map<String, SecretValue>): CredentialCheck {
         val response =
-            client.holdings2017(asString(fields.getValue(CredentialFields.VALUE)), 1, 1).execute()
+            client
+                .holdings2017(decoded(asString(fields.getValue(CredentialFields.VALUE))), 1, 1)
+                .execute()
         if (!response.isSuccessful) return CredentialChecks.fromStatus(response)
         // 200이어도 행이 없으면 데이터셋 쪽 문제일 수 있어 검증됐다고 보지 않음
         val page = response.body() ?: return CredentialCheck.Unreachable("공공데이터포털 응답이 비어 있습니다")
@@ -52,6 +57,16 @@ class OdcloudCredentialVerifier(private val client: OdcloudNpsClient) : Credenti
         return CredentialCheck.Ok(mapOf("totalCount" to page.totalCount.toString()))
     }
 
+    // URLDecoder는 `+`를 공백으로 바꾸므로 Decoding 키의 `+`가 깨지지 않게 먼저 퍼센트 표기로 바꿈
+    private fun decoded(key: String): String =
+        if (PERCENT_ENCODED.containsMatchIn(key))
+            URLDecoder.decode(key.replace("+", "%2B"), StandardCharsets.UTF_8)
+        else key
+
     fun unreachable(fields: Map<String, SecretValue>, cause: Throwable): CredentialCheck =
         CredentialChecks.unreachable(cause)
+
+    companion object {
+        private val PERCENT_ENCODED = Regex("%[0-9A-Fa-f]{2}")
+    }
 }

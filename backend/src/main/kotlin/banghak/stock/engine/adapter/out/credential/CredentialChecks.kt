@@ -19,10 +19,28 @@ internal object CredentialChecks {
         when (response.code()) {
             in 200..299 -> CredentialCheck.Ok(detail)
             401,
-            403 -> CredentialCheck.Rejected("키가 틀렸거나 이 서비스를 사용할 권한이 없습니다")
+            403 -> CredentialCheck.Rejected(rejection(response))
             429 -> rateLimited()
             else -> CredentialCheck.Unreachable("서버가 HTTP ${response.code()}로 응답했습니다")
         }
+
+    /**
+     * 거부 사유에 HTTP 상태와 서비스가 돌려준 오류 문구를 붙임.
+     * 키가 틀린 것인지 이용 신청이 안 된 것인지는 서비스 문구로만 구분할 수 있기 때문임.
+     * 원문 전체가 아니라 알려진 오류 필드 하나만, 길이를 잘라서 사용함.
+     */
+    private fun rejection(response: Response<*>): String {
+        val body = runCatching { response.errorBody()?.string() }.getOrNull().orEmpty()
+        val portalMessage =
+            PORTAL_MESSAGE.find(body)?.groupValues?.get(1)?.trim()?.take(MAX_PORTAL_MESSAGE)
+        val suffix = if (portalMessage.isNullOrEmpty()) "" else ": $portalMessage"
+        return "$REJECTED(HTTP ${response.code()}$suffix)"
+    }
+
+    const val REJECTED = "키가 틀렸거나 이 서비스를 사용할 권한이 없습니다"
+    private const val MAX_PORTAL_MESSAGE = 80
+    // odcloud `msg`, KRX `respMsg`, 네이버 구 API `errorMessage`, API HUB `message`
+    private val PORTAL_MESSAGE = Regex(""""(?:msg|respMsg|errorMessage|message)"\s*:\s*"([^"]*)"""")
 
     fun rateLimited(): CredentialCheck = CredentialCheck.Unreachable(RATE_LIMITED)
 

@@ -90,5 +90,5 @@ class SetupController(private val setup: SetupWizardUseCase) {
     private fun toSecrets(request: CredentialRequest): Map<String, SecretValue> =
         request.fields
             .filterValues { it.isNotBlank() }
-            .mapValues { (_, value) -> SecretValue.of(value) }
+            .mapValues { (_, value) -> SecretValue.of(value.trim()) }
 }

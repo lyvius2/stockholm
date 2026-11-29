@@ -25,7 +25,10 @@ data class RegistrationCodeResponse(val code: String)
 
 data class TransferAdminRequest(val toUserId: String)
 
-/** 회원 관리·공유 키(admin + step-up). 값은 응답에 없음. */
+/**
+ * 회원 관리·공유 키(admin + step-up).
+ * 값은 응답에 없음.
+ */
 @RestController
 @RequestMapping("/admin")
 @Profile(RuntimeProfiles.ENGINE)
@@ -77,7 +80,7 @@ class AdminController(
                 kind,
                 request.fields
                     .filterValues { it.isNotBlank() }
-                    .mapValues { SecretValue.of(it.value) },
+                    .mapValues { SecretValue.of(it.value.trim()) },
             )
         )
 
