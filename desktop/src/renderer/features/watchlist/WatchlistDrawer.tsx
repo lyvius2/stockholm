@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useIsRestricted } from '@renderer/data/store/session'
 import { useEffect, useMemo, useState } from 'react'
 import type { ApiWatchlist, ApiWatchlistItem } from '@renderer/generated/api-watchlist'
+import { marketApi } from '@renderer/data/api/market'
 import { portfolioApi } from '@renderer/data/api/portfolio'
 import { watchlistApi } from '@renderer/data/api/watchlist'
 import { ApiError } from '@renderer/data/client/Client'
@@ -19,6 +20,9 @@ const HOLDINGS_QUERY_KEY = ['portfolio', 'valuation'] as const
 
 /** 실시간 구독은 화면당 20종목이고 네 영역의 종목이 하나를 쓰므로 서랍은 나머지만 선언함. */
 export const LIVE_ROWS = 19
+
+/** 체결이 오지 않는 동안(휴장) 행에 보일 값을 다시 받는 간격. */
+const ROW_SEED_STALE_MS = 60_000
 
 /** "전체" 탭은 그룹이 아니라 모든 그룹의 종목을 한 번에 보는 보기. */
 const ALL = 'ALL'
@@ -164,7 +168,7 @@ export function WatchlistDrawer() {
         <WatchlistRows
           items={visible}
           heldKeys={heldKeys}
-          liveCount={LIVE_ROWS}
+          liveCount={restricted ? 0 : LIVE_ROWS}
           canReorder={activeGroup !== undefined}
           onRemove={(item) => removeItem.mutate(item)}
           onReorder={(symbols) => {
@@ -391,7 +395,16 @@ function WatchlistRow({
   const current = useStockStore((s) => s.current)
   const select = useStockStore((s) => s.select)
   const closeDrawer = useDrawersStore((s) => s.closeDrawer)
-  const { quote, isDelayed, isFresh } = useLiveQuote(item.symbol)
+  const { quote: liveQuote, isDelayed, isFresh } = useLiveQuote(item.symbol)
+  // 스트림은 살아 있는데 체결이 아직 없으면(휴장·한산한 종목) 조회로 한 번 받아 표시만 함
+  const seed = useQuery({
+    queryKey: ['watchlist', 'row-quote', symbolKey(item.symbol)],
+    queryFn: () => marketApi(localClient).quote(item.symbol),
+    enabled: isLive && !isDelayed && liveQuote === undefined,
+    retry: false,
+    staleTime: ROW_SEED_STALE_MS,
+  })
+  const quote = liveQuote ?? seed.data
   const isCurrent = isSameSymbol(current, item.symbol)
   return (
     <li

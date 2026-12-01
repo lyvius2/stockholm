@@ -146,6 +146,50 @@ describe('WatchlistDrawer', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(1)
   })
 
+  it('스트림은 살아 있는데 체결이 없는 행(휴장)은 현재가를 한 번 조회해 보이고, 체결이 오면 그 값으로 바뀜', async () => {
+    const base = requests
+    installBridge((request) => {
+      base.push(request)
+      if (request.path === '/watchlist')
+        return ok({
+          groups: [
+            { groupId: 'g1', name: '반도체', sortOrder: 0, updatedAt: '2026-10-13T00:00:00Z' },
+          ],
+          items: [{ groupId: 'g1', symbol: samsung, name: '삼성전자', sortOrder: 0, addedAt: 'x' }],
+        })
+      if (request.path.startsWith('/market/quote?'))
+        return ok({
+          symbol: samsung,
+          last: { amount: '179400', currency: 'KRW' },
+          asOf: '2026-11-27T11:00:00Z',
+        })
+      return status(404)
+    })
+    act(() => {
+      useStreamStore.getState().setConnection('open')
+      useStreamStore
+        .getState()
+        .applyMessages([{ type: 'feedState', feedState: { isLive: true, unavailableSymbols: [] } }])
+    })
+    renderDrawer()
+    await waitFor(() =>
+      expect(screen.getAllByRole('listitem')[0]?.textContent).toContain('179,400원'),
+    )
+    expect(document.querySelector('.watch-price.stale')).not.toBeNull()
+
+    act(() =>
+      useStreamStore.getState().applyMessages([
+        {
+          type: 'quote',
+          symbol: samsung,
+          quote: { last: { amount: '180000', currency: 'KRW' }, asOf: '2026-11-30T00:00:01Z' },
+        },
+      ]),
+    )
+    expect(screen.getAllByRole('listitem')[0]?.textContent).toContain('180,000원')
+    expect(base.filter((r) => r.path.startsWith('/market/quote?'))).toHaveLength(1)
+  })
+
   it('목록과 무관한 다시 그리기(이름 변경 실패)에도 구독을 거두지 않아 시세가 남고, 스트림이 끊기면 지연 칩', async () => {
     installBridge((request) => {
       requests.push(request)
