@@ -2,7 +2,7 @@
 
 > 문서 지도: [docs/INDEX.md](INDEX.md) · 기준 문서: [PROJECT.md](../PROJECT.md) · 작업 규칙: [CLAUDE.md](../CLAUDE.md) · 개발 순서: [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md)
 
-작성: 2026-09-25 / 상태: **[제안]** (API 이용 자격·그룹·한도·상태 코드는 [확인함], 엔드포인트명·파라미터는 개발가이드와 대조 필요 [확인 필요]) / 관련: [`docs/EXTERNAL_APIS.md`](EXTERNAL_APIS.md) 1.3, [`docs/STOCK_INFO_DESIGN.md`](STOCK_INFO_DESIGN.md)(F15), [`docs/RAG_DESIGN.md`](RAG_DESIGN.md) 4.3·5장, [`docs/CORE_DOMAIN.md`](CORE_DOMAIN.md) 7·10장, [`docs/EDGAR_DESIGN.md`](EDGAR_DESIGN.md)(미국 대응)
+작성: 2026-09-25 / 상태: **[제안]** (API 이용 자격·그룹·한도·상태 코드는 [확인함], 엔드포인트명·파라미터·응답 필드는 학습 테스트로 확인함 — 13장) / 관련: [`docs/EXTERNAL_APIS.md`](EXTERNAL_APIS.md) 1.3, [`docs/STOCK_INFO_DESIGN.md`](STOCK_INFO_DESIGN.md)(F15), [`docs/RAG_DESIGN.md`](RAG_DESIGN.md) 4.3·5장, [`docs/CORE_DOMAIN.md`](CORE_DOMAIN.md) 7·10장, [`docs/EDGAR_DESIGN.md`](EDGAR_DESIGN.md)(미국 대응)
 
 ## 1. 결론 요약
 
@@ -113,7 +113,33 @@
 
 ## 12. 열린 항목
 
-1. 엔드포인트명·파라미터 대조(개발가이드, 구현 시 키로 학습 테스트). 특히 DS005 배당 결정·주요사항 API의 정확한 이름.
+1. ~~엔드포인트명·파라미터 대조~~ 학습 테스트로 확인함(13장). 남은 것: 주요사항보고서 API에 현금·현물배당 결정이 있는지(개발가이드 확인).
 2. 토스 종목 정보의 업종 필드 유무(8장 1순위 결정).
 3. 자동 매수 제외의 기본 유지 기간(제안 30일)과 해제 규칙.
 4. 감시 주기(장중 1분/장외 5분) 확정.
+
+## 13. 학습 테스트로 확인한 것 (`DartLearningTest`)
+
+읽기 전용 호출로 확인한 실제 동작이다. 응답 5행씩의 픽스처는 `backend/src/test/resources/wiremock/dart/`에 있다(임원·주주 개인 이름이 실리는 `majorstock`·`elestock`은 저장하지 않음).
+
+| 항목 | 결과 |
+|---|---|
+| 이름이 맞는 API | `company`, `list`, `fnlttSinglAcntAll`, `fnlttSinglAcnt`, `fnlttMultiAcnt`, `fnlttSinglIndx`(`idx_cl_code` 예 `M210000` 수익성지표), `alotMatter`, `majorstock`, `elestock`, `corpCode.xml`, `document.xml` |
+| 주요사항보고서 API(이름 확인) | `piicDecsn` 유상증자 · `fricDecsn` 무상증자 · `pifricDecsn` 유무상증자 · `crDecsn` 감자 · `cvbdIsDecsn` 전환사채 · `bdwtIsDecsn` 신주인수권부사채 · `exbdIsDecsn` 교환사채 · `tsstkAqDecsn` 자기주식 취득 · `tsstkDpDecsn` 자기주식 처분 · `bsnSp` 영업정지 · `ctrcvsBgrq` 회생절차 개시신청 · `dfOcr` 부도발생 · `lwstLg` 소송 · `cmpMgDecsn` 합병 · `cmpDvDecsn` 분할. 파라미터는 `corp_code, bgn_de, end_de` |
+| 없는 API 이름 | HTTP 200에 `status` `101`("잘못된 URL"). 2장 상태 코드 표에 없던 값 |
+| 현금·현물배당 결정 | 추정한 이름(`cashDvdnDecsn`)은 `101`. 주요사항보고서 API에 배당 결정이 있는지는 개발가이드로 확인 필요. 그때까지 배당 결정은 `list`의 보고서명 `현금ㆍ현물배당결정`으로 감지하고 내용은 `alotMatter`·원문에서 얻음 |
+| `list` 모양 | 필드 `corp_code, corp_name, stock_code, corp_cls, report_nm, rcept_no, flr_nm, rcept_dt, rm`. 시각 필드 없음(날짜뿐). **`report_nm`에 공백 채움이 있어 반드시 trim하고, 괄호 설명 앞에도 공백이 여러 칸 들어감**(`주권매매거래정지              (관리종목지정사유발생)`). `corp_cls`에 `E`(기타)도 옴 |
+| `list` 쪽 나눔 | `page_count`는 100이 최대(1000을 넣어도 100행). 하루 550건 → 6쪽. 회사 없이 석 달을 넘기면 `status` `100` |
+| `company` | `induty_code`(예 `264`), `acc_mt`, `corp_cls`, `stock_code`, `est_dt` 확인 |
+| `fnlttSinglAcntAll` | 금액은 쉼표 없는 숫자 문자열. `sj_div`는 `BS·IS·CIS·CF·SCE`. **같은 `account_id`가 자본변동표(`SCE`)·현금흐름표에 여러 번 나오므로 표준 항목은 `sj_div`를 `BS`·`IS`(없으면 `CIS`)로 한정해 뽑을 것** |
+| `fnlttSinglAcnt`·`fnlttMultiAcnt` | `account_id`가 없고 `account_nm`뿐이며 **금액에 쉼표가 있음**(`227,062,266,000,000`). `fs_div` 필드로 연결·별도가 함께 옴 |
+| `alotMatter` | `se`(항목 이름)·`stock_knd`(보통주·우선주)·`thstrm`. 값에 쉼표가 있고 결측은 `-` |
+| `corpCode.xml` | zip 3.6MB → `CORPCODE.xml` 30MB(UTF-8). 회사 120,112개 중 종목코드가 있는 회사 4,023개. 태그 `corp_code, corp_name, corp_eng_name, stock_code, modify_date` |
+| `document.xml` | zip 안에 XML 여러 개(본문 `{rcept_no}.xml` 6.3MB + 첨부 감사보고서 2개), UTF-8, `dart4.xsd` 형식 |
+| 관리종목 공시 | 거래소 공시(`pblntf_ty=I`) 한 달 8,596건 중 "관리종목"이 든 보고서명은 25건이고, **`관리종목지정`이라는 단독 보고서명은 없음**. `주권매매거래정지(관리종목지정사유발생)` 12건, `기타시장안내(관리종목지정우려종목)` 7건 등으로 옴 → 5장 악재 패턴은 `관리종목`을 포함하는지로 잡을 것. 지정 현황 자체는 한국투자증권 종목 마스터 파일이 출처임 |
+
+## Changes
+
+| 날짜 | 변경 |
+|---|---|
+| 2026-12-02 | 학습 테스트 결과(13장) 추가. 엔드포인트 이름 확인, `list` 쪽 나눔·보고서명 공백, 재무 API별 금액 형식, 관리종목 보고서명 |

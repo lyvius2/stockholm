@@ -1,0 +1,59 @@
+{
+  "status" : "000",
+  "message" : "정상",
+  "list" : [ {
+    "reprt_code" : "11011",
+    "bsns_year" : "2024",
+    "corp_code" : "00126380",
+    "stock_code" : "005930",
+    "stlm_dt" : "2024-12-31",
+    "idx_cl_code" : "M210000",
+    "idx_cl_nm" : "수익성지표",
+    "idx_code" : "M211100",
+    "idx_nm" : "세전계속사업이익률"
+  }, {
+    "reprt_code" : "11011",
+    "bsns_year" : "2024",
+    "corp_code" : "00126380",
+    "stock_code" : "005930",
+    "stlm_dt" : "2024-12-31",
+    "idx_cl_code" : "M210000",
+    "idx_cl_nm" : "수익성지표",
+    "idx_code" : "M211200",
+    "idx_nm" : "순이익률",
+    "idx_val" : "11.451"
+  }, {
+    "reprt_code" : "11011",
+    "bsns_year" : "2024",
+    "corp_code" : "00126380",
+    "stock_code" : "005930",
+    "stlm_dt" : "2024-12-31",
+    "idx_cl_code" : "M210000",
+    "idx_cl_nm" : "수익성지표",
+    "idx_code" : "M211250",
+    "idx_nm" : "총포괄이익률",
+    "idx_val" : "17.049"
+  }, {
+    "reprt_code" : "11011",
+    "bsns_year" : "2024",
+    "corp_code" : "00126380",
+    "stock_code" : "005930",
+    "stlm_dt" : "2024-12-31",
+    "idx_cl_code" : "M210000",
+    "idx_cl_nm" : "수익성지표",
+    "idx_code" : "M211300",
+    "idx_nm" : "매출총이익률",
+    "idx_val" : "37.993"
+  }, {
+    "reprt_code" : "11011",
+    "bsns_year" : "2024",
+    "corp_code" : "00126380",
+    "stock_code" : "005930",
+    "stlm_dt" : "2024-12-31",
+    "idx_cl_code" : "M210000",
+    "idx_cl_nm" : "수익성지표",
+    "idx_code" : "M211400",
+    "idx_nm" : "매출원가율",
+    "idx_val" : "62.007"
+  } ]
+}

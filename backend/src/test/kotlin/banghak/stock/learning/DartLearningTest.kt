@@ -1,0 +1,373 @@
+package banghak.stock.learning
+
+import com.fasterxml.jackson.databind.JsonNode
+import com.fasterxml.jackson.databind.ObjectMapper
+import java.io.ByteArrayInputStream
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.StandardOpenOption
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.zip.ZipInputStream
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.MethodOrderer
+import org.junit.jupiter.api.Order
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestInstance
+import org.junit.jupiter.api.TestMethodOrder
+
+/**
+ * DART Open API 학습 테스트(읽기 전용).
+ * 설계 때 개발가이드와 대조하지 못한 엔드포인트 이름·파라미터·응답 필드를 실제 응답으로 확인함.
+ * 키가 쿼리에 실리므로 요청 주소는 어디에도 기록하지 않음.
+ * 확인한 사실은 build/learning/dart/findings.txt에 한 줄씩 남기고, 응답은 몇 행만 잘라 WireMock 픽스처로 저장함.
+ */
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@TestMethodOrder(MethodOrderer.OrderAnnotation::class)
+class DartLearningTest : LearningTestSupport() {
+    private val mapper = ObjectMapper()
+    private lateinit var client: OkHttpClient
+    private lateinit var apiKey: String
+
+    @BeforeAll
+    fun prepare() {
+        apiKey = requireSecret("DART_API_KEY")
+        client = httpClient()
+        Files.createDirectories(findingsFile().parent)
+        Files.deleteIfExists(findingsFile())
+    }
+
+    @Test
+    @Order(1)
+    @DisplayName("기업개황: 업종 코드·결산월·시장 구분 필드를 기록함")
+    fun company() {
+        val reply = json("company", "corp_code" to SAMSUNG)
+        finding("company: ${reply.summary()}, 필드 ${reply.body.fieldNames().asSequence().toList()}")
+        finding(
+            "company 값: corp_cls=${reply.text("corp_cls")}, induty_code=${reply.text("induty_code")}, " +
+                "acc_mt=${reply.text("acc_mt")}, stock_code=${reply.text("stock_code")}, est_dt=${reply.text("est_dt")}"
+        )
+        saveFixture("company", reply.body)
+
+        assertThat(reply.status).isEqualTo(OK)
+    }
+
+    @Test
+    @Order(2)
+    @DisplayName("공시검색: 회사 없이 하루치를 받는 모양과 쪽 나눔, 기간 제한을 기록함")
+    fun disclosureList() {
+        val day = recentDisclosureDay()
+        val firstPage = json("list", "bgn_de" to day, "end_de" to day, "page_count" to "100")
+        finding(
+            "list($day, 회사 없음): ${firstPage.summary()}, total_count=${firstPage.text("total_count")}, " +
+                "total_page=${firstPage.text("total_page")}, 필드 ${firstPage.rowFields()}"
+        )
+        finding("list 첫 행: ${firstPage.rows().firstOrNull()}")
+        finding(
+            "list corp_cls 분포: ${firstPage.rows().groupBy { it.path("corp_cls").asText() }.mapValues { it.value.size }}"
+        )
+        saveFixture("list", firstPage.trimmed())
+
+        val fourMonths =
+            json("list", "bgn_de" to "20250101", "end_de" to "20250501", "page_count" to "10")
+        finding("list 회사 없이 넉 달 범위: ${fourMonths.summary()}")
+        val bigPage = json("list", "bgn_de" to day, "end_de" to day, "page_count" to "1000")
+        finding("list page_count=1000: ${bigPage.summary()}, 받은 행 ${bigPage.rows().size}")
+
+        assertThat(firstPage.status).isEqualTo(OK)
+    }
+
+    @Test
+    @Order(3)
+    @DisplayName("거래소 공시에서 관리종목 지정·해제 보고서명이 잡히는지 기록함")
+    fun administrativeDesignations() {
+        val names = mutableListOf<String>()
+        var totalCount = 0
+        var page = 1
+        do {
+            val reply =
+                json(
+                    "list",
+                    "bgn_de" to "20250315",
+                    "end_de" to "20250415",
+                    "pblntf_ty" to "I",
+                    "page_no" to page.toString(),
+                    "page_count" to "100",
+                )
+            names += reply.rows().map { it.path("report_nm").asText() }
+            val totalPage = reply.body.path("total_page").asInt(1)
+            totalCount = reply.body.path("total_count").asInt()
+            page++
+        } while (page <= minOf(totalPage, MAX_PAGES))
+        val administrative = names.filter { "관리종목" in it }
+        finding(
+            "거래소 공시(2025-03-15~04-15, 전체 ${totalCount}건 중 읽은 것) ${names.size}건 중 '관리종목' 포함 ${administrative.size}건"
+        )
+        finding("관리종목 보고서명 종류: ${administrative.groupBy { it.trim() }.mapValues { it.value.size }}")
+        finding(
+            "거래소 공시 보고서명 상위: " +
+                names
+                    .groupBy { it.trim() }
+                    .mapValues { it.value.size }
+                    .entries
+                    .sortedByDescending { it.value }
+                    .take(25)
+        )
+
+        assertThat(names).isNotEmpty()
+    }
+
+    @Test
+    @Order(4)
+    @DisplayName("재무·배당·지분 API의 이름이 맞는지와 응답 필드를 기록함")
+    fun periodicReportApis() {
+        val annual = arrayOf("corp_code" to SAMSUNG, "bsns_year" to "2024", "reprt_code" to "11011")
+        val probes =
+            listOf(
+                Probe("fnlttSinglAcntAll", *annual, "fs_div" to "CFS"),
+                Probe("fnlttSinglAcnt", *annual),
+                Probe(
+                    "fnlttMultiAcnt",
+                    "corp_code" to "$SAMSUNG,$HYNIX",
+                    "bsns_year" to "2024",
+                    "reprt_code" to "11011",
+                ),
+                Probe("fnlttSinglIndx", *annual, "idx_cl_code" to "M210000"),
+                Probe("alotMatter", *annual),
+                Probe("majorstock", "corp_code" to SAMSUNG),
+                Probe("elestock", "corp_code" to SAMSUNG),
+            )
+        probes.forEach { probe ->
+            val reply = json(probe.api, *probe.params)
+            finding(
+                "${probe.api}: ${reply.summary()}, 행 ${reply.rows().size}, 필드 ${reply.rowFields()}"
+            )
+            if (probe.api !in PERSONAL_NAME_APIS) saveFixture(probe.api, reply.trimmed())
+        }
+        val accounts = json("fnlttSinglAcntAll", *annual, "fs_div" to "CFS").rows()
+        finding(
+            "fnlttSinglAcntAll sj_div 분포: ${accounts.groupBy { it.path("sj_div").asText() }.mapValues { it.value.size }}"
+        )
+        finding(
+            "fnlttSinglAcntAll 주요 계정: " +
+                accounts
+                    .filter { it.path("account_id").asText() in KEY_ACCOUNTS }
+                    .map {
+                        "${it.path("sj_div").asText()}/${it.path("account_id").asText()}/${it.path("account_nm").asText()}=${it.path("thstrm_amount").asText()}"
+                    }
+        )
+        finding(
+            "alotMatter 행: ${json("alotMatter", *annual).rows().map { "${it.path("se").asText()}|${it.path("stock_knd").asText()}|${it.path("thstrm").asText()}" }}"
+        )
+
+        assertThat(accounts).isNotEmpty()
+    }
+
+    @Test
+    @Order(5)
+    @DisplayName("주요사항보고서 API 이름 후보가 실제로 있는지 상태 코드로 가려 기록함")
+    fun materialEventApiNames() {
+        val unknown = json("noSuchApiForLearning", "corp_code" to SAMSUNG)
+        finding("없는 API 이름의 응답: ${unknown.summary()}")
+        MATERIAL_EVENT_APIS.forEach { (api, label) ->
+            val reply =
+                json(api, "corp_code" to SAMSUNG, "bgn_de" to "20150101", "end_de" to "20251231")
+            finding(
+                "$api($label): ${reply.summary()}, 행 ${reply.rows().size}, 필드 ${reply.rowFields()}"
+            )
+        }
+
+        assertThat(unknown.status).isNotEqualTo(OK)
+    }
+
+    @Test
+    @Order(6)
+    @DisplayName("고유번호 파일: zip 안 파일 이름·크기와 상장사 수를 기록함")
+    fun corpCodeFile() {
+        val entries = zip("corpCode.xml")
+        val xml = String(entries.values.first(), Charsets.UTF_8)
+        val total = Regex("<list>").findAll(xml).count()
+        val listed = Regex("<stock_code>\\s*[0-9A-Z]{6}\\s*</stock_code>").findAll(xml).count()
+        finding(
+            "corpCode.xml: 파일 ${entries.mapValues { it.value.size }}, 선언 ${xml.take(60).replace("\n", " ")}"
+        )
+        finding(
+            "corpCode.xml: 회사 $total, 종목코드 있는 회사 $listed, 태그 ${Regex("<list>(.*?)</list>", RegexOption.DOT_MATCHES_ALL).find(xml)?.groupValues?.get(1)?.let { Regex("<(\\w+)>").findAll(it).map { m -> m.groupValues[1] }.toList() }}"
+        )
+
+        assertThat(listed).isGreaterThan(1000)
+    }
+
+    @Test
+    @Order(7)
+    @DisplayName("공시 원문: zip 안 파일 이름·크기·문서 머리를 기록함")
+    fun documentFile() {
+        val reports =
+            json(
+                "list",
+                "corp_code" to SAMSUNG,
+                "bgn_de" to "20250101",
+                "end_de" to "20250331",
+                "pblntf_ty" to "A",
+            )
+        val annual = reports.rows().first()
+        finding(
+            "원문 대상: ${annual.path("report_nm").asText().trim()} (${annual.path("rcept_dt").asText()})"
+        )
+        val entries = zip("document.xml", "rcept_no" to annual.path("rcept_no").asText())
+        finding("document.xml: 파일 ${entries.mapValues { it.value.size }}")
+        val head =
+            String(
+                entries.values.first(),
+                0,
+                minOf(400, entries.values.first().size),
+                Charsets.UTF_8,
+            )
+        finding("document.xml 머리: ${head.replace(Regex("\\s+"), " ")}")
+
+        assertThat(entries).isNotEmpty()
+    }
+
+    private fun recentDisclosureDay(): String {
+        val today = LocalDate.now(SEOUL)
+        return (1..LOOKBACK_DAYS)
+            .map { today.minusDays(it).format(BASIC_DATE) }
+            .first {
+                json("list", "bgn_de" to it, "end_de" to it, "page_count" to "1").status == OK
+            }
+    }
+
+    private fun json(api: String, vararg params: Pair<String, String>): Reply {
+        pause()
+        client.newCall(Request.Builder().url(urlOf("$api.json", params)).build()).execute().use {
+            response ->
+            val text = response.body.string()
+            val body =
+                runCatching { mapper.readTree(text) }.getOrNull() ?: mapper.createObjectNode()
+            return Reply(response.code, body)
+        }
+    }
+
+    // 정상이면 zip, 오류면 XML 상태 문서가 오므로 zip이 아니면 머리만 기록하고 실패함
+    private fun zip(file: String, vararg params: Pair<String, String>): Map<String, ByteArray> {
+        pause()
+        client.newCall(Request.Builder().url(urlOf(file, params)).build()).execute().use { response
+            ->
+            val bytes = response.body.byteStream().readNBytes(MAX_DOWNLOAD_BYTES)
+            finding(
+                "$file: HTTP ${response.code}, 받은 크기 ${bytes.size}, Content-Type ${response.header("Content-Type")}"
+            )
+            val entries = mutableMapOf<String, ByteArray>()
+            ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->
+                generateSequence { zip.nextEntry }
+                    .forEach { entries[it.name] = zip.readNBytes(MAX_DOWNLOAD_BYTES) }
+            }
+            check(entries.isNotEmpty()) {
+                "$file 이 zip이 아님: ${String(bytes, 0, minOf(200, bytes.size))}"
+            }
+            return entries
+        }
+    }
+
+    private fun urlOf(path: String, params: Array<out Pair<String, String>>): HttpUrl {
+        val builder = "$BASE/$path".toHttpUrl().newBuilder().addQueryParameter("crtfc_key", apiKey)
+        params.forEach { (name, value) -> builder.addQueryParameter(name, value) }
+        return builder.build()
+    }
+
+    private fun pause() = Thread.sleep(CALL_GAP_MILLIS)
+
+    private fun finding(line: String) {
+        Files.writeString(
+            findingsFile(),
+            line + "\n",
+            StandardOpenOption.CREATE,
+            StandardOpenOption.APPEND,
+        )
+    }
+
+    // 커밋된 픽스처가 실행마다 바뀌지 않게 파일이 없을 때만 저장함.
+    private fun saveFixture(api: String, body: JsonNode) {
+        val dir = Path.of("src/test/resources/wiremock/dart")
+        Files.createDirectories(dir)
+        val target = dir.resolve("$api.json")
+        if (Files.exists(target)) return
+        Files.writeString(target, mapper.writerWithDefaultPrettyPrinter().writeValueAsString(body))
+    }
+
+    private fun findingsFile(): Path = Path.of("build/learning/dart/findings.txt")
+
+    private inner class Reply(val http: Int, val body: JsonNode) {
+        val status: String = body.path("status").asText()
+
+        fun summary(): String = "HTTP $http, status $status(${body.path("message").asText()})"
+
+        fun text(field: String): String = body.path(field).asText()
+
+        fun rows(): List<JsonNode> = body.path("list").toList()
+
+        fun rowFields(): List<String> =
+            rows().firstOrNull()?.fieldNames()?.asSequence()?.toList().orEmpty()
+
+        fun trimmed(): JsonNode {
+            val copy = body.deepCopy<com.fasterxml.jackson.databind.node.ObjectNode>()
+            if (copy.has("list")) copy.putArray("list").addAll(rows().take(FIXTURE_ROWS))
+            return copy
+        }
+    }
+
+    private class Probe(val api: String, vararg val params: Pair<String, String>)
+
+    companion object {
+        private const val BASE = "https://opendart.fss.or.kr/api"
+        private const val OK = "000"
+        private const val SAMSUNG = "00126380"
+        private const val HYNIX = "00164779"
+        private const val LOOKBACK_DAYS = 7L
+        private const val MAX_PAGES = 200
+        private const val FIXTURE_ROWS = 5
+        private const val MAX_DOWNLOAD_BYTES = 64 * 1024 * 1024
+
+        // 하루 20,000건 한도에 비해 적은 수지만 서버에 부담을 주지 않게 간격을 둠
+        private const val CALL_GAP_MILLIS = 400L
+        private val SEOUL = ZoneId.of("Asia/Seoul")
+        private val BASIC_DATE = DateTimeFormatter.BASIC_ISO_DATE
+        // 보고자 개인 이름이 실리므로 픽스처로 저장하지 않음
+        private val PERSONAL_NAME_APIS = setOf("majorstock", "elestock")
+        private val KEY_ACCOUNTS =
+            setOf(
+                "ifrs-full_Revenue",
+                "dart_OperatingIncomeLoss",
+                "ifrs-full_ProfitLoss",
+                "ifrs-full_Equity",
+                "ifrs-full_Liabilities",
+                "ifrs-full_BasicEarningsLossPerShare",
+            )
+        private val MATERIAL_EVENT_APIS =
+            listOf(
+                "piicDecsn" to "유상증자 결정",
+                "fricDecsn" to "무상증자 결정",
+                "pifricDecsn" to "유무상증자 결정",
+                "crDecsn" to "감자 결정",
+                "cvbdIsDecsn" to "전환사채권 발행결정",
+                "bdwtIsDecsn" to "신주인수권부사채권 발행결정",
+                "exbdIsDecsn" to "교환사채권 발행결정",
+                "tsstkAqDecsn" to "자기주식 취득 결정",
+                "tsstkDpDecsn" to "자기주식 처분 결정",
+                "bsnSp" to "영업정지",
+                "ctrcvsBgrq" to "회생절차 개시신청",
+                "dfOcr" to "부도발생",
+                "lwstLg" to "소송 등의 제기",
+                "cmpMgDecsn" to "회사합병 결정",
+                "cmpDvDecsn" to "회사분할 결정",
+                "cashDvdnDecsn" to "현금·현물배당 결정(이름 추정)",
+            )
+    }
+}
