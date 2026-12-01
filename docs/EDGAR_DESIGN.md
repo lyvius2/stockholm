@@ -28,15 +28,15 @@
 
 | 용도 | 요청 | 상태 |
 |---|---|---|
-| 티커 → CIK | `GET https://www.sec.gov/files/company_tickers.json` → `{"0":{"cik_str":320193,"ticker":"AAPL","title":"Apple Inc."},…}`. 일 1회 내려받아 `symbol ↔ cik` 표 갱신 | 형식은 알려진 것, 이번엔 UA 정책으로 403 [확인 필요: 연락처 UA로 재확인] |
+| 티커 → CIK | `GET https://www.sec.gov/files/company_tickers.json` → `{"0":{"cik_str":320193,"ticker":"AAPL","title":"Apple Inc."},…}`. 일 1회 내려받아 `symbol ↔ cik` 표 갱신 | [확인함] 연락처 UA로 200(0.8MB, 10,358개 회사), 연락처가 없으면 403 |
 | 종목별 제출 목록 | `GET https://data.sec.gov/submissions/CIK{10자리}.json` | [확인함] 4장 |
 | 이전 제출(1,000건 초과분) | 위 응답의 `filings.files[].name`(예: `CIK0000320193-submissions-001.json`)을 같은 호스트에서 | [확인함] 파일명만 |
 | 재무 전체 | `GET https://data.sec.gov/api/xbrl/companyfacts/CIK{10자리}.json` | [확인함] 5장 |
 | 재무 한 태그 | `GET https://data.sec.gov/api/xbrl/companyconcept/CIK{10자리}/us-gaap/{Tag}.json` | 알려진 형식, 미실측 |
 | 전 종목 한 분기 값 | `GET https://data.sec.gov/api/xbrl/frames/us-gaap/{Tag}/USD/CY2025Q4.json` → `data[{accn,cik,entityName,loc,start,end,val}]` | [확인함] F5 미국 스크리닝 후보(379개 회사가 한 응답에) |
-| 접수 문서 목록 | `GET https://www.sec.gov/Archives/edgar/data/{cik}/{접수번호 하이픈 제거}/index.json` → `directory.item[{name,type,size,last-modified}]` | 알려진 형식, UA 403 [확인 필요] |
+| 접수 문서 목록 | `GET https://www.sec.gov/Archives/edgar/data/{cik}/{접수번호 하이픈 제거}/index.json` → `directory.item[{name,type,size,last-modified}]` | [확인함] 연락처 UA로 200. 10-K 접수 하나에 항목 108개 |
 | 원문 | `https://www.sec.gov/Archives/edgar/data/{cik}/{접수번호}/{primaryDocument}` (HTML·XML). `primaryDocument`는 제출 목록에 있음 | 동일 |
-| 전체 시장 최신 제출 | `GET https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=8-K&count=100&output=atom` | 보조용, UA 403 [확인 필요: 갱신 지연·중복] |
+| 전체 시장 최신 제출 | `GET https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=8-K&count=100&output=atom` | [확인함] 연락처 UA로 200. 항목마다 서식·회사·접수번호·Item 목록·`updated` 시각이 옴. 갱신 지연·중복은 [확인 필요] |
 
 ## 4. 제출 목록 JSON [확인함 2026-09-24, Apple CIK 320193]
 
@@ -59,7 +59,7 @@
 
 **감시 알고리즘.**
 1. 관심·보유·자동 매수 후보 종목의 CIK 집합을 만든다(F4 종목 마스터 + `symbol ↔ cik`).
-2. 1~2분마다 CIK별 submissions JSON을 받는다(30종목이면 분당 30회, 한도 안). `If-Modified-Since`/`ETag`가 오면 쓴다 [확인 필요].
+2. 1~2분마다 CIK별 submissions JSON을 받는다(30종목이면 분당 30회, 한도 안). 응답에 `ETag`·`Last-Modified`·`Cache-Control`이 없어 조건부 요청은 쓸 수 없다(학습 테스트로 확인). 매번 전체(Apple 기준 0.16MB)를 받는다.
 3. `recent.accessionNumber[]`에서 저장에 없는 것을 새 공시로 등록: `(cik, accessionNumber, form, filingDate, reportDate, acceptanceDateTime, items, primaryDocument, firstSeenAt=now)`.
 4. `form`과 `items`로 분류해 이벤트를 낸다(6장). 원문·RAG 색인은 별도 큐(색인 완료를 기다리지 않는다).
 5. 같은 접수번호는 두 번 등록하지 않는다. 정정(`10-K/A`, `8-K/A`)은 새 접수번호이므로 새 문서로 넣고 원본과 `supersedes`로 연결(같은 `reportDate`·서식).
@@ -128,8 +128,9 @@ F15의 `financial_statement`([`docs/STOCK_INFO_DESIGN.md`](STOCK_INFO_DESIGN.md)
 
 ## 10. 열린 항목
 
-1. `www.sec.gov` 계열(티커 파일, Archives index.json, 원문, Atom 피드)을 연락처 UA로 재확인. 이번 실측은 `data.sec.gov`만 통과했다.
-2. submissions JSON의 `ETag`/`If-Modified-Since` 지원 여부(폴링 비용 절감).
+1. ~~`www.sec.gov` 계열 재확인~~ 학습 테스트(`EdgarLearningTest`)로 확인함: 티커 파일·Archives index.json·원문·Atom 피드 모두 연락처 UA로 200.
+2. ~~submissions JSON의 조건부 요청~~ 지원하지 않음(캐시 헤더 없음). 폴링 비용은 종목 수로 조절할 것.
+6. 학습 테스트에서 함께 확인한 것: `companyfacts`는 Apple 기준 3.9MB(us-gaap 태그 512개)라 감시 주기에 넣지 말고 재무 공시(10-K·10-Q)가 새로 잡혔을 때만 받을 것. 매출 태그는 `Revenues`가 2018년에 끊기고 `RevenueFromContractWithCustomerExcludingAssessedTax`로 이어지므로 태그 대체 순서가 필요함. `frames` 한 분기 응답은 0.19MB에 1,256개 회사. 국민연금 13F 정보표는 파일 이름이 접수마다 다른 숫자(`60568.xml`)이므로 `index.json`에서 `primary_doc.xml`이 아닌 XML을 찾을 것.
 3. ~~배당 기준일·지급일 출처~~ → Massive `/v3/reference/dividends`로 해결(2026-09-25, [`docs/EXTERNAL_APIS.md`](EXTERNAL_APIS.md) 2.9).
 4. `6-K`(ADR)에는 `items`가 없어 분류가 어렵다 — 제목(`primaryDocDescription`) 키워드로 보조할지.
 5. F5 미국 스크리닝에 frames API를 쓸지(한 호출로 전 종목 한 분기 값).
@@ -139,3 +140,4 @@ F15의 `financial_statement`([`docs/STOCK_INFO_DESIGN.md`](STOCK_INFO_DESIGN.md)
 | 날짜 | 변경 |
 |---|---|
 | 2026-09-29 | 티커 → CIK 대응을 `edgar_ticker` 로 분리(한 회사의 여러 티커), `edgar_entity` 에서 티커 열 제거 |
+| 2026-12-02 | 학습 테스트 결과 반영: `www.sec.gov` 계열이 연락처 UA로 통과, 조건부 요청 미지원, companyfacts 크기·매출 태그 대체, 13F 정보표 파일 이름 |

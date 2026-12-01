@@ -1,0 +1,50 @@
+{
+  "taxonomy" : "us-gaap",
+  "tag" : "NetIncomeLoss",
+  "ccp" : "CY2024Q4",
+  "uom" : "USD",
+  "label" : "Net Income (Loss) Attributable to Parent",
+  "description" : "The portion of profit or loss for the period, net of income taxes, which is attributable to the parent.",
+  "pts" : 1256,
+  "data" : [ {
+    "accn" : "0001104659-26-001420",
+    "cik" : 1750,
+    "entityName" : "AAR CORP",
+    "loc" : "US-IL",
+    "start" : "2024-09-01",
+    "end" : "2024-11-30",
+    "val" : -30600000
+  }, {
+    "accn" : "0000002969-26-000008",
+    "cik" : 2969,
+    "entityName" : "AIR PRODUCTS AND CHEMICALS, INC.",
+    "loc" : "US-PA",
+    "start" : "2024-10-01",
+    "end" : "2024-12-31",
+    "val" : 617400000
+  }, {
+    "accn" : "0000003545-26-000012",
+    "cik" : 3545,
+    "entityName" : "ALICO, INC.",
+    "loc" : "US-FL",
+    "start" : "2024-10-01",
+    "end" : "2024-12-31",
+    "val" : -9167000
+  }, {
+    "accn" : "0000004127-26-000049",
+    "cik" : 4127,
+    "entityName" : "Skyworks Solutions, Inc.",
+    "loc" : "US-CA",
+    "start" : "2024-09-28",
+    "end" : "2024-12-27",
+    "val" : 162000000
+  }, {
+    "accn" : "0001193125-26-037685",
+    "cik" : 4457,
+    "entityName" : "U-Haul Holding Company",
+    "loc" : "US-NV",
+    "start" : "2024-10-01",
+    "end" : "2024-12-31",
+    "val" : 67166000
+  } ]
+}
