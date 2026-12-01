@@ -94,7 +94,7 @@ backend/
    │  │  │  └─ out/
    │  │  │     ├─ toss/      TossAuth  TossErrorMapper  dto/  TossOrderClient(Retrofit, 주문 — 유일)  TossMarketClient  TossAccountClient
    │  │  │     │             TossCalendarClient  TossIndexClient  TossRealtimeAdapter(WebSocket)  TossTradingAdapter  TossMarketDataAdapter  TossCredentialVerifier  fallback/
-   │  │  │     ├─ krx/  dart/  edgar/  naver/  rss/  massive/  odcloud/  fred/  ecos/  kftc/  slack/  macos/
+   │  │  │     ├─ krx/  kis/  dart/  edgar/  naver/  rss/  massive/  odcloud/  fred/  ecos/  kftc/  slack/  macos/
    │  │  │     ├─ llm/       OpenAiProvider  AnthropicProvider  DeepSeekProvider  OllamaProvider  ProviderRegistry  OllamaEmbeddingAdapter
    │  │  │     ├─ lucene/    LuceneIndex  NoriAnalyzerConfig  HybridSearcher  IndexStatusTracker
    │  │  │     ├─ mirofish/  MirofishInstaller  MirofishProcess  MirofishAdapter
@@ -236,3 +236,4 @@ protocol/
 | 2026-10-15 | 조회 제한 모드(F19): desktop `features/restricted/{restrictedMode,RestrictedNotice,TossKeyModal}`, `features/setup/tossKind` |
 | 2026-10-17 | 배치 설정: `core/domain/account/LayoutView(Drawer)`, `core/usecase/ChartViewUseCase(LayoutViewSettingUseCase)`, `adapter/in/web/session/LayoutViewController`. desktop `data/store/layoutView`, `layout/Splitter` |
 | 2026-10-17 | 조건주문 탭(F1): desktop `features/order/{ConditionalOrderPanel,ConditionalOrderForm,ConditionalOrderList,conditionalLabels}` |
+| 2026-12-02 | `engine/adapter/out/kis/`(종목 마스터 파일 → 관리종목 지정 현황), `core/domain/market/AdministrativeIssues`, `core/port/AdministrativeIssuePort`, `core/usecase/AdministrativeIssueUseCase`, `engine/application/market/AdministrativeIssueService`, `adapter/in/scheduler/AdministrativeIssueScheduler` |

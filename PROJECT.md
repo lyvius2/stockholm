@@ -134,7 +134,7 @@
 | 대상 | 용도 | 포트 | 비고 |
 |---|---|---|---|
 | 토스증권 OpenAPI | 시세, 주문, 조건주문, 계좌, 랭킹, 종목 경고, 시장 달력, 환율, WebSocket (국내·미국) | `TradingPort`, `MarketDataPort`, `MarketCalendarPort`, `RealtimeFeedPort` | **유일한 주문 경로.** `clientOrderId` 멱등성·WebSocket·애프터마켓 주문 확인됨. **허용 IP 사전 등록, 클라이언트당 토큰 1개** 제약 있음 → 8.1 |
-| 타 증권사 API (신한 등) | 정보 수집 전용 | `MarketDataPort` | 주문 기능 구현 금지 |
+| 타 증권사 API (신한 등) | 정보 수집 전용. 한국투자증권 종목 마스터 파일은 관리종목 지정 현황의 출처 | `MarketDataPort`, `AdministrativeIssuePort` | 주문 기능 구현 금지 |
 | 금융결제원 API | 본인인증, 본인 자산 조회 | `IdentityPort`, `AssetPort` | [확인 필요] 테스트베드 키/운영 키 여부 |
 | DART OpenAPI | 공시 | `DisclosurePort` | 1순위 데이터 소스 |
 | SEC EDGAR 13F-HR (국민연금 CIK 0001608046) · 공공데이터포털 국민연금공단 해외주식 투자정보 | F13 분기 미국 상장분(주식 수·평가액) · 연간 전 지역(평가액·비중·지분율), 갱신 감지 | `PensionHoldingsPort` | 13F 분기 4회 + 연간 1회. 13F는 CUSIP, 연간은 회사명만 → 종목 마스터 매칭. 상세 [`docs/NPS_HOLDINGS_DESIGN.md`](docs/NPS_HOLDINGS_DESIGN.md) |
@@ -292,7 +292,7 @@
 | 동시 보유 자동 매수 종목 | 최대 8개, 국내·해외 각각 | 확정 |
 | **예수금 하한(2차 제한)** | 자동 매수 설정 시 사용자가 하한 금액을 지정. 하한은 **설정 시점 예수금의 50% 이상**이어야 함. 주문 후 예수금이 하한 아래로 내려가는 자동 매수는 거부 | 확정 |
 | 예수금 하한의 시장별 적용 | 국내(원화 예수금)·해외(외화 예수금) 각각 설정 | 확정 2026-09-25 |
-| 제외 필터 | 투자경고·위험·관리종목, 거래정지, 상한가 근접, 저유동성, 신규 상장 직후, 사용자 지정 제외. **값을 모르면 제외**(출처가 없는 관리종목·미국 거래정지, 뜻을 모르는 새 유의사항 종류 — `StockFlags.hasUnknownState`). 관리종목 출처는 KRX 종목기본정보 [확인 필요: 유가증권·코스닥 표현을 학습 테스트로 확정], 확정 전에는 모름 | 확정 |
+| 제외 필터 | 투자경고·위험·관리종목, 거래정지, 상한가 근접, 저유동성, 신규 상장 직후, 사용자 지정 제외. **값을 모르면 제외**(출처가 없는 관리종목·미국 거래정지, 뜻을 모르는 새 유의사항 종류 — `StockFlags.hasUnknownState`). 관리종목 출처는 **한국투자증권 종목 마스터 파일**(유가증권·코스닥 공통, 하루 단위, 인증 없는 공개 파일)이고 KRX 종목기본정보의 코스닥 소속부는 대조용임. 파일을 48시간 넘게 받지 못했거나 파일 모양이 달라졌거나 파일에 없는 종목이면 모름 | 확정 |
 | 급등 매수 진입 조건 | 당일 상승률 상한(이미 많이 오른 종목은 추격하지 않음) | 확정 |
 | 중복 방지 | 주문 직전 토스 API로 미체결·당일 체결 확인 | 확정 |
 
@@ -331,7 +331,7 @@ stockholm/
 │     ├─ engine/                 # @Profile("engine") — 클라이언트 데몬 (바깥)
 │     │  ├─ application/         #   usecase 구현(service): account/ market/ trading/ portfolio/ guardrail/ automation/ research/ debate/ recommend/ report/ learning/ llm/ notify/ sync/
 │     │  ├─ adapter/in/          #   web(controller·dto) ws scheduler
-│     │  ├─ adapter/out/         #   toss(주문은 TossOrderClient 하나뿐) krx dart edgar naver rss massive odcloud fred ecos kftc slack macos llm lucene mirofish keychain persistence(JPA·jOOQ·projection)
+│     │  ├─ adapter/out/         #   toss(주문은 TossOrderClient 하나뿐) krx kis dart edgar naver rss massive odcloud fred ecos kftc slack macos llm lucene mirofish keychain persistence(JPA·jOOQ·projection)
 │     │  └─ config/              #   Retrofit 인터페이스 빈(엔드포인트별), Resilience4j, Semaphore, 조립
 │     ├─ relay/                  # @Profile("relay") — optional 서버, 같은 골격 (application/ adapter/ config/)
 │     ├─ shared/                 # 프로필 없는 공용: config(가상 스레드·Semaphore·OkHttp/Retrofit·Resilience4j·캐시·Jackson·포트 2609), web(로컬 토큰·세션·step-up), protocol(생성물), crypto, time, util
@@ -433,3 +433,5 @@ stockholm/
 | 2026-09-29 | F20: lot 원장 시작과 기초 lot(토스 보유 평균단가, 기초 수량은 보유 − 대기열 체결 순증감), lot 부족 시 보류 후 보유 재대조(사용자 결정) |
 | 2026-09-30 | F1: 조건 주문 탭에 SINGLE 추가·지정가만·가드레일은 등록·수정 순간·발동 주문은 수동 출처 [제안, 승인 전] |
 | 2026-10-01 | F1 조건주문 네 항목 [확정](사용자 승인): SINGLE 추가, 지정가만, 가드레일은 등록·수정 순간, 발동된 주문은 수동 출처 |
+| 2026-11-29 | 10.2 제외 필터: KRX 학습 테스트 결과 — 코스닥 관리종목은 소속부로 확인, 유가증권은 KRX에 표현이 없어 출처 결정 전까지 모름(제외) |
+| 2026-12-02 | 10.2 제외 필터: 관리종목 출처를 한국투자증권 종목 마스터 파일로 확정(사용자 결정). 8장 타 증권사 행·11.1 어댑터 목록에 반영 |

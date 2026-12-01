@@ -4,6 +4,7 @@ import banghak.stock.engine.adapter.out.dart.DartCompanyClient
 import banghak.stock.engine.adapter.out.fred.FredObservationsClient
 import banghak.stock.engine.adapter.out.kftc.KftcAccountClient
 import banghak.stock.engine.adapter.out.kftc.KftcOAuthClient
+import banghak.stock.engine.adapter.out.kis.KisMasterFileClient
 import banghak.stock.engine.adapter.out.krx.KrxDailyTradeClient
 import banghak.stock.engine.adapter.out.llm.AnthropicModelsClient
 import banghak.stock.engine.adapter.out.llm.DeepSeekModelsClient
@@ -58,6 +59,8 @@ class ExternalHttpConfig(
     @Bean fun slackAuthClient(): SlackAuthClient = create(endpoints.slackBaseUrl)
 
     @Bean fun krxDailyTradeClient(): KrxDailyTradeClient = create(endpoints.krxBaseUrl)
+
+    @Bean fun kisMasterFileClient(): KisMasterFileClient = create(endpoints.kisMasterBaseUrl)
 
     @Bean fun kftcOAuthClient(): KftcOAuthClient = create(kftc.baseUrl)
 

@@ -88,6 +88,7 @@ object ExternalApiStubs {
                 "odcloud",
                 "slack",
                 "krx",
+                "kis-master",
             )
             .forEach {
                 registry.add("stockholm.external.$it-base-url", base)

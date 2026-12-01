@@ -179,12 +179,17 @@ API 규격은 바뀐다. 어댑터를 구현할 때는 이 문서가 아니라 *
 
 - 개인 대상 REST·WebSocket API 중 가장 성숙하고 커뮤니티 자료가 많다. 토스 API에 없는 항목을 메우는 용도: 장기 과거 시세, 재무비율, 투자자별 매매동향 상세, 업종 지수, 해외 시세 상세
 - 계좌 개설이 필요하다. 시세만 쓰더라도 약관상 이용 조건을 확인한다
+- **종목 마스터 파일(학습 테스트 `KisMasterLearningTest`로 확인)**: `https://new.real.download.dws.co.kr/common/master/kospi_code.mst.zip`·`kosdaq_code.mst.zip`. 인증 없이 받을 수 있고(HTTP 200, 각 약 0.1MB), 받은 날 18:55 KST에 갱신된 파일이었다(`Last-Modified`). cp949 고정폭, 한 줄에 한 종목. 줄 길이는 유가증권 288바이트(끝 227바이트가 속성)·코스닥 282바이트(끝 221바이트). 유가증권 파일은 주권 외에 ETF·ETN 등도 담아 2580줄(코드 6·7·9자리), 코스닥은 1838줄.
+  - 속성 영역의 자리(0부터): 유가증권 저유동성 16 · 단기과열 32 · 거래정지 60 · 정리매매 61 · **관리종목 62** · 시장경고 63~64 · 경고예고 65 · 불성실공시 66 · 상장일자 105~112. 코스닥 저유동성 16 · 단기과열 27 · 투자주의환기 30 · 거래정지 55 · 정리매매 56 · **관리종목 57** · 시장경고 58~59 · 경고예고 60 · 불성실공시 61 · 상장일자 100~107.
+  - 값: 여부 열은 `Y`/`N`, 시장경고는 `00`/`01`/`02`(뜻은 문서에 없음 [확인 필요]), 단기과열은 `0`~`3`(뜻 [확인 필요]).
+  - **검증**: 코스닥 관리종목 열(`Y` 150종목)을 KRX 소속부 `관리종목(소속부없음)`(145종목, 직전 영업일 기준)과 맞추면 144종목이 겹친다(마스터에만 5, KRX에만 1 — 기준일이 하루 다름). 유가증권은 `Y`가 48종목이며 대조할 다른 출처는 없다.
+  - 걸리는 점: 이용 조건이 문서에 없다(공식 샘플 저장소 README는 마스터 파일을 언급하지 않음) [확인 필요]. 열 배치는 공식 샘플 코드(`stocks_info/kis_kospi_code_mst.py`)가 유일한 근거이고 코스닥 샘플은 폭 목록과 이름 수가 맞지 않아 실측으로 확정했다. 어댑터(`KisAdministrativeIssueAdapter`)는 줄 길이가 한 줄이라도 다르거나 관리종목 자리에 `Y`·`N`이 아닌 값이 있으면 파일 전체를 버리고 모름으로 둔다. 종목코드와 속성만 ASCII로 읽으므로 cp949 문자 집합은 필요 없다.
 
 ### 2.2 신한투자증권 Open API [확인 필요]
 
 프로젝트 개요에 있던 항목. 신한 그룹 포털(https://openapi.shinhan.com)이 있으나, 개인이 증권 시세 API를 쓸 수 있는지, REST인지(과거 "신한 i Indi"는 Windows COM 기반)를 확인해야 한다. macOS에서 쓸 수 없는 방식이면 제외하고 2.1로 대체한다.
 
-### 2.3 KRX Open API [확인함 2026-09-25: 서비스 목록·이용 구조 + 8개 API 엔드포인트·필드(개발 명세서) / 확인 필요: 갱신 시각·한도·전송 방식]
+### 2.3 KRX Open API [확인함 2026-09-25: 서비스 목록·이용 구조 + 8개 API 엔드포인트·필드(개발 명세서) · 전송 방식·값 형식(학습 테스트) / 확인 필요: 갱신 시각·한도]
 
 포트: `MarketDataPort`(보조), `FundamentalsPort`의 산업군 보조. https://openapi.krx.co.kr — **인증키 확보됨(2026-09-25)**. 인증키는 요청 헤더 `AUTH_KEY`로 전달. **API마다 따로 이용 신청**(기간 1·3·6·12개월, 목적 선택)해야 하며, 상세 명세("개발 명세서" 다운로드, 출력값 표, 샘플 URL)는 로그인 + 인증키 발급 계정에서만 보인다. 데이터는 **2010-01-04부터, 일별(전일 확정치)**. 장중·실시간 없음.
 
@@ -199,7 +204,7 @@ API 규격은 바뀐다. 어댑터를 구현할 때는 이 문서가 아니라 *
 | 거시·참고 | 채권지수, 파생상품지수 | F9 (우선순위 낮음) |
 
 - **ETF 구성종목(PDF)은 이 API에 없다.** ETF 일별매매정보는 시세·NAV·순자산까지다. F15 구성종목 탭의 국내 출처는 별도로 정한다(운용사 CSV, KRX 정보데이터시스템 화면은 로그인·약관 제약) [결정 필요].
-- **규격 확인함(2026-09-25, 개발 명세서 8종)**: `https://data-dbg.krx.co.kr/svc/apis/{그룹}/{서비스}` — `sto/stk_bydd_trd`·`sto/ksq_bydd_trd`(일별매매), `sto/stk_isu_base_info`·`sto/ksq_isu_base_info`(종목기본정보: ISIN·단축코드·영문명·상장일·증권구분·주식종류·액면가·상장주식수, **업종 없음**), `etp/etf_bydd_trd`(ETF: NAV·순자산총액·기초지수명·기초지수 종가/대비/등락률), `idx/kospi_dd_trd`·`idx/kosdaq_dd_trd`·`idx/krx_dd_trd`(지수: 계열구분·지수명·OHLC·거래량·거래대금·상장시총). 요청은 `{"basDd":"YYYYMMDD"}` 하나, 값은 전부 문자열이고 결측은 `"-"`. 필드 전체·배치·매핑·오류 처리는 [`docs/KRX_DESIGN.md`](KRX_DESIGN.md). 갱신 시각·한도·전송 방식(JSON POST/GET) [확인 필요]. 명세서 원본은 `docs/external/krx/`(저장소 밖)
+- **규격 확인함(2026-09-25, 개발 명세서 8종)**: `https://data-dbg.krx.co.kr/svc/apis/{그룹}/{서비스}` — `sto/stk_bydd_trd`·`sto/ksq_bydd_trd`(일별매매), `sto/stk_isu_base_info`·`sto/ksq_isu_base_info`(종목기본정보: ISIN·단축코드·영문명·상장일·증권구분·주식종류·액면가·상장주식수, **업종 없음**), `etp/etf_bydd_trd`(ETF: NAV·순자산총액·기초지수명·기초지수 종가/대비/등락률), `idx/kospi_dd_trd`·`idx/kosdaq_dd_trd`·`idx/krx_dd_trd`(지수: 계열구분·지수명·OHLC·거래량·거래대금·상장시총). 요청은 `{"basDd":"YYYYMMDD"}` 하나, 값은 전부 문자열이고 결측은 빈 문자열(학습 테스트로 확인, 명세서의 `"-"`가 아님), 쉼표 없음. 필드 전체·배치·매핑·오류 처리는 [`docs/KRX_DESIGN.md`](KRX_DESIGN.md). 전송은 JSON POST·GET 쿼리 모두 가능(확인함). 갱신 시각·한도 [확인 필요]. 명세서 원본은 `docs/external/krx/`(저장소 밖)
 - 어댑터: 하루 1회 장 마감 후 배치(전 종목 2회 + 지수 3회 + ETF 1회 + 기본정보 주 1회). 호출이 적어 한도 위험은 낮다. 응답의 숫자는 문자열(쉼표 포함 가능)이므로 `BigDecimal` 파싱을 학습 테스트로 고정
 
 ### 2.4 공공데이터포털 — 금융위원회 주식시세·상장종목 정보 [확인 필요: 갱신 지연]
@@ -290,7 +295,7 @@ https://www.data.go.kr (주식시세정보 15094808, KRX상장종목정보 15094
 |---|---|---|
 | Finnhub / Alpha Vantage | 실적 일정, 애널리스트 추정치 | 미국 참조·배당·뉴스는 **Massive(2.9)로 확정**. 실적 캘린더·컨센서스만 남은 후보 |
 | 실적·경제 캘린더 (Finnhub, FMP 등) | "판단을 뒤집을 이벤트" 자동 채우기, 실적 발표일 전후 자동 매수 제한 | 가드레일 입력으로도 유용 |
-| KIND(한국거래소 공시) | 거래정지·관리종목 지정, 시장조치의 1차 출처 | 공식 API 없음. 토스는 거래정지(`koreanMarketDetail`)는 주지만 **관리종목·투자주의는 주지 않음**(규격 확인). 관리종목 출처는 결정 대기(KRX 종목기본정보 코스닥 소속부 "관리종목", DART 공시 감지 후보) |
+| KIND(한국거래소 공시) | 거래정지·관리종목 지정, 시장조치의 1차 출처 | 공식 API 없음. 토스는 거래정지(`koreanMarketDetail`)는 주지만 **관리종목·투자주의는 주지 않음**(규격 확인). 관리종목 출처: 코스닥은 KRX 소속부 `관리종목(소속부없음)`로 확인함(학습 테스트). 유가증권은 KRX 소속부가 비어 있어 **KIS 종목 마스터 파일의 관리종목 열(2.1)이 두 시장의 출처**(사용자 결정), KRX 소속부는 코스닥 대조용 |
 | 네이버 데이터랩 / Google Trends | 종목·테마 검색량 → 개인 투자자 관심도 | 모멘텀 페르소나의 보조 신호. 데이터랩(Search Trend)도 API HUB로 이관 중 — 이관 시점·유료화 [확인 필요] |
 | Reddit Data API | (피드 소스에서 제외) F12는 Reddit 검색 **링크아웃만** | [확정 2026-09-23] Responsible Builder Policy: 개인·비상업도 **사전 승인 필수**(예외 없음, 폼 신청), 승인 후 무료 한도 OAuth 클라이언트당 100회/분, 삭제된 글 동기 삭제 의무·48시간 내 저장 데이터 정리 권고·AI/ML 이용 금지. 원문 보관·RAG 투입이 불가하므로 승인받더라도 **표시 전용(원문 미저장, 캐시 48시간 이내)** 어댑터로만 [보류]. **Devvit 검토(2026-09-24, developers.reddit.com/docs)**: Devvit 앱은 Reddit 서버 안에서 서브레딧 설치 단위로 돌고 키 없이 Reddit API를 읽으며 스케줄러(cron)·Redis(5GB)가 있다. 그러나 (a) 데이터를 우리 데몬으로 보내려면 HTTP Fetch가 필요하고 이는 도메인 허용 목록 심사 + 앱 승인 + 자체 약관·개인정보처리방침이 요건인 "프리미엄 기능"이다(LLM 사용도 같음), (b) Devvit 규칙은 Data API 약관을 그대로 포함하고 삭제 의무가 더 엄격하다(PostDelete·CommentDelete 트리거로 외부 서비스에 보낸 데이터까지 삭제, 30일 안 자동 삭제 권고, 익명화해도 보관 위반), (c) 링크아웃·오프플랫폼 유도 금지. 결론: Devvit는 "Reddit 안에서 도는 앱"의 길이지 Reddit 데이터를 밖으로 가져오는 길이 아니며 제약이 줄지 않는다. **[확정 2026-09-25] StockTwits도 링크아웃만**(공개 API가 Cloudflare 챌린지로 Java에서 불가). 엔터프라이즈 개인 자격은 병행 문의 — 문안: "Hello, I am building a personal, non-commercial desktop application for my family (max 4 users) that shows StockTwits sentiment (bullish/bearish ratio) and recent messages for a handful of U.S. tickers. The public v2 endpoints are now behind a bot challenge, and your documented API requires Basic Auth credentials issued by enterprise-support. Is there an individual / non-commercial tier, and if so what are its rate limits, allowed uses (display only vs. caching), and pricing? Contact: (admin 이메일)". 자격이 생기면 `CommunityPort`에 Basic Auth 어댑터를 추가한다. Reddit 원문을 쓰려면 정식 경로는 Data API 이용 신청(비상업 무료)뿐이고, 승인 후에도 표시 전용이다. Reddit RSS(`/r/{sub}/.rss`)는 피드 리더용이라 프로그램 수집·저장은 Public Content Policy의 스크래핑 금지와 충돌하므로 쓰지 않는다 |
 | StockTwits (공개 비인증 엔드포인트) | F12 미국 종목 심리 피드: 종목별 Bullish/Bearish 심리, 트렌딩 종목, 종목 메시지 스트림 | 포트 `CommunityPort`의 두 번째 구현체 [확정 2026-09-23]. 공식 문서 https://api-docs.stocktwits.com. **IP당 시간당 200회** → 커뮤니티 서랍을 연 종목만 조회, 응답 캐시 TTL 10분, 백그라운드 폴링 없음. 엔드포인트 규격은 공식 MCP 서버 소스(https://github.com/stocktwits/stocktwits-mcp, MIT, Node 18+, stdio)에서 확인한다. **제품에 MCP 서버를 넣지 않는다** — 어댑터가 같은 공개 엔드포인트를 직접 HTTP로 호출한다(Node 런타임·자식 프로세스 관리 회피, 기준 시점 `asOf` 원칙 유지). MCP 서버는 개발 중 데이터 품질 검증(사전 실험)에만 쓴다. 개인 비상업 용도이며 엔터프라이즈 API는 쓰지 않는다. **[확인 2026-09-24, 실측]** (1) `api-docs.stocktwits.com`이 지금 설명하는 것은 **엔터프라이즈 API**(`api-gw-prd.stocktwits.com/api-middleware/external/…`, Basic Auth, 자격은 enterprise-support@stocktwits.com 문의, 셀프 가입·가격·약관 없음)이고 엔드포인트는 뉴스 피드(JSON/RSS)·심리 상세·트렌딩·인기 메시지·스레드·최신 메시지 스트림. (2) 공개 v2 API(`api.stocktwits.com/api/2`)는 문서에서 사라졌지만 살아 있다: `streams/symbol/{SYM}.json`(limit≤30, 커서 `since`/`max`), `streams/trending.json`, `trending/symbols.json`, `streams/user/{user}.json`. `symbols/search.json`은 404. 메시지 필드 `id, body, created_at(UTC), user{…}, source, symbols[], entities{sentiment{basic: Bullish|Bearish}|null, media…}, likes{total}`. 한도 헤더 없음(README상 IP당 200회/시). 숫자 심볼은 내부 id로 해석돼 국내 종목은 못 씀. (3) **Cloudflare 봇 관리가 붙어 있다**: 같은 UA로도 curl·Node https·**Java 21 HttpClient는 `cf-mitigated: challenge` 403**, Node `fetch`(undici)만 통과. TLS 지문으로 거르는 것이라 **우리 Java 데몬은 그대로는 호출 불가**이고, 지문을 흉내 내는 우회는 하지 않는다(약관·안전 규칙). → F12 미국 피드 결정 재검토 필요([`PROJECT.md`](../PROJECT.md) 13장) |
@@ -369,3 +374,6 @@ https://www.data.go.kr (주식시세정보 15094808, KRX상장종목정보 15094
 | 2026-10-06 | 1.2 금융결제원: 오픈뱅킹 v2.0(`oauth/2.0/authorize·token`, `v2.0/user/me`, `v2.0/account/balance/fin_num`)로 어댑터 구현. 호스트·redirect 규칙·필드는 학습 테스트(`KftcLearningTest`)로 확인 전 [확인 필요] |
 | 2026-11-28 | 2.7 네이버: 구현 기준을 NAVER API HUB(호스트·헤더·파라미터·응답·오류·한도, 공식 문서 확인)로 바꿈. 사용자 키가 HUB 발급이라 옛 개발자센터 엔드포인트로는 401 |
 | 2026-10-06 | 1.2: 잔액조회 공식 명세 확인(`GET /v2.0/account/balance/fin_num`, `bank_tran_id`·`fintech_use_num`·`tran_dtime`, 응답 `rsp_code`(A0000)·`balance_amt`·`available_amt`·`account_type`(1 수시입출금·2 예적금·6 수익증권)). 오픈뱅킹은 증권사 참가·카드·보험·대출 조회 API 도 있어 F16 범위는 이용 권한 확인 뒤 결정 |
+| 2026-11-29 | 2.3 KRX: 학습 테스트로 전송 방식·결측 표기(빈 문자열)·쉼표 없음 확인. 관리종목은 코스닥만 소속부로 알 수 있음 |
+| 2026-12-01 | 2.1 KIS: 종목 마스터 파일 실측(주소·형식·열 자리·값), 코스닥 관리종목 열을 KRX와 대조. 유가증권 관리종목 출처로 제안 |
+| 2026-12-02 | 2.1 KIS 마스터 파일을 관리종목 출처로 확정, 어댑터 구현 반영 |

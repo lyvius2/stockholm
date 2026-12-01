@@ -19,6 +19,7 @@ data class ExternalEndpointProperties(
     val odcloudBaseUrl: String = "https://api.odcloud.kr/",
     val slackBaseUrl: String = "https://slack.com/",
     val krxBaseUrl: String = "https://data-dbg.krx.co.kr/",
+    val kisMasterBaseUrl: String = "https://new.real.download.dws.co.kr/",
     val tossBaseUrl: String = "https://openapi.tossinvest.com/",
     val tossWebSocketUrl: String = "wss://openapi-ws.tossinvest.com/ws/v1",
 )

@@ -315,3 +315,23 @@ class RecordingMarketStream : MarketStreamUseCase {
         broadcasts += message
     }
 }
+
+/** 정해 둔 관리종목 지정 현황을 돌려주고, 받지 못하는 상황을 흉내 냄. */
+class ScriptedAdministrativeIssues(private val clock: java.time.Clock) :
+    banghak.stock.core.port.AdministrativeIssuePort {
+    var listed = setOf("005930", "001570")
+    var administrative = setOf("001570")
+    var isUnavailable = false
+    var fetchCount = 0
+
+    override fun fetch(): banghak.stock.core.domain.market.AdministrativeIssues {
+        fetchCount++
+        if (isUnavailable) throw MarketDataUnavailableException("종목 마스터 파일을 받지 못했습니다")
+        return banghak.stock.core.domain.market.AdministrativeIssues(
+            listed,
+            administrative,
+            publishedAt = clock.instant(),
+            fetchedAt = clock.instant(),
+        )
+    }
+}

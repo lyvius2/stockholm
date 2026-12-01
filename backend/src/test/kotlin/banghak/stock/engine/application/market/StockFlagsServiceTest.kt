@@ -6,6 +6,7 @@ import banghak.stock.core.domain.market.Market
 import banghak.stock.core.domain.market.StockWarning
 import banghak.stock.core.domain.market.StockWarningType
 import banghak.stock.core.domain.market.Symbol
+import banghak.stock.core.usecase.LookupAdministrativeIssueUseCase
 import banghak.stock.support.MutableClock
 import banghak.stock.support.fakes.FakeStockCatalog
 import banghak.stock.support.fakes.MemoryStockFlagsCache
@@ -20,7 +21,16 @@ class StockFlagsServiceTest {
     private val clock = MutableClock(Instant.parse("2026-09-29T01:00:00Z"))
     private val catalog = FakeStockCatalog()
     private val cache = MemoryStockFlagsCache()
-    private val service = StockFlagsService(catalog, cache, clock)
+    private val administrative = mutableMapOf<Symbol, Boolean>()
+    private val service =
+        StockFlagsService(
+            catalog,
+            cache,
+            object : LookupAdministrativeIssueUseCase {
+                override fun isAdministrative(symbol: Symbol): Boolean? = administrative[symbol]
+            },
+            clock,
+        )
     private val samsung = Symbol(Market.KR, "005930")
     private val nvidia = Symbol(Market.US, "NVDA")
 
@@ -36,6 +46,24 @@ class StockFlagsServiceTest {
         assertThat(flags.isViDynamic).isTrue()
         assertThat(flags.isTradingHalted).isTrue()
         assertThat(cache.find(samsung)).isEqualTo(flags)
+    }
+
+    @Test
+    @DisplayName("관리종목은 지정 현황에서 채우고, 현황이 모르면 모름으로 남아 모르는 상태로 판정됨")
+    fun fillsAdministrativeFromIssueList() {
+        catalog.krDetails[samsung] =
+            KrTradingDetail(false, false, isKrxSuspended = false, isNxtSuspended = null)
+        assertThat(service.flags(samsung).isAdministrative).isNull()
+        assertThat(service.flags(samsung).hasUnknownState).isTrue()
+
+        clock.advance(Duration.ofSeconds(10))
+        administrative[samsung] = false
+        assertThat(service.flags(samsung).isAdministrative).isFalse()
+        assertThat(service.flags(samsung).hasUnknownState).isFalse()
+
+        clock.advance(Duration.ofSeconds(10))
+        administrative[samsung] = true
+        assertThat(service.flags(samsung).isAdministrative).isTrue()
     }
 
     @Test
