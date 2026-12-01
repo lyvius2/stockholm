@@ -1,0 +1,20 @@
+[ {
+  "close" : "2026-12-24T18:00:00.000Z",
+  "date" : "2026-12-24",
+  "exchange" : "NYSE",
+  "name" : "Christmas",
+  "open" : "2026-12-24T14:30:00.000Z",
+  "status" : "early-close"
+}, {
+  "close" : "2026-12-24T18:00:00.000Z",
+  "date" : "2026-12-24",
+  "exchange" : "NASDAQ",
+  "name" : "Christmas",
+  "open" : "2026-12-24T14:30:00.000Z",
+  "status" : "early-close"
+}, {
+  "date" : "2026-12-25",
+  "exchange" : "NYSE",
+  "name" : "Christmas",
+  "status" : "closed"
+} ]

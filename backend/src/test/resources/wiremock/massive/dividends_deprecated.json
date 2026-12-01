@@ -1,0 +1,37 @@
+{
+  "results" : [ {
+    "cash_amount" : 0.27,
+    "currency" : "USD",
+    "declaration_date" : "2026-11-02",
+    "dividend_type" : "CD",
+    "ex_dividend_date" : "2026-11-12",
+    "frequency" : 4,
+    "id" : "Efc26ecd4b3dcd7215ea595f126f9194832a57cb2e42487777b7527211617842c",
+    "pay_date" : "2026-11-16",
+    "record_date" : "2026-11-12",
+    "ticker" : "AAPL"
+  }, {
+    "cash_amount" : 0.27,
+    "currency" : "USD",
+    "declaration_date" : "2026-07-30",
+    "dividend_type" : "CD",
+    "ex_dividend_date" : "2026-08-10",
+    "frequency" : 4,
+    "id" : "E1e778b36bcedb4d1589a970be52c16294ad4bc89c8627d56a3b970f6cf2a6e10",
+    "pay_date" : "2026-08-13",
+    "record_date" : "2026-08-10",
+    "ticker" : "AAPL"
+  }, {
+    "cash_amount" : 0.27,
+    "currency" : "USD",
+    "declaration_date" : "2026-04-30",
+    "dividend_type" : "CD",
+    "ex_dividend_date" : "2026-05-11",
+    "frequency" : 4,
+    "id" : "E9fd05fa01d55de07885332c97a263e93ac4bf03c742faef9b4f18544b34e928f",
+    "pay_date" : "2026-05-14",
+    "record_date" : "2026-05-11",
+    "ticker" : "AAPL"
+  } ],
+  "status" : "OK"
+}

@@ -241,6 +241,7 @@ https://www.data.go.kr (주식시세정보 15094808, KRX상장종목정보 15094
 - **네이버 검색 API(뉴스·블로그·카페)** [확정 2026-09-23, 사용자 결정]: RSS에 더하는 **추가 소스**로, 이미 발급된 키로 사용한다. 개인 단독 사용 프로그램이라는 판단. 제목·요약(`description`)·링크·`pubDate`를 받아 국내 종목 뉴스 목록과 토론 근거로 쓴다. **약관 위험은 기록해 둔다**: 2026-09-07 시행 약관은 검색 결과의 AI 입력·학습·평가 이용, 저장·캐싱, 제3자 제공을 금지한다. 따라서 (a) 네이버 어댑터는 `NewsPort` 구현체 중 하나일 뿐이고 RSS 어댑터를 항상 함께 두어 **키가 막히거나 약관 판단이 바뀌면 설정만으로 뺄 수 있게** 한다, (b) 네이버 출처 문서는 RAG 코퍼스에 `source=naver` 태그를 달아 **한 번에 삭제·재색인 가능**하게 한다, (c) **구현은 NAVER API HUB(네이버 클라우드) 기준이다**: `GET https://naverapihub.apigw.ntruss.com/search/v1/news|blog|cafearticle`, 헤더 `X-NCP-APIGW-API-KEY-ID`(Client ID)·`X-NCP-APIGW-API-KEY`(Client Secret), 쿼리 `query·display(1~100)·start(1~1000)·sort(sim|date)`, 응답 `lastBuildDate·total·start·display·items`(뉴스 항목 `title·originallink·link·description·pubDate`), 일 25,000회. 틀린 키와 애플리케이션에 검색 API 권한이 없는 경우 모두 게이트웨이 401(`{"error":{"errorCode":"200","message":"Authentication Failed"}}`). 옛 개발자센터(`openapi.naver.com`, `X-Naver-Client-*`) 키는 HUB 에서 쓸 수 없고 개발자센터 검색 API 는 종료 예정(기존 키 유예 2027-06-30). 출처 https://api.ncloud-docs.com/docs/naver-api-hub-search-news , https://api.ncloud-docs.com/docs/naver-api-hub-overview . 블로그·카페 검색은 국내 종목의 개인 투자자 글을 잡는 보조 소스로 같은 조건에서 쓴다
 - **국내 뉴스의 1차 소스는 RSS**: 언론사 공식 RSS(경제지·통신사)와 Google News RSS(한국어, 종목명 검색 피드). 제목·링크·발행 시각은 저장하고, 본문은 각 사이트 robots.txt·약관이 허용하는 범위에서만 수집·색인한다. 빅카인즈(한국언론진흥재단) 뉴스 API는 비상업 이용 조건 확인 후 후보 [확인 필요]
 - 언론사·Google News RSS: 키 불필요. 발행 시각 확보가 쉽다
+- **학습 테스트(`NewsFeedLearningTest`)로 확인한 것**: 네이버 뉴스 검색은 200(항목 `title·originallink·link·description·pubDate`, `pubDate`는 RFC 1123 `+0900`, 제목에 `<b>` 강조 태그와 HTML 엔티티가 섞여 옴 → 표시 전에 벗길 것). **블로그·카페 검색은 401 "요청한 API는 이 Application에서 활성화되어 있지 않습니다"** — 지금 등록된 애플리케이션에는 뉴스만 켜져 있어 콘솔에서 두 API를 켜야 쓸 수 있다. RSS는 네 피드 모두 200: Google News 종목명 검색(항목 104, `title·link·guid·pubDate·description·source`, GMT), 연합뉴스 경제 `https://www.yna.co.kr/rss/economy.xml`(120), 한국경제 증권 `https://www.hankyung.com/feed/finance`(50, 요약 없음), 매일경제 증권 `https://www.mk.co.kr/rss/50200011/`(50). `pubDate` 표기가 피드마다 달라(`+0900`·`+09:00`·`GMT`, 날짜 한 자리 `1 Dec`) 해석기를 너그럽게 둘 것
 - 본문 수집은 각 사이트의 robots.txt와 약관을 따른다. RAG에는 요약과 링크·발행 시각을 저장하고, 본문 전문 저장은 허용된 소스에 한한다
 
 ### 2.8 국민연금 해외주식 보유 — SEC EDGAR 13F-HR + 공공데이터포털 [확인함 2026-09-24]
@@ -255,13 +256,14 @@ https://www.data.go.kr (주식시세정보 15094808, KRX상장종목정보 15094
 - 한계: 미국 상장분(ADR 포함) 롱 포지션만, 지분율 없음(company facts의 발행주식수로 계산), 45일 지연, 정정(/A) 재수집 필요
 - CUSIP → `Symbol`: 토스 미국 종목 마스터가 ISIN을 주면 ISIN 3~11자리가 CUSIP [확인 필요]. 없으면 OpenFIGI(무료, 키 선택)를 후보로
 
-**(b) 공공데이터포털 — 국민연금공단 해외주식 투자정보 — 연간, 전 지역** [확인함: 엔드포인트·컬럼·갱신 주기 / 확인 필요: perPage 상한·일일 한도·헤더 접두]
+**(b) 공공데이터포털 — 국민연금공단 해외주식 투자정보 — 연간, 전 지역** [확인함: 엔드포인트·컬럼·갱신 주기·perPage·헤더 접두(학습 테스트) / 확인 필요: 일일 한도]
  Swagger `https://infuser.odcloud.kr/oas/docs?namespace=3070517/v1`, 데이터셋 `https://www.data.go.kr/data/3070517/fileData.do`. 무료, 이용허락 제한 없음, 키 확보됨(공유 키, admin).
 
 - 파일데이터 API라 **연도마다 엔드포인트(uddi)가 따로** 있다(2017년 말~2024년 말, 8개). `GET https://api.odcloud.kr/api/3070517/v1/uddi:…?page=&perPage=&returnType=JSON`. 인증은 `serviceKey` 쿼리 또는 `Authorization` 헤더. **Swagger 문서는 키 없이 읽히므로** 새 연도 데이터셋의 등장을 키 없이 감지할 수 있다
 - 컬럼: 번호 · 종목명(영문 회사명, **티커·ISIN 없음**) · 평가액(억원) · 자산군 내 비중(%) · 지분율(%). **컬럼명과 타입이 연도마다 조금씩 다르다**(`평가액(억원)`/`평가액(억 원)`, `비중`/`비중(%)`/`비중(퍼센트)`, string/integer) → 어댑터가 정규화하고 연도별 학습 테스트로 고정
 - 갱신 **연 1회**(연말 기준, 다음 해 가을~겨울 등록. 2024년 말 파일은 2025-12-10 등록, 차기 예정 2026-09-30). 10억원 미만 종목 제외, 2024년 말 3,259행
 - 용도: F13 모달, 토론 개요 "국민연금 보유" 행, 토론 수치 스냅샷(제안). **자동 주문 트리거 아님.** 한 번 확인에 호출 5회 안팎(카탈로그 1 + 최신 데이터셋 페이지 3~4), 하루 1회 + 기동 시 + 수동
+- **학습 테스트(`OdcloudLearningTest`)로 확인한 것**: Swagger는 키 없이 읽히고 데이터셋이 **9개**(2017년 말 ~ **2025년 말 `…_20251231`**, 3,470행)다. `perPage=10000`으로 한 번에 전부 받아진다(쪽 나눔 불필요). 헤더 인증은 `Authorization: Infuser {키}`만 되고 접두가 없으면 401. 열 이름은 세 가지로 갈린다 — 2017·2018년 `자산군 내 비중`·`지분율(%)`·`평가액(억원)`, 2019·2020년 `자산군 내 비중(%)`, 2021년부터 `자산군 내 비중(퍼센트)`·`지분율(퍼센트)`·`평가액(억 원)`. 타입도 섞인다(`번호`는 문자열/숫자, `평가액`은 2021~2024년 숫자·그 밖은 문자열). 2022·2023·2024년 데이터셋의 행 수가 모두 3,259로 같아 내용이 실제로 다른지 적재 때 해시로 확인할 것. 픽스처 9건 `wiremock/odcloud/`
 - 뺀 것: 기금운용본부 월간 운용현황(자산군 합계만, 종목별 없음, API 없음). 상세 [`docs/NPS_HOLDINGS_DESIGN.md`](NPS_HOLDINGS_DESIGN.md)
 
 ### 2.9 Massive (구 Polygon.io) — 미국 종목 참조·배당 캘린더·뉴스·공매도 [확인함 2026-09-25: 무료 등급 범위·엔드포인트·필드 / 확인 필요: 약관의 저장·표시 조건]
@@ -273,7 +275,7 @@ https://www.data.go.kr (주식시세정보 15094808, KRX상장종목정보 15094
 
 | 엔드포인트 | 우리 용도 |
 |---|---|
-| `GET /v3/reference/dividends?ticker=` — `cash_amount, currency, declaration_date, ex_dividend_date, record_date, pay_date, frequency(0·1·2·4·12), distribution_type` | **F15 배당 탭(미국)의 유일한 결손이던 배당락일·기준일·지급일·주기** → 해결. EDGAR company facts는 선언액 검증용 |
+| `GET /stocks/v1/dividends?ticker=`(옛 경로 `/v3/reference/dividends`) — `cash_amount, currency, declaration_date, ex_dividend_date, record_date, pay_date, frequency(0·1·2·4·12), distribution_type` | **F15 배당 탭(미국)의 유일한 결손이던 배당락일·기준일·지급일·주기** → 해결. EDGAR company facts는 선언액 검증용 |
 | `GET /v3/reference/tickers/{ticker}` — `name, cik, composite_figi, sic_code, sic_description, market_cap, share_class_shares_outstanding, weighted_shares_outstanding, list_date, primary_exchange, description, homepage_url, branding` | 미국 종목 마스터 보완, **SIC 업종 → F15 산업군(미국)**, CIK 매핑(EDGAR 티커 파일이 막힐 때 대안), 상장일(신규 상장 필터), 발행주식수(13F 지분율 계산) |
 | 관련 종목(`related companies`, 개요 페이지에 존재, 경로 [확인 필요]) | F15 관련 종목 탭(미국)·F6 동종 종목 후보 |
 | `GET /v2/reference/news?ticker=&published_utc.gte=` — `title, description, article_url, publisher, published_utc, tickers, keywords, insights(종목별 sentiment·reasoning)` | **미국 `NewsPort` 구현체**(RSS 보완). `publishedAt` 확보, RAG `NEWS` 문서. 본문 전문은 없고 요약·링크뿐 |
@@ -284,6 +286,7 @@ https://www.data.go.kr (주식시세정보 15094808, KRX상장종목정보 15094
 | SEC 13F holdings, 8-K 항목 파싱, 10-K 절 추출, Form 3/4 | EDGAR 직접 파싱의 편의 대체 후보 [보류]. 원천은 EDGAR |
 | 기술 지표(SMA·EMA·MACD·RSI) | 안 씀(지표는 데몬이 계산) |
 
+- **학습 테스트(`MassiveLearningTest`)로 확인한 것**: 위 표의 엔드포인트가 무료 등급에서 모두 200. **배당·분할 경로가 바뀌었다** — 지금 문서의 경로는 `GET /stocks/v1/dividends`(필드에 `distribution_type`·`split_adjusted_cash_amount` 추가)와 `GET /stocks/v1/splits`이고, 옛 `/v3/reference/dividends`도 아직 답하지만 문서에 "Deprecated"로 표시돼 있다. 그 밖의 경로: 관련 종목 `GET /v1/related-companies/{ticker}`(결과는 `ticker`뿐), 공매도 잔고 `GET /stocks/v1/short-interest`, 공매도 거래량 `GET /stocks/v1/short-volume`, 유동 주식 `GET /stocks/vX/float`, 장 상태 `GET /v1/marketstatus/now`, 휴장일 `GET /v1/marketstatus/upcoming`(최상위가 배열), IPO `GET /vX/reference/ipos`. **한도를 넘기면 HTTP 429**(본문 `status: ERROR`, `Retry-After` 없음)이고 여섯 번째 호출부터 막혔다. 정상 응답의 `x-ratelimit-*` 헤더는 분당 한도를 반영하지 않으므로(`limit=50000`) 믿지 말고 우리 쪽 토큰 버킷으로 지킬 것. 픽스처 10건 `wiremock/massive/`(뉴스는 재배포 조건 확인 전이라 저장하지 않음)
 - **분당 5회**가 설계 제약이다: 관심·보유 30종목 기준 배당·개요 갱신은 하루 1회 배치(약 60회 = 12분), 뉴스는 시간당 종목별 1회(30회/시간). 어댑터에 분당 5회 토큰 버킷 + 429 백오프.
 - 약관: 개인 요금제는 "Individual use only"(우리 조건과 맞음). 뉴스 항목의 저장·표시 조건(요약·링크만 저장할지)과 데이터 재배포 금지 범위 [확인 필요].
 
@@ -377,3 +380,4 @@ https://www.data.go.kr (주식시세정보 15094808, KRX상장종목정보 15094
 | 2026-11-29 | 2.3 KRX: 학습 테스트로 전송 방식·결측 표기(빈 문자열)·쉼표 없음 확인. 관리종목은 코스닥만 소속부로 알 수 있음 |
 | 2026-12-01 | 2.1 KIS: 종목 마스터 파일 실측(주소·형식·열 자리·값), 코스닥 관리종목 열을 KRX와 대조. 유가증권 관리종목 출처로 제안 |
 | 2026-12-02 | 2.1 KIS 마스터 파일을 관리종목 출처로 확정, 어댑터 구현 반영 |
+| 2026-12-02 | 학습 테스트 결과 반영: 2.7 네이버(블로그·카페 미활성 401)·RSS 네 피드, 2.8 공공데이터포털(데이터셋 9개·perPage·Infuser 접두·연도별 열 이름), 2.9 Massive(배당·분할 새 경로, 429 동작) |

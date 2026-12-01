@@ -1,0 +1,9 @@
+{
+  "status" : "OK",
+  "results" : [ {
+    "ticker" : "AAPL",
+    "free_float" : 14585423492,
+    "effective_date" : "2026-10-17",
+    "free_float_percent" : 99.9
+  } ]
+}

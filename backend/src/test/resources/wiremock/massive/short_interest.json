@@ -1,0 +1,22 @@
+{
+  "status" : "OK",
+  "results" : [ {
+    "settlement_date" : "2017-12-29",
+    "ticker" : "AAPL",
+    "short_interest" : 45746430,
+    "avg_daily_volume" : 23901107,
+    "days_to_cover" : 1.91
+  }, {
+    "settlement_date" : "2018-01-12",
+    "ticker" : "AAPL",
+    "short_interest" : 46689117,
+    "avg_daily_volume" : 23486064,
+    "days_to_cover" : 1.99
+  }, {
+    "settlement_date" : "2018-01-31",
+    "ticker" : "AAPL",
+    "short_interest" : 42078657,
+    "avg_daily_volume" : 37364817,
+    "days_to_cover" : 1.13
+  } ]
+}

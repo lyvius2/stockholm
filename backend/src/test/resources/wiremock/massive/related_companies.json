@@ -1,0 +1,11 @@
+{
+  "results" : [ {
+    "ticker" : "MSFT"
+  }, {
+    "ticker" : "GOOGL"
+  }, {
+    "ticker" : "AMZN"
+  } ],
+  "status" : "OK",
+  "ticker" : "AAPL"
+}

@@ -45,8 +45,8 @@ Swagger: `https://infuser.odcloud.kr/oas/docs?namespace=3070517/v1` (Swagger 2.0
 | `uddi:dce2f590-…` | 해외주식 투자정보_20241231 | 2024-12-31 (등록·수정 2025-12-10) |
 
 - **갱신 주기 연간, 차기 갱신 예정 2026-09-30**, 이용허락 제한 없음(무료). 원화 10억원 미만 종목은 제외. 2024년 말 파일은 3,259행.
-- 파라미터: `page`(기본 1), `perPage`(기본 10, **상한은 문서에 없음** [확인 필요]), `returnType`(JSON/XML). 필터(`cond[...]`)는 이 네임스페이스 문서에 없다.
-- 인증: `serviceKey` 쿼리 또는 `Authorization` 헤더(`Infuser ` 접두 여부 [확인 필요]). **Swagger 문서 자체는 키 없이 읽힌다** — 새 연도 엔드포인트가 생겼는지는 키 없이도 알 수 있다.
+- 파라미터: `page`(기본 1), `perPage`(기본 10, `10000`으로 한 데이터셋 전부가 한 번에 받아짐 — 학습 테스트로 확인), `returnType`(JSON/XML). 필터(`cond[...]`)는 이 네임스페이스 문서에 없다.
+- 인증: `serviceKey` 쿼리 또는 `Authorization` 헤더(`Infuser ` 접두 필수, 없으면 401 — 학습 테스트로 확인). **Swagger 문서 자체는 키 없이 읽힌다** — 새 연도 엔드포인트가 생겼는지는 키 없이도 알 수 있다.
 - 응답: `{ page, perPage, totalCount, currentCount, matchCount, data: [...] }`.
 - **컬럼명이 연도마다 다르다.** 어댑터가 정규화해야 한다.
 
@@ -225,3 +225,9 @@ public sealed interface PensionHoldingsChange permits NewFiling, Amended, NewDat
 | KRX 투자자별 매매동향 "연기금등" | 국내 종목별 일간 순매수(연기금 합산) | 일간 | KRX Open API 승인 절차([`docs/EXTERNAL_APIS.md`](EXTERNAL_APIS.md) 2.3) 또는 토스 수급 API | F13 범위 밖. F12 수급 카드 후보 |
 
 두 채택 출처 모두 **별도 계약이나 승인 절차가 새로 필요하지 않다.** 공공데이터포털 키는 이미 있고, EDGAR는 설정에 연락처 이메일을 넣는 것으로 끝난다.
+
+## Changes
+
+| 날짜 | 변경 |
+|---|---|
+| 2026-12-02 | 학습 테스트 결과: perPage 10000 가능, 헤더 인증은 Infuser 접두 필수, 데이터셋 9개(2025년 말 추가), 13F 정보표 파일 이름은 접수마다 다름 |

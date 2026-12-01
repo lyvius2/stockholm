@@ -1,0 +1,28 @@
+{
+  "afterHours" : false,
+  "currencies" : {
+    "crypto" : "open",
+    "fx" : "open"
+  },
+  "earlyHours" : false,
+  "exchanges" : {
+    "nasdaq" : "open",
+    "nyse" : "open",
+    "otc" : "open"
+  },
+  "indicesGroups" : {
+    "s_and_p" : "open",
+    "societe_generale" : "open",
+    "msci" : "open",
+    "ftse_russell" : "open",
+    "mstar" : "open",
+    "mstarc" : "open",
+    "cccy" : "open",
+    "cgi" : "open",
+    "nasdaq" : "open",
+    "dow_jones" : "open"
+  },
+  "market" : "open",
+  "overnight" : false,
+  "serverTime" : "2026-12-01T10:33:12-05:00"
+}

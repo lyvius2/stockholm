@@ -1,0 +1,43 @@
+{
+  "status" : "OK",
+  "results" : [ {
+    "id" : "E010840de0c264bcfa41450d0370c1556954564f3af2238c2396fd9770160c645",
+    "ticker" : "AAPL",
+    "record_date" : "2022-11-07",
+    "pay_date" : "2022-11-10",
+    "declaration_date" : "2022-10-27",
+    "ex_dividend_date" : "2022-11-04",
+    "frequency" : 4,
+    "cash_amount" : 0.23,
+    "currency" : "USD",
+    "distribution_type" : "recurring",
+    "historical_adjustment_factor" : 0.980092,
+    "split_adjusted_cash_amount" : 0.23
+  }, {
+    "id" : "E02164e6e37d6cd92baf3031d438e9a43b9108f829b392a3b64b2435ca5b80538",
+    "ticker" : "AAPL",
+    "record_date" : "2013-02-11",
+    "pay_date" : "2013-02-14",
+    "declaration_date" : "2013-01-23",
+    "ex_dividend_date" : "2013-02-07",
+    "frequency" : 0,
+    "cash_amount" : 2.65,
+    "currency" : "USD",
+    "distribution_type" : "unknown",
+    "historical_adjustment_factor" : 0.844265,
+    "split_adjusted_cash_amount" : 0.094643
+  }, {
+    "id" : "E0494c9e353326e1d0b32885e2d0c940c61c103d8abcef8645c1aebfb6b773294",
+    "ticker" : "AAPL",
+    "record_date" : "2016-08-08",
+    "pay_date" : "2016-08-11",
+    "declaration_date" : "2016-07-26",
+    "ex_dividend_date" : "2016-08-04",
+    "frequency" : 4,
+    "cash_amount" : 0.57,
+    "currency" : "USD",
+    "distribution_type" : "recurring",
+    "historical_adjustment_factor" : 0.909123,
+    "split_adjusted_cash_amount" : 0.1425
+  } ]
+}
