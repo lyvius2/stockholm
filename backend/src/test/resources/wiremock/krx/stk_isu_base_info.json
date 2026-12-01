@@ -1,0 +1,68 @@
+{
+  "OutBlock_1" : [ {
+    "ISU_CD" : "KR7095570008",
+    "ISU_SRT_CD" : "095570",
+    "ISU_NM" : "AJ네트웍스보통주",
+    "ISU_ABBRV" : "AJ네트웍스",
+    "ISU_ENG_NM" : "AJ Networks Co.,Ltd.",
+    "LIST_DD" : "20150821",
+    "MKT_TP_NM" : "KOSPI",
+    "SECUGRP_NM" : "주권",
+    "SECT_TP_NM" : "",
+    "KIND_STKCERT_TP_NM" : "보통주",
+    "PARVAL" : "1000",
+    "LIST_SHRS" : "45252759"
+  }, {
+    "ISU_CD" : "KR7006840003",
+    "ISU_SRT_CD" : "006840",
+    "ISU_NM" : "AK홀딩스보통주",
+    "ISU_ABBRV" : "AK홀딩스",
+    "ISU_ENG_NM" : "AK Holdings, Inc.",
+    "LIST_DD" : "19990811",
+    "MKT_TP_NM" : "KOSPI",
+    "SECUGRP_NM" : "주권",
+    "SECT_TP_NM" : "",
+    "KIND_STKCERT_TP_NM" : "보통주",
+    "PARVAL" : "5000",
+    "LIST_SHRS" : "13247561"
+  }, {
+    "ISU_CD" : "KR7282330000",
+    "ISU_SRT_CD" : "282330",
+    "ISU_NM" : "BGF리테일보통주",
+    "ISU_ABBRV" : "BGF리테일",
+    "ISU_ENG_NM" : "BGF Retail",
+    "LIST_DD" : "20171208",
+    "MKT_TP_NM" : "KOSPI",
+    "SECUGRP_NM" : "주권",
+    "SECT_TP_NM" : "",
+    "KIND_STKCERT_TP_NM" : "보통주",
+    "PARVAL" : "1000",
+    "LIST_SHRS" : "17283906"
+  }, {
+    "ISU_CD" : "KR7027410000",
+    "ISU_SRT_CD" : "027410",
+    "ISU_NM" : "BGF보통주",
+    "ISU_ABBRV" : "BGF",
+    "ISU_ENG_NM" : "BGF",
+    "LIST_DD" : "20140519",
+    "MKT_TP_NM" : "KOSPI",
+    "SECUGRP_NM" : "주권",
+    "SECT_TP_NM" : "",
+    "KIND_STKCERT_TP_NM" : "보통주",
+    "PARVAL" : "1000",
+    "LIST_SHRS" : "95716791"
+  }, {
+    "ISU_CD" : "KR7138930003",
+    "ISU_SRT_CD" : "138930",
+    "ISU_NM" : "BNK금융지주보통주",
+    "ISU_ABBRV" : "BNK금융지주",
+    "ISU_ENG_NM" : "BNK Financial Group Inc.",
+    "LIST_DD" : "20110330",
+    "MKT_TP_NM" : "KOSPI",
+    "SECUGRP_NM" : "주권",
+    "SECT_TP_NM" : "",
+    "KIND_STKCERT_TP_NM" : "보통주",
+    "PARVAL" : "5000",
+    "LIST_SHRS" : "320436727"
+  } ]
+}

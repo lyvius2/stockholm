@@ -1,0 +1,68 @@
+{
+  "OutBlock_1" : [ {
+    "BAS_DD" : "20250102",
+    "IDX_CLSS" : "KOSDAQ",
+    "IDX_NM" : "코스닥 (외국주포함)",
+    "CLSPRC_IDX" : "",
+    "CMPPREVDD_IDX" : "",
+    "FLUC_RT" : "",
+    "OPNPRC_IDX" : "",
+    "HGPRC_IDX" : "",
+    "LWPRC_IDX" : "",
+    "ACC_TRDVOL" : "741587124",
+    "ACC_TRDVAL" : "5912360145938",
+    "MKTCAP" : "344423635810547"
+  }, {
+    "BAS_DD" : "20250102",
+    "IDX_CLSS" : "KOSDAQ",
+    "IDX_NM" : "코스닥",
+    "CLSPRC_IDX" : "686.63",
+    "CMPPREVDD_IDX" : "8.44",
+    "FLUC_RT" : "1.24",
+    "OPNPRC_IDX" : "678.98",
+    "HGPRC_IDX" : "687.25",
+    "LWPRC_IDX" : "675.96",
+    "ACC_TRDVOL" : "689240166",
+    "ACC_TRDVAL" : "5902848924843",
+    "MKTCAP" : "340828537296936"
+  }, {
+    "BAS_DD" : "20250102",
+    "IDX_CLSS" : "KOSDAQ",
+    "IDX_NM" : "코스닥 150",
+    "CLSPRC_IDX" : "1129.80",
+    "CMPPREVDD_IDX" : "0.00",
+    "FLUC_RT" : "0.00",
+    "OPNPRC_IDX" : "1128.07",
+    "HGPRC_IDX" : "1141.74",
+    "LWPRC_IDX" : "1120.60",
+    "ACC_TRDVOL" : "46143098",
+    "ACC_TRDVAL" : "1819166190340",
+    "MKTCAP" : "176405776227895"
+  }, {
+    "BAS_DD" : "20250102",
+    "IDX_CLSS" : "KOSDAQ",
+    "IDX_NM" : "코스닥 글로벌",
+    "CLSPRC_IDX" : "1280.57",
+    "CMPPREVDD_IDX" : "-19.07",
+    "FLUC_RT" : "-1.47",
+    "OPNPRC_IDX" : "1295.39",
+    "HGPRC_IDX" : "1300.42",
+    "LWPRC_IDX" : "1273.68",
+    "ACC_TRDVOL" : "8102921",
+    "ACC_TRDVAL" : "584421813410",
+    "MKTCAP" : "76154797431240"
+  }, {
+    "BAS_DD" : "20250102",
+    "IDX_CLSS" : "KOSDAQ",
+    "IDX_NM" : "코스닥 150 정보기술",
+    "CLSPRC_IDX" : "580.51",
+    "CMPPREVDD_IDX" : "11.16",
+    "FLUC_RT" : "1.96",
+    "OPNPRC_IDX" : "566.45",
+    "HGPRC_IDX" : "581.41",
+    "LWPRC_IDX" : "562.30",
+    "ACC_TRDVOL" : "15105343",
+    "ACC_TRDVAL" : "352595345585",
+    "MKTCAP" : "40369468562565"
+  } ]
+}

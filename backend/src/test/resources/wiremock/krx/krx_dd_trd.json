@@ -1,0 +1,68 @@
+{
+  "OutBlock_1" : [ {
+    "BAS_DD" : "20250102",
+    "IDX_CLSS" : "KRX",
+    "IDX_NM" : "코리아 밸류업 지수",
+    "CLSPRC_IDX" : "952.10",
+    "CMPPREVDD_IDX" : "3.20",
+    "FLUC_RT" : "0.34",
+    "OPNPRC_IDX" : "948.13",
+    "HGPRC_IDX" : "956.35",
+    "LWPRC_IDX" : "945.26",
+    "ACC_TRDVOL" : "45599198",
+    "ACC_TRDVAL" : "3198269755916",
+    "MKTCAP" : "1000913479486690"
+  }, {
+    "BAS_DD" : "20250102",
+    "IDX_CLSS" : "KRX",
+    "IDX_NM" : "KRX TMI",
+    "CLSPRC_IDX" : "1453.64",
+    "CMPPREVDD_IDX" : "2.49",
+    "FLUC_RT" : "0.17",
+    "OPNPRC_IDX" : "",
+    "HGPRC_IDX" : "",
+    "LWPRC_IDX" : "",
+    "ACC_TRDVOL" : "",
+    "ACC_TRDVAL" : "",
+    "MKTCAP" : ""
+  }, {
+    "BAS_DD" : "20250102",
+    "IDX_CLSS" : "KRX",
+    "IDX_NM" : "KRX 300",
+    "CLSPRC_IDX" : "1467.98",
+    "CMPPREVDD_IDX" : "-0.48",
+    "FLUC_RT" : "-0.03",
+    "OPNPRC_IDX" : "1467.62",
+    "HGPRC_IDX" : "1474.71",
+    "LWPRC_IDX" : "1459.38",
+    "ACC_TRDVOL" : "122722653",
+    "ACC_TRDVAL" : "7213029252153",
+    "MKTCAP" : "1894291559985810"
+  }, {
+    "BAS_DD" : "20250102",
+    "IDX_CLSS" : "KRX",
+    "IDX_NM" : "KRX 중대형 TMI",
+    "CLSPRC_IDX" : "1431.49",
+    "CMPPREVDD_IDX" : "0.95",
+    "FLUC_RT" : "0.07",
+    "OPNPRC_IDX" : "",
+    "HGPRC_IDX" : "",
+    "LWPRC_IDX" : "",
+    "ACC_TRDVOL" : "",
+    "ACC_TRDVAL" : "",
+    "MKTCAP" : ""
+  }, {
+    "BAS_DD" : "20250102",
+    "IDX_CLSS" : "KRX",
+    "IDX_NM" : "KRX 중형 TMI",
+    "CLSPRC_IDX" : "1184.47",
+    "CMPPREVDD_IDX" : "13.42",
+    "FLUC_RT" : "1.15",
+    "OPNPRC_IDX" : "",
+    "HGPRC_IDX" : "",
+    "LWPRC_IDX" : "",
+    "ACC_TRDVOL" : "",
+    "ACC_TRDVAL" : "",
+    "MKTCAP" : ""
+  } ]
+}

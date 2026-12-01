@@ -1,0 +1,68 @@
+{
+  "OutBlock_1" : [ {
+    "ISU_CD" : "KR7098120009",
+    "ISU_SRT_CD" : "098120",
+    "ISU_NM" : "(주)마이크로컨텍솔루션",
+    "ISU_ABBRV" : "마이크로컨텍솔",
+    "ISU_ENG_NM" : "Micro Contact Solution Co.,Ltd.",
+    "LIST_DD" : "20080923",
+    "MKT_TP_NM" : "KOSDAQ",
+    "SECUGRP_NM" : "주권",
+    "SECT_TP_NM" : "중견기업부",
+    "KIND_STKCERT_TP_NM" : "보통주",
+    "PARVAL" : "500",
+    "LIST_SHRS" : "8312766"
+  }, {
+    "ISU_CD" : "KR7009520008",
+    "ISU_SRT_CD" : "009520",
+    "ISU_NM" : "(주)포스코엠텍",
+    "ISU_ABBRV" : "포스코엠텍",
+    "ISU_ENG_NM" : "POSCO M-TECH CO.,LTD.",
+    "LIST_DD" : "19971110",
+    "MKT_TP_NM" : "KOSDAQ",
+    "SECUGRP_NM" : "주권",
+    "SECT_TP_NM" : "우량기업부",
+    "KIND_STKCERT_TP_NM" : "보통주",
+    "PARVAL" : "500",
+    "LIST_SHRS" : "41642703"
+  }, {
+    "ISU_CD" : "KR7058820002",
+    "ISU_SRT_CD" : "058820",
+    "ISU_NM" : "CMG제약",
+    "ISU_ABBRV" : "CMG제약",
+    "ISU_ENG_NM" : "CMG Pharmaceutical Co., Ltd.",
+    "LIST_DD" : "20010831",
+    "MKT_TP_NM" : "KOSDAQ",
+    "SECUGRP_NM" : "주권",
+    "SECT_TP_NM" : "우량기업부",
+    "KIND_STKCERT_TP_NM" : "보통주",
+    "PARVAL" : "500",
+    "LIST_SHRS" : "138892244"
+  }, {
+    "ISU_CD" : "KR7050120005",
+    "ISU_SRT_CD" : "050120",
+    "ISU_NM" : "ES큐브",
+    "ISU_ABBRV" : "ES큐브",
+    "ISU_ENG_NM" : "ES CUBE",
+    "LIST_DD" : "20020425",
+    "MKT_TP_NM" : "KOSDAQ",
+    "SECUGRP_NM" : "주권",
+    "SECT_TP_NM" : "중견기업부",
+    "KIND_STKCERT_TP_NM" : "보통주",
+    "PARVAL" : "5000",
+    "LIST_SHRS" : "13564086"
+  }, {
+    "ISU_CD" : "KR7024850000",
+    "ISU_SRT_CD" : "024850",
+    "ISU_NM" : "HLB이노베이션",
+    "ISU_ABBRV" : "HLB이노베이션",
+    "ISU_ENG_NM" : "HLB innoVation",
+    "LIST_DD" : "20010118",
+    "MKT_TP_NM" : "KOSDAQ",
+    "SECUGRP_NM" : "주권",
+    "SECT_TP_NM" : "중견기업부",
+    "KIND_STKCERT_TP_NM" : "보통주",
+    "PARVAL" : "500",
+    "LIST_SHRS" : "144304123"
+  } ]
+}

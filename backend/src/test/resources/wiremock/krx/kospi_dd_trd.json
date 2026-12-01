@@ -1,0 +1,68 @@
+{
+  "OutBlock_1" : [ {
+    "BAS_DD" : "20250102",
+    "IDX_CLSS" : "KOSPI",
+    "IDX_NM" : "코스피 (외국주포함)",
+    "CLSPRC_IDX" : "",
+    "CMPPREVDD_IDX" : "",
+    "FLUC_RT" : "",
+    "OPNPRC_IDX" : "",
+    "HGPRC_IDX" : "",
+    "LWPRC_IDX" : "",
+    "ACC_TRDVOL" : "350691927",
+    "ACC_TRDVAL" : "6958648750080",
+    "MKTCAP" : "1963454272081159"
+  }, {
+    "BAS_DD" : "20250102",
+    "IDX_CLSS" : "KOSPI",
+    "IDX_NM" : "코스피",
+    "CLSPRC_IDX" : "2398.94",
+    "CMPPREVDD_IDX" : "-0.55",
+    "FLUC_RT" : "-0.02",
+    "OPNPRC_IDX" : "2400.87",
+    "HGPRC_IDX" : "2410.99",
+    "LWPRC_IDX" : "2386.84",
+    "ACC_TRDVOL" : "350335524",
+    "ACC_TRDVAL" : "6957395294921",
+    "MKTCAP" : "1962256397506477"
+  }, {
+    "BAS_DD" : "20250102",
+    "IDX_CLSS" : "KOSPI",
+    "IDX_NM" : "코스피 200",
+    "CLSPRC_IDX" : "317.77",
+    "CMPPREVDD_IDX" : "-0.05",
+    "FLUC_RT" : "-0.02",
+    "OPNPRC_IDX" : "317.68",
+    "HGPRC_IDX" : "319.01",
+    "LWPRC_IDX" : "315.82",
+    "ACC_TRDVOL" : "91345703",
+    "ACC_TRDVAL" : "5601796265966",
+    "MKTCAP" : "1723804851739980"
+  }, {
+    "BAS_DD" : "20250102",
+    "IDX_CLSS" : "KOSPI",
+    "IDX_NM" : "코스피 100",
+    "CLSPRC_IDX" : "2395.74",
+    "CMPPREVDD_IDX" : "0.32",
+    "FLUC_RT" : "0.01",
+    "OPNPRC_IDX" : "2394.07",
+    "HGPRC_IDX" : "2403.59",
+    "LWPRC_IDX" : "2380.26",
+    "ACC_TRDVOL" : "71513562",
+    "ACC_TRDVAL" : "4858549371031",
+    "MKTCAP" : "1568079145098830"
+  }, {
+    "BAS_DD" : "20250102",
+    "IDX_CLSS" : "KOSPI",
+    "IDX_NM" : "코스피 50",
+    "CLSPRC_IDX" : "2208.79",
+    "CMPPREVDD_IDX" : "-4.53",
+    "FLUC_RT" : "-0.20",
+    "OPNPRC_IDX" : "2210.44",
+    "HGPRC_IDX" : "2216.72",
+    "LWPRC_IDX" : "2193.71",
+    "ACC_TRDVOL" : "40532488",
+    "ACC_TRDVAL" : "3263806392686",
+    "MKTCAP" : "1340579922107990"
+  } ]
+}
