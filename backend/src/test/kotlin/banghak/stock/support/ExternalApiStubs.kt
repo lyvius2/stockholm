@@ -68,7 +68,7 @@ object ExternalApiStubs {
                     .willReturn(json("""{"ok":true,"team":"stub","user":"bot"}"""))
             )
             it.stubFor(
-                post(urlPathEqualTo("/svc/apis/sto/stk_bydd_trd"))
+                post(urlPathMatching("/svc/apis/(sto|etp|idx)/.*"))
                     .willReturn(json("""{"OutBlock_1":[{"ISU_CD":"005930"}]}"""))
             )
         }
