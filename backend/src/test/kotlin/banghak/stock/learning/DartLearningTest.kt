@@ -183,6 +183,45 @@ class DartLearningTest : LearningTestSupport() {
     }
 
     @Test
+    @Order(21)
+    @DisplayName("현금·현물배당 결정 공시의 원문에서 주당 배당금·기준일·지급일이 어떤 모양으로 오는지 기록하고 픽스처로 남김")
+    fun dividendDecisionDocument() {
+        DIVIDEND_DECISIONS.forEach { receiptNo ->
+            // 거래소 수시공시는 원문 파일이 없다는 오류 XML이 올 수 있어 그 내용을 그대로 기록함
+            val entries = runCatching {
+                zip("document.xml", "rcept_no" to receiptNo)
+            }
+                .getOrElse {
+                    finding("배당 결정 원문[$receiptNo]: 받지 못함 — ${it.message}")
+                    return@forEach
+                }
+            finding("배당 결정 원문[$receiptNo]: 파일 ${entries.mapValues { it.value.size }}")
+            val (name, bytes) = entries.entries.first()
+            val charset =
+                if (String(bytes, 0, minOf(200, bytes.size)).contains("euc-kr", true)) "EUC-KR"
+                else "UTF-8"
+            val xml = String(bytes, charset(charset))
+            finding("  인코딩 $charset, 머리: ${xml.take(300).replace(Regex("\\s+"), " ")}")
+            val cells =
+                Regex("<T[DEU][^>]*>(.*?)</T[DEU]>", RegexOption.DOT_MATCHES_ALL)
+                    .findAll(xml)
+                    .map {
+                        it.groupValues[1]
+                            .replace(Regex("<[^>]+>"), "")
+                            .replace(Regex("\\s+"), " ")
+                            .trim()
+                    }
+                    .filter { it.isNotEmpty() }
+                    .toList()
+            finding("  칸 ${cells.size}개: ${cells.take(80)}")
+            val target =
+                Path.of("src/test/resources/wiremock/dart/document-dividend-$receiptNo.xml")
+            if (!Files.exists(target)) Files.write(target, bytes)
+            finding("  픽스처 ${target.fileName}($name)")
+        }
+    }
+
+    @Test
     @Order(20)
     @DisplayName("제조·금융지주·보험 표본의 재무제표에서 표준 항목으로 쓸 계정 식별자를 기록하고 픽스처로 남김")
     fun financialStatementAccounts() {
@@ -444,6 +483,9 @@ class DartLearningTest : LearningTestSupport() {
         private const val BASE = "https://opendart.fss.or.kr/api"
         private const val OK = "000"
         private const val SAMSUNG = "00126380"
+        // 2026-12 초에 접수된 현금·현물배당 결정 공시 두 건(한컴·KZ정밀)
+        private val DIVIDEND_DECISIONS = listOf("20261201900304", "20261202900073")
+
         // 항목 구성이 서로 다른 업종 표본: 제조(삼성전자)·금융지주(KB금융)·보험(삼성생명)
         private val FINANCIAL_SAMPLES =
             listOf(
