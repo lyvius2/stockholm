@@ -46,6 +46,28 @@ class KrxDailyCollectorTest {
     }
 
     @Test
+    @DisplayName("과거 적재는 시작일부터 어제까지의 받지 않은 평일을 오래된 날부터 받고, 다시 부르면 받은 날은 건너뜀")
+    fun backfillsFromGivenDayAndResumes() {
+        val monday = LocalDate.of(2026, 11, 2)
+        source.available += listOf(monday, monday.plusDays(1), tuesday)
+
+        collector.backfill(monday)
+
+        val asked = source.stockRequests.map { it.second }.distinct()
+        assertThat(asked.first()).isEqualTo(monday)
+        assertThat(asked.last()).isEqualTo(tuesday)
+        assertThat(asked).hasSize(22).isSorted()
+        assertThat(store.stocks.map { it.day }.distinct())
+            .containsExactly(monday, monday.plusDays(1), tuesday)
+
+        source.stockRequests.clear()
+        collector.backfill(monday)
+        assertThat(source.stockRequests.map { it.second }.distinct())
+            .hasSize(19)
+            .doesNotContain(monday, tuesday)
+    }
+
+    @Test
     @DisplayName("자료가 있는 날은 지수·ETF·주식을 모두 저장하고 다음부터 묻지 않음")
     fun savesAvailableDayOnce() {
         source.available += tuesday

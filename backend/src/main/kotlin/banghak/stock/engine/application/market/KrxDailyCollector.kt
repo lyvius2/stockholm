@@ -6,6 +6,7 @@ import banghak.stock.core.domain.market.KrxBoard
 import banghak.stock.core.domain.market.KrxIndexFamily
 import banghak.stock.core.port.KrxDailyPort
 import banghak.stock.core.port.KrxDailyStorePort
+import banghak.stock.core.usecase.BackfillKrxDailyUseCase
 import banghak.stock.core.usecase.CollectKrxDailyUseCase
 import banghak.stock.shared.config.RuntimeProfiles
 import java.time.Clock
@@ -14,6 +15,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.concurrent.ConcurrentHashMap
 import org.slf4j.LoggerFactory
 import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Service
@@ -29,8 +31,9 @@ class KrxDailyCollector(
     private val source: KrxDailyPort,
     private val store: KrxDailyStorePort,
     private val clock: Clock,
-) : CollectKrxDailyUseCase {
-    private val emptyCheckedAt = mutableMapOf<LocalDate, Instant>()
+) : CollectKrxDailyUseCase, BackfillKrxDailyUseCase {
+    // 최근 수집과 과거 적재가 다른 스레드에서 함께 쓰는 기록임
+    private val emptyCheckedAt = ConcurrentHashMap<LocalDate, Instant>()
 
     override fun collectMissing() {
         val yesterday = clock.instant().atZone(SEOUL).toLocalDate().minusDays(1)
@@ -43,6 +46,32 @@ class KrxDailyCollector(
         } catch (e: SecretMissingException) {
             // 최초 구동 마법사에서 KRX 키를 넣기 전에는 조용히 건너뜀
         }
+    }
+
+    override fun backfill(from: LocalDate) {
+        val yesterday = clock.instant().atZone(SEOUL).toLocalDate().minusDays(1)
+        val pending = weekdays(from, yesterday) - store.collectedDays(from, yesterday)
+        log.info("KRX 과거 적재를 시작한다({}부터, 받을 평일 {}일)", from, pending.size)
+        var failures = 0
+        for ((index, day) in pending.withIndex()) {
+            try {
+                collect(day)
+                failures = 0
+            } catch (e: SecretMissingException) {
+                log.warn("KRX 키가 없어 과거 적재를 멈춘다")
+                return
+            } catch (e: MarketDataUnavailableException) {
+                failures++
+                log.warn("KRX {} 일별 시세를 받지 못했다: {}", day, e.message)
+                if (failures >= MAX_BACKFILL_FAILURES) {
+                    log.warn("KRX를 연달아 {}번 받지 못해 과거 적재를 멈춘다. 다시 시작하면 {}부터 이어 간다", failures, day)
+                    return
+                }
+            }
+            if ((index + 1) % BACKFILL_PROGRESS_EVERY == 0)
+                log.info("KRX 과거 적재 진행: {}일 중 {}일을 물었다(지금 {})", pending.size, index + 1, day)
+        }
+        log.info("KRX 과거 적재를 마쳤다({}부터 {}까지)", from, yesterday)
     }
 
     // 한 날을 받지 못해도 그 뒤의 날은 계속 받음.
@@ -92,6 +121,10 @@ class KrxDailyCollector(
     companion object {
         // 며칠 꺼 두었다 켜도 빠진 날을 채우되, 긴 과거 적재는 따로 실행할 일이라 열흘만 돌아봄
         private const val LOOKBACK_DAYS = 10L
+
+        // 서킷이 열리면 호출마다 바로 실패하므로 몇 번 연달아 실패하면 더 묻지 않음
+        private const val MAX_BACKFILL_FAILURES = 5
+        private const val BACKFILL_PROGRESS_EVERY = 100
 
         // 전일 자료가 열리는 시각을 정확히 몰라, 비어 있던 날은 여섯 시간 뒤에 다시 물어봄
         private val EMPTY_RETRY_INTERVAL: Duration = Duration.ofHours(6)
