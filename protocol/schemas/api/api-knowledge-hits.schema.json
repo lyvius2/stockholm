@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockholm.banghak/protocol/api/api-knowledge-hits.schema.json",
+  "title": "ApiKnowledgeHits",
+  "description": "수집한 자료(공시·뉴스 등)의 조회·검색 결과. GET /knowledge/recent 는 종목의 최근 자료를 수집순으로, GET /knowledge/search 는 질의와 맞는 순으로 줌. 문서마다 한 건.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["hits"],
+  "properties": {
+    "hits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "documentId",
+          "docType",
+          "grade",
+          "source",
+          "title",
+          "excerpt",
+          "url",
+          "publishedAt",
+          "firstSeenAt"
+        ],
+        "properties": {
+          "documentId": { "type": "string" },
+          "docType": {
+            "enum": [
+              "KR_DISCLOSURE",
+              "US_DISCLOSURE",
+              "NEWS",
+              "COMMUNITY",
+              "REPORT",
+              "DEBATE",
+              "RETROSPECTIVE",
+              "MEMO",
+              "USER_MATERIAL",
+              "PROSPECTUS"
+            ]
+          },
+          "grade": { "enum": ["S", "N", "C"], "description": "자료 등급. S 공시·재무, N 뉴스, C 커뮤니티" },
+          "source": { "type": "string", "description": "출처 표시(dart, rss 등)" },
+          "title": { "type": "string" },
+          "excerpt": { "type": "string", "description": "본문 조각. 제목만 있는 자료는 빈 문자열" },
+          "url": { "oneOf": [{ "type": "string" }, { "type": "null" }] },
+          "publishedAt": {
+            "$ref": "../common/_values.schema.json#/$defs/instant",
+            "description": "출처가 말하는 발행 시각. 공시는 날짜만 알아 그날의 시작(한국 시간)"
+          },
+          "firstSeenAt": {
+            "$ref": "../common/_values.schema.json#/$defs/instant",
+            "description": "데몬이 처음 수집한 시각"
+          }
+        }
+      }
+    }
+  }
+}

@@ -69,6 +69,8 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.jackson)
     implementation(libs.jackson2.module.kotlin)
+    implementation(libs.lucene.core)
+    implementation(libs.lucene.analysis.nori)
 
     testImplementation(libs.spring.boot.starter.test)
     testImplementation(libs.archunit.junit5)

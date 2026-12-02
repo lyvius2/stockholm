@@ -60,6 +60,7 @@ JSON Schema(draft 2020-12)가 원본이고, 타입은 `generate.sh`가 quicktype
 | `POST /watchlist/groups` · `PUT /watchlist/groups/{groupId}` · `DELETE /watchlist/groups/{groupId}` | `api-watchlist-group-request` · 같음 · — | `api-watchlist-group` · — · — |
 | `POST /watchlist/items` · `DELETE /watchlist/groups/{groupId}/items/{market}/{code}` | `api-watchlist-item-request` · — | `api-watchlist-item` · — |
 | `PUT /watchlist/groups/{groupId}/order` | `api-watchlist-order-request` | — |
+| `GET /knowledge/recent?market&code&types&limit` · `GET /knowledge/search?q&types&limit` | — | `api-knowledge-hits` |
 | `GET /assets` | — | `api-asset-snapshot` |
 | `GET /assets/consent` · `DELETE /assets/consent` | — | `api-asset-consent` · — |
 | `POST /assets/consent` | — | `api-asset-consent-start` |
@@ -92,3 +93,4 @@ JSON Schema(draft 2020-12)가 원본이고, 타입은 `generate.sh`가 quicktype
 | 2026-10-05 | `schemas/api/` 15개 추가(차트·급등락·지수·평가·시작 종목·주문·조건주문), `api-error` 에 주문 경로 상세 필드. 로컬 REST 경로 표 |
 | 2026-10-13 | `api-asset-snapshot` 에 `totals`(요약 3칸 + 부채 + 미조회 건수, 데몬 합산) 추가 |
 | 2026-10-17 | `api-layout-view` 추가(네 영역 구분선 비율·서랍 폭, 사용자 설정) |
+| 2026-12-02 | `api-knowledge-hits` 추가(종목의 최근 공시·뉴스 조회, 지식 검색) |

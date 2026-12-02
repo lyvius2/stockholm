@@ -1,11 +1,17 @@
 package banghak.stock.engine.config
 
 import banghak.stock.engine.adapter.out.dart.DartCompanyClient
+import banghak.stock.engine.adapter.out.dart.DartCorpCodeClient
+import banghak.stock.engine.adapter.out.dart.DartDisclosureClient
+import banghak.stock.engine.adapter.out.edgar.EdgarArchiveClient
+import banghak.stock.engine.adapter.out.edgar.EdgarSubmissionsClient
+import banghak.stock.engine.adapter.out.edgar.EdgarTickerClient
 import banghak.stock.engine.adapter.out.fred.FredObservationsClient
 import banghak.stock.engine.adapter.out.kftc.KftcAccountClient
 import banghak.stock.engine.adapter.out.kftc.KftcOAuthClient
 import banghak.stock.engine.adapter.out.kis.KisMasterFileClient
 import banghak.stock.engine.adapter.out.krx.KrxDailyTradeClient
+import banghak.stock.engine.adapter.out.krx.KrxProperties
 import banghak.stock.engine.adapter.out.llm.AnthropicModelsClient
 import banghak.stock.engine.adapter.out.llm.DeepSeekModelsClient
 import banghak.stock.engine.adapter.out.llm.OllamaTagsClient
@@ -13,6 +19,8 @@ import banghak.stock.engine.adapter.out.llm.OpenAiModelsClient
 import banghak.stock.engine.adapter.out.massive.MassiveReferenceClient
 import banghak.stock.engine.adapter.out.naver.NaverSearchClient
 import banghak.stock.engine.adapter.out.odcloud.OdcloudNpsClient
+import banghak.stock.engine.adapter.out.rss.RssFeedClient
+import banghak.stock.engine.adapter.out.rss.RssProperties
 import banghak.stock.engine.adapter.out.slack.SlackAuthClient
 import banghak.stock.shared.config.RetrofitFactory
 import banghak.stock.shared.config.RuntimeProfiles
@@ -28,7 +36,12 @@ import org.springframework.context.annotation.Profile
  */
 @Configuration
 @Profile(RuntimeProfiles.ENGINE)
-@EnableConfigurationProperties(ExternalEndpointProperties::class, KftcProperties::class)
+@EnableConfigurationProperties(
+    ExternalEndpointProperties::class,
+    KftcProperties::class,
+    RssProperties::class,
+    KrxProperties::class,
+)
 class ExternalHttpConfig(
     private val retrofit: RetrofitFactory,
     private val endpoints: ExternalEndpointProperties,
@@ -48,6 +61,16 @@ class ExternalHttpConfig(
 
     @Bean fun dartCompanyClient(): DartCompanyClient = create(endpoints.dartBaseUrl)
 
+    @Bean fun dartCorpCodeClient(): DartCorpCodeClient = create(endpoints.dartBaseUrl)
+
+    @Bean fun dartDisclosureClient(): DartDisclosureClient = create(endpoints.dartBaseUrl)
+
+    @Bean fun edgarTickerClient(): EdgarTickerClient = create(endpoints.secWwwBaseUrl)
+
+    @Bean fun edgarArchiveClient(): EdgarArchiveClient = create(endpoints.secWwwBaseUrl)
+
+    @Bean fun edgarSubmissionsClient(): EdgarSubmissionsClient = create(endpoints.secDataBaseUrl)
+
     @Bean fun fredObservationsClient(): FredObservationsClient = create(endpoints.fredBaseUrl)
 
     @Bean fun massiveReferenceClient(): MassiveReferenceClient = create(endpoints.massiveBaseUrl)
@@ -59,6 +82,9 @@ class ExternalHttpConfig(
     @Bean fun slackAuthClient(): SlackAuthClient = create(endpoints.slackBaseUrl)
 
     @Bean fun krxDailyTradeClient(): KrxDailyTradeClient = create(endpoints.krxBaseUrl)
+
+    /** 피드 주소는 호출마다 @Url로 받으므로 기본 주소는 자리만 채움. */
+    @Bean fun rssFeedClient(): RssFeedClient = create("https://localhost/")
 
     @Bean fun kisMasterFileClient(): KisMasterFileClient = create(endpoints.kisMasterBaseUrl)
 

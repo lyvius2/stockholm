@@ -26,6 +26,14 @@ stockholm:
     client-use-code: ""
     scope: login inquiry
 
+  # 뉴스 수집. RSS는 키가 없고 발행 시각이 정확해 국내 뉴스의 1차 출처임(제목·요약·링크·발행 시각만 저장)
+  news:
+    rss:
+      feeds:
+        - { name: 연합뉴스 경제, url: "https://www.yna.co.kr/rss/economy.xml" }
+        - { name: 한국경제 증권, url: "https://www.hankyung.com/feed/finance" }
+        - { name: 매일경제 증권, url: "https://www.mk.co.kr/rss/50200011/" }
+
   # 외부 API 기본 주소(키는 Keychain). 테스트는 WireMock 주소로 바꿈
   external:
     openai-base-url: https://api.openai.com/
@@ -69,6 +77,11 @@ resilience4j:
       kftc: { base-config: default, ignore-exceptions: [banghak.stock.core.domain.error.ConsentRequiredException] }
       fred: { base-config: default }
       kis-master: { base-config: default }
+      rss: { base-config: default }
+      edgar: { base-config: default, ignore-exceptions: [banghak.stock.core.domain.error.SecretMissingException] }
+      krx: { base-config: default, ignore-exceptions: [banghak.stock.core.domain.error.SecretMissingException] }
+      # 키가 없는 것(SecretMissingException)은 DART 장애가 아니므로 서킷에 세지 않음
+      dart: { base-config: default, ignore-exceptions: [banghak.stock.core.domain.error.SecretMissingException] }
       # 토스. 없는 종목(404 → InvalidValueException)은 상대 서버 장애가 아니므로 서킷에 세지 않음
       toss-auth: { base-config: default }
       toss-market-data: { base-config: default, ignore-exceptions: [banghak.stock.core.domain.error.InvalidValueException] }

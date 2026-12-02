@@ -24,6 +24,24 @@ CREATE INDEX idx_event_log_type ON event_log (type);
 CREATE INDEX idx_event_log_user_time ON event_log (user_id, occurred_at);
 -- index idx_fill_queue_user_state_time
 CREATE INDEX idx_fill_queue_user_state_time ON fill_queue (user_id, state, executed_at);
+-- index idx_index_status_pending
+CREATE INDEX idx_index_status_pending ON index_status (bm25_indexed_at);
+-- index idx_knowledge_document_hash
+CREATE INDEX idx_knowledge_document_hash ON knowledge_document (content_hash);
+-- index idx_knowledge_document_scope
+CREATE INDEX idx_knowledge_document_scope ON knowledge_document (scope, user_id, published_at);
+-- index idx_knowledge_document_source
+CREATE INDEX idx_knowledge_document_source ON knowledge_document (source);
+-- index idx_knowledge_document_type
+CREATE INDEX idx_knowledge_document_type ON knowledge_document (doc_type, first_seen_at);
+-- index idx_knowledge_symbol_stock
+CREATE INDEX idx_knowledge_symbol_stock ON knowledge_symbol (market, code);
+-- index idx_kr_disclosure_category
+CREATE INDEX idx_kr_disclosure_category ON kr_disclosure (category, first_seen_at);
+-- index idx_kr_disclosure_corp
+CREATE INDEX idx_kr_disclosure_corp ON kr_disclosure (corp_code, rcept_no);
+-- index idx_kr_disclosure_stock
+CREATE INDEX idx_kr_disclosure_stock ON kr_disclosure (stock_code, rcept_dt);
 -- index idx_krx_daily_price_date
 CREATE INDEX idx_krx_daily_price_date ON krx_daily_price (bas_dd);
 -- index idx_lot_disposal_lot
@@ -42,6 +60,14 @@ CREATE INDEX idx_notification_user_acked ON notification (user_id, acked_at);
 CREATE INDEX idx_order_submission_user_broker ON order_submission (user_id, broker_order_id);
 -- index idx_order_submission_user_state
 CREATE INDEX idx_order_submission_user_state ON order_submission (user_id, state);
+-- index idx_pension_dataset_source
+CREATE INDEX idx_pension_dataset_source ON pension_dataset (source, as_of);
+-- index idx_pension_holding_company
+CREATE INDEX idx_pension_holding_company ON pension_holding (company_key);
+-- index idx_pension_holding_cusip
+CREATE INDEX idx_pension_holding_cusip ON pension_holding (cusip);
+-- index idx_pension_snapshot_dataset
+CREATE INDEX idx_pension_snapshot_dataset ON pension_holdings_snapshot (dataset_id);
 -- index idx_persona_definition_user
 CREATE INDEX idx_persona_definition_user ON persona_definition (user_id);
 -- index idx_recovery_code_user
@@ -54,6 +80,8 @@ CREATE INDEX idx_stock_master_chosung ON stock_master (chosung);
 CREATE INDEX idx_stock_master_isin ON stock_master (isin);
 -- index idx_stock_master_name
 CREATE INDEX idx_stock_master_name ON stock_master (name);
+-- index idx_symbol_alias_stock
+CREATE INDEX idx_symbol_alias_stock ON symbol_alias (market, code);
 -- index idx_user_session_user_expires
 CREATE INDEX idx_user_session_user_expires ON user_session (user_id, expires_at);
 -- index idx_watchlist_group_user
@@ -96,8 +124,16 @@ CREATE TABLE event_log ( event_no INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, us
 CREATE TABLE exchange_rate ( fx_from TEXT NOT NULL, fx_to TEXT NOT NULL, fx_as_of TEXT NOT NULL, fx_rate TEXT NOT NULL, source TEXT NOT NULL, PRIMARY KEY (fx_from, fx_to, fx_as_of) );
 -- table fill_queue
 CREATE TABLE fill_queue ( fill_id TEXT NOT NULL PRIMARY KEY, user_id TEXT NOT NULL, broker_order_id TEXT NOT NULL, market TEXT NOT NULL, code TEXT NOT NULL, side TEXT NOT NULL, quantity TEXT NOT NULL, amount TEXT NOT NULL, fee TEXT NOT NULL, tax TEXT NOT NULL, currency TEXT NOT NULL, order_origin TEXT NOT NULL, executed_at TEXT NOT NULL, state TEXT NOT NULL, reason TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL );
+-- table index_status
+CREATE TABLE index_status ( document_id TEXT NOT NULL PRIMARY KEY REFERENCES knowledge_document (document_id) ON DELETE CASCADE, bm25_indexed_at TEXT, vector_indexed_at TEXT, embedding_model TEXT, error TEXT );
 -- table installation
 CREATE TABLE installation ( installation_id TEXT NOT NULL PRIMARY KEY, setup_state TEXT NOT NULL, admin_user_id TEXT, llm_preset TEXT, last_public_ip TEXT, stock_master_synced_at TEXT, last_login_user_id TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL );
+-- table knowledge_document
+CREATE TABLE knowledge_document ( document_id TEXT NOT NULL PRIMARY KEY, scope TEXT NOT NULL, user_id TEXT, doc_type TEXT NOT NULL, grade TEXT NOT NULL, source TEXT NOT NULL, url TEXT, title TEXT NOT NULL, market TEXT, published_at TEXT NOT NULL, first_seen_at TEXT NOT NULL, backfilled INTEGER NOT NULL DEFAULT 0, content_hash TEXT NOT NULL, simhash TEXT, dup_group_id TEXT, duplicate_count INTEGER NOT NULL DEFAULT 0, supersedes_id TEXT, raw_text TEXT, summary TEXT, sentiment_label TEXT, engagement_likes INTEGER, engagement_replies INTEGER, language TEXT, raw_purged_at TEXT, index_excluded_at TEXT, created_at TEXT NOT NULL, CHECK (scope <> 'USER' OR user_id IS NOT NULL) );
+-- table knowledge_symbol
+CREATE TABLE knowledge_symbol ( document_id TEXT NOT NULL REFERENCES knowledge_document (document_id) ON DELETE CASCADE, market TEXT NOT NULL, code TEXT NOT NULL, basis TEXT NOT NULL, PRIMARY KEY (document_id, market, code) );
+-- table kr_disclosure
+CREATE TABLE kr_disclosure ( rcept_no TEXT NOT NULL PRIMARY KEY, corp_code TEXT NOT NULL, corp_name TEXT NOT NULL, stock_code TEXT, report_nm TEXT NOT NULL, flr_nm TEXT NOT NULL, rcept_dt TEXT NOT NULL, rm TEXT NOT NULL DEFAULT '', category TEXT NOT NULL, supersedes_rcept_no TEXT, first_seen_at TEXT NOT NULL, document_id TEXT, action_json TEXT );
 -- table krx_daily_price
 CREATE TABLE krx_daily_price ( code TEXT NOT NULL, bas_dd TEXT NOT NULL, open TEXT, high TEXT, low TEXT, close TEXT, volume TEXT, value TEXT, mktcap TEXT, list_shrs TEXT, fetched_at TEXT NOT NULL, PRIMARY KEY (code, bas_dd) );
 -- table krx_etf_daily
@@ -118,6 +154,14 @@ CREATE TABLE market_index_quote ( index_code TEXT NOT NULL PRIMARY KEY, value TE
 CREATE TABLE notification ( notification_id TEXT NOT NULL PRIMARY KEY, user_id TEXT NOT NULL, kind TEXT NOT NULL, dedupe_key TEXT NOT NULL, title TEXT NOT NULL, body TEXT, link_json TEXT, created_at TEXT NOT NULL, read_at TEXT, acked_at TEXT, slack_sent_at TEXT );
 -- table order_submission
 CREATE TABLE order_submission ( client_order_id TEXT NOT NULL PRIMARY KEY, user_id TEXT NOT NULL, device_id TEXT NOT NULL, market TEXT NOT NULL, code TEXT NOT NULL, side TEXT NOT NULL, kind TEXT NOT NULL, time_in_force TEXT NOT NULL, limit_price_amount TEXT, limit_price_currency TEXT, quantity TEXT, order_amount_amount TEXT, order_amount_currency TEXT, origin TEXT NOT NULL, trigger_type TEXT NOT NULL, trigger_json TEXT, intended_at TEXT NOT NULL, high_value_confirmed INTEGER NOT NULL, state TEXT NOT NULL, broker_order_id TEXT, reason TEXT, sent_at TEXT NOT NULL, updated_at TEXT NOT NULL , replaces_broker_order_id TEXT);
+-- table pension_dataset
+CREATE TABLE pension_dataset ( dataset_id TEXT NOT NULL PRIMARY KEY, source TEXT NOT NULL, as_of TEXT NOT NULL, title TEXT NOT NULL, amendment INTEGER NOT NULL DEFAULT 0, published_at TEXT NOT NULL, first_seen_at TEXT NOT NULL );
+-- table pension_holding
+CREATE TABLE pension_holding ( snapshot_id TEXT NOT NULL REFERENCES pension_holdings_snapshot (snapshot_id) ON DELETE CASCADE, rank INTEGER NOT NULL, company_name TEXT NOT NULL, company_key TEXT NOT NULL, cusip TEXT, shares TEXT, valuation_amount TEXT NOT NULL, valuation_currency TEXT NOT NULL, weight_ratio TEXT, stake_ratio TEXT, PRIMARY KEY (snapshot_id, rank) );
+-- table pension_holdings_change
+CREATE TABLE pension_holdings_change ( change_id TEXT NOT NULL PRIMARY KEY, prev_dataset_id TEXT, new_snapshot_id TEXT NOT NULL REFERENCES pension_holdings_snapshot (snapshot_id) ON DELETE CASCADE, kind TEXT NOT NULL, detected_at TEXT NOT NULL, summary_json TEXT );
+-- table pension_holdings_snapshot
+CREATE TABLE pension_holdings_snapshot ( snapshot_id TEXT NOT NULL PRIMARY KEY, dataset_id TEXT NOT NULL REFERENCES pension_dataset (dataset_id) ON DELETE CASCADE, content_hash TEXT NOT NULL, fetched_at TEXT NOT NULL, row_count INTEGER NOT NULL, total_valuation_amount TEXT, total_valuation_currency TEXT, is_current INTEGER NOT NULL DEFAULT 1 );
 -- table persona_definition
 CREATE TABLE persona_definition ( persona_id TEXT NOT NULL, version INTEGER NOT NULL, user_id TEXT NOT NULL REFERENCES app_user (user_id) ON DELETE CASCADE, emoji TEXT, name TEXT NOT NULL, role TEXT NOT NULL, stance TEXT, prompt_snapshot TEXT NOT NULL, query_template_json TEXT, is_current INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, PRIMARY KEY (persona_id, version) );
 -- table portfolio_cache
@@ -132,6 +176,8 @@ CREATE TABLE shared_setting ( key TEXT NOT NULL PRIMARY KEY, value_json TEXT NOT
 CREATE TABLE stock_master ( market TEXT NOT NULL, code TEXT NOT NULL, name TEXT NOT NULL, name_abbrev TEXT, name_en TEXT, chosung TEXT, isin TEXT, security_group TEXT, is_preferred INTEGER NOT NULL DEFAULT 0, listed_at TEXT, delisted INTEGER NOT NULL DEFAULT 0, leverage_multiple TEXT, nxt_supported INTEGER NOT NULL DEFAULT 0, sector_code TEXT, sector_name TEXT, market_cap_amount TEXT, market_cap_currency TEXT, source_json TEXT, updated_at TEXT NOT NULL, listing_board TEXT, PRIMARY KEY (market, code) );
 -- table stock_warning
 CREATE TABLE stock_warning ( market TEXT NOT NULL, code TEXT NOT NULL, investment_warning INTEGER NOT NULL, investment_risk INTEGER NOT NULL, administrative INTEGER, trading_halted INTEGER, vi_static INTEGER NOT NULL, vi_dynamic INTEGER NOT NULL, overheated INTEGER NOT NULL, liquidation INTEGER NOT NULL, fetched_at TEXT NOT NULL, unknown_warning INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (market, code) );
+-- table symbol_alias
+CREATE TABLE symbol_alias ( alias TEXT NOT NULL PRIMARY KEY, market TEXT NOT NULL, code TEXT NOT NULL, source TEXT NOT NULL, updated_at TEXT NOT NULL );
 -- table sync_cursor
 CREATE TABLE sync_cursor ( user_id TEXT NOT NULL, source_device_id TEXT NOT NULL, last_seq INTEGER NOT NULL, updated_at TEXT NOT NULL, PRIMARY KEY (user_id, source_device_id) );
 -- table us_ticker_ref
