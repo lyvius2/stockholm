@@ -61,6 +61,12 @@ JSON Schema(draft 2020-12)가 원본이고, 타입은 `generate.sh`가 quicktype
 | `POST /watchlist/items` · `DELETE /watchlist/groups/{groupId}/items/{market}/{code}` | `api-watchlist-item-request` · — | `api-watchlist-item` · — |
 | `PUT /watchlist/groups/{groupId}/order` | `api-watchlist-order-request` | — |
 | `GET /knowledge/recent?market&code&types&limit` · `GET /knowledge/search?q&types&limit` | — | `api-knowledge-hits` |
+| `GET /market/day-summary?market&code` | — | `api-day-summary` |
+| `GET /stocks/{market}/{code}/flags` | — | `api-stock-flags` |
+| `GET /disclosures?market&code&limit` | — | `api-disclosures` |
+| `GET /news?market&code&limit` | — | `api-symbol-news` |
+| `GET /pension/quarterly` | — | `api-pension-quarterly`(없으면 404) |
+| `GET /fundamentals/financials?market&code` | — | `api-financials`(없으면 404) |
 | `GET /assets` | — | `api-asset-snapshot` |
 | `GET /assets/consent` · `DELETE /assets/consent` | — | `api-asset-consent` · — |
 | `POST /assets/consent` | — | `api-asset-consent-start` |
@@ -94,3 +100,8 @@ JSON Schema(draft 2020-12)가 원본이고, 타입은 `generate.sh`가 quicktype
 | 2026-10-13 | `api-asset-snapshot` 에 `totals`(요약 3칸 + 부채 + 미조회 건수, 데몬 합산) 추가 |
 | 2026-10-17 | `api-layout-view` 추가(네 영역 구분선 비율·서랍 폭, 사용자 설정) |
 | 2026-12-02 | `api-knowledge-hits` 추가(종목의 최근 공시·뉴스 조회, 지식 검색) |
+| 2026-12-02 | `api-disclosures` 추가(종목의 공시 목록: 분류·접수일·감지 시각·정정 연결·원문 주소) |
+| 2026-12-03 | `api-day-summary`·`api-stock-flags` 추가, 현재가(`api-quote`·스트림 quote)에 등락 `change` 추가(공용 값 `priceChange`) |
+| 2026-12-03 | `api-symbol-news` 추가(종목 서랍의 뉴스 목록) |
+| 2026-12-03 | `api-pension-quarterly` 추가(국민연금 13F 최근 분기 보유와 전분기 대비) |
+| 2026-12-03 | `api-financials` 추가(종목의 최근 3개년 주요 재무 항목과 비율) |

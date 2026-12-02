@@ -517,10 +517,15 @@ select {
 }
 .price-area {
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
+  /* 내용을 위로 붙임: 남는 높이를 호가 표가 나눠 갖지 않게 함 */
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  align-content: start;
   gap: 8px;
+  min-width: 0;
+  overflow: hidden auto;
   padding: 10px 12px;
   height: 100%;
+  box-sizing: border-box;
 }
 .price-head {
   display: flex;
@@ -539,14 +544,92 @@ select {
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
 }
+.price-head {
+  flex-wrap: wrap;
+}
+.price-main {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  color: var(--ink);
+}
+.price-change {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+.price-change.up {
+  color: var(--up);
+}
+.price-change.down {
+  color: var(--down);
+}
+.day-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 12px;
+}
+.day-summary-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+.day-summary dt {
+  color: var(--ink3);
+  white-space: nowrap;
+}
+.day-summary dd {
+  margin: 0;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.day-summary dd.up {
+  color: var(--up);
+}
+.day-summary dd.down {
+  color: var(--down);
+}
+.day-summary .day-summary-note {
+  grid-column: 2 / -1;
+  text-align: right;
+  color: var(--ink3);
+}
 .order-book {
   width: 100%;
+  align-self: start;
   border-collapse: collapse;
   font-size: 13px;
 }
 .order-book td {
   padding: 3px 6px;
   text-align: right;
+}
+.order-book td:first-child {
+  width: 40%;
+}
+.order-book .qty {
+  position: relative;
+}
+/* 잔량 막대: 매도는 파랑, 매수는 빨강을 옅게 깔고 숫자를 그 위에 얹음 */
+.qty-bar {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  right: 0;
+  border-radius: 2px;
+}
+.order-book .ask .qty-bar {
+  background: color-mix(in srgb, var(--down) 18%, transparent);
+}
+.order-book .bid .qty-bar {
+  background: color-mix(in srgb, var(--up) 18%, transparent);
+}
+.qty-text {
+  position: relative;
 }
 .order-book .ask td:first-child {
   color: var(--down);
@@ -636,6 +719,7 @@ select {
   gap: 12px;
   padding: 10px 12px;
   height: 100%;
+  box-sizing: border-box;
   min-height: 0;
 }
 .order-left {
@@ -826,6 +910,8 @@ button.outline {
   gap: 6px;
   padding: 8px 12px 4px;
   height: 100%;
+  /* 안쪽 여백을 높이에 포함해야 영역 밖으로 넘쳐 아래쪽(차트의 시간축 등)이 잘리지 않음 */
+  box-sizing: border-box;
   min-height: 0;
 }
 .chart-head {
@@ -1534,4 +1620,162 @@ button.chip[aria-selected='true'] {
 .conditional-legs {
   margin: 4px 0 0;
   padding-left: 18px;
+}
+
+/* 종목 정보 서랍의 공시 목록 */
+.disclosure-rows {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.disclosure-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 6px;
+}
+.disclosure-row:hover {
+  background: var(--panel2);
+}
+/* 정정본이 나온 공시는 옛 판본이라 흐리게 보임 */
+.disclosure-row.replaced .disclosure-title {
+  color: var(--ink3);
+  text-decoration: line-through;
+}
+.disclosure-chip {
+  flex: none;
+  margin-top: 1px;
+}
+.disclosure-chip.bad {
+  background: color-mix(in srgb, var(--down) 16%, transparent);
+  color: var(--down);
+}
+.disclosure-chip.good {
+  background: color-mix(in srgb, var(--up) 16%, transparent);
+  color: var(--up);
+}
+.disclosure-chip.financial,
+.disclosure-chip.ownership {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.disclosure-open {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  text-align: left;
+}
+.disclosure-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.disclosure-meta {
+  color: var(--ink3);
+}
+
+/* 서랍 안의 작은 소제목 */
+.drawer-heading {
+  margin: 12px 0 6px;
+  font-size: 12px;
+  color: var(--ink2);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.drawer-actions {
+  flex-wrap: wrap;
+}
+
+/* 연기금종목 모달: 설계 폭 860, 표만 안에서 스크롤 */
+.app-modal[data-kind='pension'] {
+  width: 860px;
+}
+.summary-cells {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.summary-cell {
+  background: var(--panel2);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.summary-cell dt {
+  font-size: 11px;
+  color: var(--ink3);
+}
+.summary-cell dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.pension-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.pension-compare {
+  margin: 8px 0 4px;
+  color: var(--ink3);
+}
+.pension-table-scroll {
+  max-height: 46vh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.pension-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+}
+.pension-cusip {
+  color: var(--ink3);
+}
+.pension-foot {
+  margin: 10px 0 0;
+  color: var(--ink3);
+}
+
+/* 종목 정보 서랍의 재무제표 탭 */
+.financial-cells {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 10px;
+}
+.financial-cells .small {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--ink3);
+}
+.financial-cells .small.up {
+  color: var(--up);
+}
+.financial-cells .small.down {
+  color: var(--down);
+}
+.financial-table {
+  width: 100%;
+}
+.financial-table th[scope='row'] {
+  text-align: left;
+  font-weight: 400;
+  color: var(--ink2);
+}
+.financial-note {
+  margin: 8px 0 0;
+  color: var(--ink3);
 }

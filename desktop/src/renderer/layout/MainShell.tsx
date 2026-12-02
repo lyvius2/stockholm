@@ -8,6 +8,7 @@ import { useMarketStream } from '@renderer/data/stream/useMarketStream'
 import { useCurrentStock } from '@renderer/data/stock/useCurrentStock'
 import { useAppModalsStore } from '@renderer/data/store/appModals'
 import { useChartViewStore } from '@renderer/data/store/chartView'
+import { useCommunityStore } from '@renderer/data/store/community'
 import { useDrawersStore, useIsDrawerOpen, useOpenWidth } from '@renderer/data/store/drawers'
 import {
   DEFAULT_LAYOUT_VIEW,
@@ -25,7 +26,10 @@ import { ChartArea } from '@renderer/features/chart/ChartArea'
 import { PriceArea } from '@renderer/features/price/PriceArea'
 import { PollingFallbackAgent } from '@renderer/features/price/PollingFallbackAgent'
 import { OrderArea } from '@renderer/features/order/OrderArea'
+import { CommunityDrawer } from '@renderer/features/community/CommunityDrawer'
+import { PensionModal } from '@renderer/features/pension/PensionModal'
 import { MoversDrawer } from '@renderer/features/ranking/MoversDrawer'
+import { StockInfoDrawer } from '@renderer/features/stockInfo/StockInfoDrawer'
 import { WatchlistDrawer } from '@renderer/features/watchlist/WatchlistDrawer'
 import { NotificationsModal } from '@renderer/features/account/NotificationsModal'
 import { ProfileModal } from '@renderer/features/account/ProfileModal'
@@ -106,7 +110,7 @@ export function MainShell({ user }: { readonly user: ApiUser | null }) {
   const [isSearchOpen, setSearchOpen] = useState(false)
   const closeSearch = useCallback(() => setSearchOpen(false), [])
 
-  // ⌘K 종목 검색 · ⌘L 관심종목 · ⌘J 급등락 · ⌘E 평가금액 · ⌘H 거래내역
+  // ⌘K 종목 검색 · ⌘L 관심종목 · ⌘U 커뮤니티 · ⌘I 종목 정보 · ⌘J 급등락 · ⌘N 연기금종목 · ⌘E 평가금액 · ⌘H 거래내역
   // Esc는 모달·팝오버가 없을 때 패널(나중에 연 것부터) → 서랍 순으로 닫음
   useEffect(() => {
     if (user === null) return undefined
@@ -116,7 +120,10 @@ export function MainShell({ user }: { readonly user: ApiUser | null }) {
         const shortcuts: Record<string, () => void> = {
           k: () => setSearchOpen(true),
           l: () => useDrawersStore.getState().toggle('watchlist'),
+          u: () => useCommunityStore.getState().toggleForCurrent(),
+          i: () => useDrawersStore.getState().toggle('stockInfo'),
           j: () => useDrawersStore.getState().toggle('movers'),
+          n: () => useAppModalsStore.getState().open('pension'),
           e: () => usePanelsStore.getState().toggle('portfolio'),
           h: () => usePanelsStore.getState().toggle('history'),
         }
@@ -141,6 +148,7 @@ export function MainShell({ user }: { readonly user: ApiUser | null }) {
   useEffect(() => {
     if (user === null) {
       useDrawersStore.getState().reset()
+      useCommunityStore.getState().reset()
       usePanelsStore.getState().reset()
       useAppModalsStore.getState().reset()
     }
@@ -152,6 +160,8 @@ export function MainShell({ user }: { readonly user: ApiUser | null }) {
   const isHistoryOpen = useIsPanelOpen('history')
   const isWatchlistOpen = useIsDrawerOpen('watchlist')
   const isMoversOpen = useIsDrawerOpen('movers')
+  const isCommunityOpen = useIsDrawerOpen('community')
+  const isStockInfoOpen = useIsDrawerOpen('stockInfo')
   const rightWidth = useOpenWidth('right')
 
   // 세션이 만료되거나 401로 끝나면 main이 알림. 로그아웃과 같이 화면 상태를 비워 로그인 모달로 돌아감
@@ -185,6 +195,8 @@ export function MainShell({ user }: { readonly user: ApiUser | null }) {
       <div className="shell" aria-hidden={user === null}>
         <TopBar user={user} onLogout={() => void logout()} onSearch={() => setSearchOpen(true)} />
         <main className="workspace">
+          {/* 왼쪽 두 서랍은 |커뮤니티|관심종목|Main| 순서로 놓임 */}
+          {user !== null && isCommunityOpen && <CommunityDrawer />}
           {user !== null && isWatchlistOpen && <WatchlistDrawer />}
           {/* 서랍은 네 영역을 덮지 않고 밀어냄: 오른쪽 서랍만큼 네 영역을 왼쪽으로 보내 그 끝이 창 밖으로 나감 */}
           <div className="main-stage" style={{ marginLeft: `-${rightWidth}%` }}>
@@ -228,6 +240,8 @@ export function MainShell({ user }: { readonly user: ApiUser | null }) {
             {user !== null && isPortfolioOpen && <PortfolioPanel />}
             {user !== null && isHistoryOpen && <HistoryPanel />}
           </div>
+          {/* 오른쪽 두 서랍은 |Main|종목 정보|급등락| 순서로 놓임 */}
+          {user !== null && isStockInfoOpen && <StockInfoDrawer />}
           {user !== null && isMoversOpen && <MoversDrawer />}
         </main>
         <StatusBar />
@@ -238,6 +252,7 @@ export function MainShell({ user }: { readonly user: ApiUser | null }) {
       {user !== null && isSearchOpen && <SearchPopover onClose={closeSearch} />}
       {user !== null && activeAppModal === 'tossKey' && <TossKeyModal user={user} />}
       {user !== null && activeAppModal === 'asset' && <AssetModal user={user} />}
+      {user !== null && activeAppModal === 'pension' && <PensionModal />}
       {user !== null && activeAppModal === 'profile' && <ProfileModal user={user} />}
       {user !== null && activeAppModal === 'notifications' && <NotificationsModal user={user} />}
       {user !== null && activeAppModal === 'admin' && user.role === 'ADMIN' && (

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { ApiUser } from '@renderer/generated/api-user'
 import { useAppModalsStore } from '@renderer/data/store/appModals'
+import { useCommunityStore } from '@renderer/data/store/community'
 import { useDrawersStore } from '@renderer/data/store/drawers'
 import { usePanelsStore } from '@renderer/data/store/panels'
 import { useStockStore } from '@renderer/data/store/stock'
@@ -25,7 +26,11 @@ export function TopBar({ user, onLogout, onSearch }: TopBarProps) {
   const toggleDrawer = useDrawersStore((s) => s.toggle)
   const isWatchlistOpen = openDrawers.includes('watchlist')
   const isMoversOpen = openDrawers.includes('movers')
+  const isCommunityOpen = openDrawers.includes('community')
+  const toggleCommunity = useCommunityStore((s) => s.toggleForCurrent)
   const openAppModal = useAppModalsStore((s) => s.open)
+  const closeAppModal = useAppModalsStore((s) => s.close)
+  const isPensionOpen = useAppModalsStore((s) => s.active === 'pension')
   const openPanels = usePanelsStore((s) => s.open)
   const togglePanel = usePanelsStore((s) => s.toggle)
   const isPortfolioOpen = openPanels.includes('portfolio')
@@ -51,7 +56,15 @@ export function TopBar({ user, onLogout, onSearch }: TopBarProps) {
         >
           ☰ 관심종목
         </button>
-        <button type="button">🏛️ 연기금종목</button>
+        <button
+          type="button"
+          aria-pressed={isPensionOpen}
+          className={isPensionOpen ? 'active' : undefined}
+          disabled={user === null}
+          onClick={() => (isPensionOpen ? closeAppModal() : openAppModal('pension'))}
+        >
+          🏛️ 연기금종목
+        </button>
         <button
           type="button"
           aria-pressed={isMoversOpen}
@@ -69,7 +82,15 @@ export function TopBar({ user, onLogout, onSearch }: TopBarProps) {
         <button type="button" className="symbol" aria-label="종목 선택" onClick={onSearch}>
           {symbolLabel}
         </button>
-        <button type="button">💬 커뮤니티</button>
+        <button
+          type="button"
+          aria-pressed={isCommunityOpen}
+          className={isCommunityOpen ? 'active' : undefined}
+          disabled={user === null}
+          onClick={toggleCommunity}
+        >
+          💬 커뮤니티
+        </button>
         <button
           type="button"
           aria-pressed={isPortfolioOpen}
