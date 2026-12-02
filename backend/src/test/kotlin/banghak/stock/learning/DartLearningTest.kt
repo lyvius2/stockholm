@@ -1,5 +1,17 @@
 package banghak.stock.learning
 
+import banghak.stock.core.domain.account.SecretKey
+import banghak.stock.core.domain.account.SecretValue
+import banghak.stock.core.domain.guardrail.DisclosureClassifier
+import banghak.stock.core.domain.knowledge.DisclosureCategory
+import banghak.stock.engine.adapter.out.dart.DartCorpCodeAdapter
+import banghak.stock.engine.adapter.out.dart.DartCorpCodeClient
+import banghak.stock.engine.adapter.out.dart.DartDisclosureAdapter
+import banghak.stock.engine.adapter.out.dart.DartDisclosureClient
+import banghak.stock.engine.adapter.out.keychain.SecretReader
+import banghak.stock.shared.config.HttpProperties
+import banghak.stock.shared.config.OkHttpConfig
+import banghak.stock.shared.config.RetrofitFactory
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import java.io.ByteArrayInputStream
@@ -233,6 +245,79 @@ class DartLearningTest : LearningTestSupport() {
         finding("document.xml 머리: ${head.replace(Regex("\\s+"), " ")}")
 
         assertThat(entries).isNotEmpty()
+    }
+
+    @Test
+    @Order(8)
+    @DisplayName("제품의 공시 어댑터와 분류 규칙을 실제 하루치 공시에 돌려 분류별 건수와 보고서명을 기록함")
+    fun productionAdapterClassifiesRealDisclosures() {
+        val retrofit =
+            RetrofitFactory(OkHttpConfig().okHttpClient(HttpProperties()))
+                .create("https://opendart.fss.or.kr/".toHttpUrl())
+        val adapter =
+            DartDisclosureAdapter(
+                retrofit.create(DartDisclosureClient::class.java),
+                object : SecretReader {
+                    override fun read(key: SecretKey) = SecretValue.of(apiKey)
+                },
+            )
+        val day = LocalDate.parse(recentDisclosureDay(), BASIC_DATE)
+        val first = adapter.list(day, day, 1)
+        val entries =
+            first.entries +
+                (2..first.totalPages).flatMap {
+                    pause()
+                    adapter.list(day, day, it).entries
+                }
+        val byCategory = entries.groupBy { DisclosureClassifier.classify(it) }
+        finding(
+            "제품 어댑터($day): 전체 ${first.totalCount}건 중 읽은 것 ${entries.size}, 상장 종목 ${entries.count { it.symbol != null }}, 정정 ${entries.count { it.isCorrection }}"
+        )
+        finding("분류별 건수: ${byCategory.mapValues { it.value.size }}")
+        finding(
+            "악재로 분류된 보고서명: ${byCategory[DisclosureCategory.BAD].orEmpty().map { it.normalizedName }.groupBy { it }.mapValues { it.value.size }}"
+        )
+        finding(
+            "호재로 분류된 보고서명: ${byCategory[DisclosureCategory.GOOD].orEmpty().map { it.normalizedName }.groupBy { it }.mapValues { it.value.size }}"
+        )
+        finding(
+            "미분류 상위: " +
+                byCategory[DisclosureCategory.UNCLASSIFIED]
+                    .orEmpty()
+                    .map { it.baseName }
+                    .groupBy { it }
+                    .mapValues { it.value.size }
+                    .entries
+                    .sortedByDescending { it.value }
+                    .take(30)
+        )
+
+        assertThat(entries).hasSize(first.totalCount)
+    }
+
+    @Test
+    @Order(9)
+    @DisplayName("제품의 고유번호 어댑터가 실제 파일을 흘려 읽어 종목마다 법인 하나를 돌려줌")
+    fun productionAdapterReadsCorpCodes() {
+        val retrofit =
+            RetrofitFactory(OkHttpConfig().okHttpClient(HttpProperties()))
+                .create("https://opendart.fss.or.kr/".toHttpUrl())
+        val adapter =
+            DartCorpCodeAdapter(
+                retrofit.create(DartCorpCodeClient::class.java),
+                object : SecretReader {
+                    override fun read(key: SecretKey) = SecretValue.of(apiKey)
+                },
+            )
+        pause()
+
+        val corps = adapter.listedCorps()
+
+        finding(
+            "제품 고유번호 어댑터: 종목 ${corps.size}개, 삼성전자 ${corps.firstOrNull { it.symbol.code == "005930" }}"
+        )
+        assertThat(corps.map { it.symbol }).doesNotHaveDuplicates()
+        assertThat(corps.first { it.symbol.code == "005930" }.corpCode).isEqualTo(SAMSUNG)
     }
 
     private fun recentDisclosureDay(): String {

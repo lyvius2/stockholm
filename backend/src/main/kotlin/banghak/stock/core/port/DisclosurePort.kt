@@ -1,0 +1,51 @@
+package banghak.stock.core.port
+
+import banghak.stock.core.domain.knowledge.KrDisclosure
+import banghak.stock.core.domain.knowledge.KrDisclosureEntry
+import java.time.LocalDate
+
+/**
+ * 공시 목록의 한 쪽.
+ *
+ * @param totalCount 조회 기간 전체의 공시 수. 지난번과 같으면 새 공시가 없다는 뜻임
+ */
+data class DisclosurePage(
+    val entries: List<KrDisclosureEntry>,
+    val totalCount: Int,
+    val totalPages: Int,
+)
+
+/** 국내 공시 목록의 출처. */
+interface DisclosurePort {
+    /**
+     * 접수일이 [from]부터 [to]까지인 전체 회사의 공시를 쪽 단위로 받음.
+     *
+     * @param page 1부터 시작하는 쪽 번호
+     * @throws banghak.stock.core.domain.error.SecretMissingException 공시 출처의 키가 등록되지 않았으면 발생함
+     * @throws banghak.stock.core.domain.error.DisclosureUnavailableException 받지 못했으면 발생함
+     */
+    fun list(from: LocalDate, to: LocalDate, page: Int): DisclosurePage
+}
+
+/**
+ * 수집한 공시의 저장소.
+ * 설치 공용이며 동기화하지 않음.
+ */
+interface DisclosureStorePort {
+    /** 주어진 접수번호 중 이미 저장한 것. */
+    fun known(receiptNos: Collection<String>): Set<String>
+
+    fun save(disclosure: KrDisclosure)
+
+    /**
+     * 저장한 공시 중 가장 늦은 접수일.
+     * 하나도 없으면 null.
+     */
+    fun latestReceivedOn(): LocalDate?
+
+    /**
+     * 한 회사가 낸 공시 전체.
+     * 정정본의 원본을 찾는 데 사용함.
+     */
+    fun ofCorp(corpCode: String): List<KrDisclosure>
+}
