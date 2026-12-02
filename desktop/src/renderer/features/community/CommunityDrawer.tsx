@@ -88,7 +88,8 @@ function CommunityOf({ symbol }: { readonly symbol: StreamSymbol }) {
   )
 }
 
-function NewsList({ hits }: { readonly hits: readonly NewsHit[] }) {
+/** 기사 목록. 행을 누르면 기사를 외부 브라우저에서 엶. */
+export function NewsList({ hits }: { readonly hits: readonly NewsHit[] }) {
   if (hits.length === 0) return <p className="placeholder small">찾은 기사가 없습니다</p>
   return (
     <ol className="disclosure-rows" aria-label="뉴스 목록">

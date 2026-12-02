@@ -27,6 +27,7 @@ import { PriceArea } from '@renderer/features/price/PriceArea'
 import { PollingFallbackAgent } from '@renderer/features/price/PollingFallbackAgent'
 import { OrderArea } from '@renderer/features/order/OrderArea'
 import { CommunityDrawer } from '@renderer/features/community/CommunityDrawer'
+import { OverviewArea } from '@renderer/features/overview/OverviewArea'
 import { PensionModal } from '@renderer/features/pension/PensionModal'
 import { MoversDrawer } from '@renderer/features/ranking/MoversDrawer'
 import { StockInfoDrawer } from '@renderer/features/stockInfo/StockInfoDrawer'
@@ -232,7 +233,7 @@ export function MainShell({ user }: { readonly user: ApiUser | null }) {
                 </section>
                 {splitter('rightPrice', 'horizontal', '가격·토론 구분선')}
                 <section className="area debate" aria-label="토론">
-                  {user !== null && <p className="placeholder">토론</p>}
+                  {user !== null && <OverviewArea />}
                 </section>
               </div>
             </div>

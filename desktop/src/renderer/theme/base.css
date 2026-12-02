@@ -1779,3 +1779,19 @@ button.chip[aria-selected='true'] {
   margin: 8px 0 0;
   color: var(--ink3);
 }
+
+/* 4번 영역의 종목 개요: 위에서부터 채우고 넘치면 영역 안에서 스크롤 */
+.four-areas .debate {
+  place-items: stretch;
+}
+.overview-area {
+  height: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  overflow: hidden auto;
+  padding: 10px 12px;
+  color: var(--ink);
+}
+.overview-area .disclosure-rows {
+  margin-top: 0;
+}

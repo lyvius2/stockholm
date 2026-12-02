@@ -110,7 +110,7 @@ describe('App 진입 분기', () => {
     })
     renderApp(<App />)
     expect(await screen.findByText('종목을 고르면 차트가 보입니다')).toBeDefined()
-    expect(screen.getByText('토론')).toBeDefined()
+    expect(screen.getByText('종목을 고르면 개요가 보입니다')).toBeDefined()
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(screen.getByRole('button', { name: '👤 월터' })).toBeDefined()
   })
