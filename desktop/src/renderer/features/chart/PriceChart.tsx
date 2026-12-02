@@ -16,7 +16,7 @@ import {
   type Time,
   type UTCTimestamp,
 } from 'lightweight-charts'
-import type { ApiChart, ApiChartBar, Resolution } from '@renderer/generated/api-chart'
+import type { ApiChart, ApiChartBar } from '@renderer/generated/api-chart'
 import type { StreamSymbol } from '@renderer/data/stream/MarketStream'
 import { formatDecimal } from '@renderer/shared/format/decimal'
 import {
@@ -33,8 +33,8 @@ import {
 
 export interface PriceChartProps {
   readonly symbol: StreamSymbol
-  /** 지금 요청한 봉 단위. 응답이 오기 전에도 차트를 한 번만 만들려고 응답이 아니라 요청에서 받음. */
-  readonly resolution: Resolution
+  /** 지금 고른 기간 탭. 같은 봉 단위라도 기간이 다르면(3달·1년) 다른 화면이므로 보이는 구간을 다시 맞춤. */
+  readonly rangeKey: string
   readonly chart: ApiChart | undefined
   /** 그릴 봉(세션 날짜로 거르고 진행 봉을 합친 것). */
   readonly bars: readonly ApiChartBar[]
@@ -75,7 +75,18 @@ function readPalette(): Palette {
 }
 
 const asTime = (seconds: number): UTCTimestamp => seconds as UTCTimestamp
-const withAlpha = (hex: string, alpha: string) => `color-mix(in srgb, ${hex} ${alpha}, transparent)`
+
+/**
+ * 토큰 색(#rrggbb)에 투명도를 입힘.
+ * 차트 라이브러리는 축 꼬리표의 글자색을 정하려고 색 문자열을 직접 해석하는데 color-mix()를 읽지 못해 예외를 던지고,
+ * 그러면 크기 재배치가 중간에 멈춰 시간축이 사라지므로 rgba()로 넘김.
+ */
+export function withAlpha(hex: string, percent: number): string {
+  const digits = /^#([0-9a-f]{6})$/i.exec(hex.trim())?.[1]
+  if (digits === undefined) return hex
+  const channel = (start: number) => parseInt(digits.slice(start, start + 2), 16)
+  return `rgba(${channel(0)}, ${channel(2)}, ${channel(4)}, ${percent / 100})`
+}
 
 interface Scene {
   readonly chart: IChartApi
@@ -94,57 +105,114 @@ interface Scene {
  * REST 응답이 바뀌면 setData로 전부, 스트림 진행 봉만 바뀌면 끝 봉부터 update로 그려 체결마다 다시 그리지 않음.
  * 라이선스(Apache-2.0)의 링크 조건은 라이브러리 기본 로고(attributionLogo)로, 귀속 문구는 차트 헤더와 NOTICE 파일로 지킴.
  */
-export function PriceChart({ symbol, resolution, chart, bars, isDetailed }: PriceChartProps) {
+export function PriceChart({ symbol, rangeKey, chart, bars, isDetailed }: PriceChartProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const sceneRef = useRef<Scene | null>(null)
-  // 무엇을 그렸는지: 장면 키, 그린 REST 응답, 마지막 봉 시각. REST가 바뀌면 전부, 스트림만 바뀌면 끝 봉만 그림
-  const drawnRef = useRef<{ key: string; chart: ApiChart | null; lastTime: number }>({
-    key: '',
-    chart: null,
-    lastTime: Number.NEGATIVE_INFINITY,
-  })
+  // 무엇을 그렸는지: 종목, 화면(종목 + 기간), 그린 REST 응답, 마지막 봉 시각.
+  // REST가 바뀌면 전부, 스트림만 바뀌면 끝 봉만 그림
+  const drawnRef = useRef<Drawn>(NOTHING_DRAWN)
 
-  // 모드·종목·봉 단위가 바뀌면 차트를 새로 만듦(시리즈 구성이 다름)
-  const sceneKey = `${isDetailed ? 'D' : 'S'}:${symbol.market}:${symbol.code}:${resolution}`
+  // 차트는 모드(시리즈 구성)가 바뀔 때만 새로 만듦.
+  // 종목·기간이 바뀔 때마다 새로 만들면 빈 차트가 한 번 보였다가 그려져 전환이 끊겨 보임
   useEffect(() => {
     const container = containerRef.current
     if (container === null) return undefined
     const scene = buildScene(container, isDetailed, readPalette())
     sceneRef.current = scene
-    drawnRef.current = { key: '', chart: null, lastTime: Number.NEGATIVE_INFINITY }
+    drawnRef.current = NOTHING_DRAWN
     const stopTheme = watchTheme(() => applyPalette(scene, readPalette()))
     return () => {
       stopTheme()
       scene.chart.remove()
       sceneRef.current = null
     }
-  }, [sceneKey, isDetailed])
+  }, [isDetailed])
 
+  const symbolKey = `${symbol.market}:${symbol.code}`
+  const viewKey = `${symbolKey}:${rangeKey}`
   useEffect(() => {
     const scene = sceneRef.current
-    if (scene === null || chart === undefined) return
-    const market = symbol.market
+    if (scene === null) return
     const drawn = drawnRef.current
+    if (chart === undefined) {
+      // 같은 종목의 기간만 바꿨으면 새 봉이 올 때까지 직전 그림을 그대로 두고,
+      // 종목을 바꿨으면 남의 봉이 새 종목 이름 아래 남지 않게 바로 비움
+      if (drawn.symbolKey !== '' && drawn.symbolKey !== symbolKey) {
+        clearAll(scene)
+        drawnRef.current = NOTHING_DRAWN
+      }
+      return
+    }
+    const market = symbol.market
     const palette = readPalette()
-    const isNewScene = drawn.key !== sceneKey
-    if (isNewScene || drawn.chart !== chart) {
+    const isNewView = drawn.viewKey !== viewKey
+    if (isNewView || drawn.chart !== chart) {
       // REST 응답이 새로 왔으면 과거 봉·이동평균이 보정됐을 수 있어 전부 다시 그림
       setAll(scene, chart, bars, market, palette)
-      // 확대·이동은 사용자가 조작한 상태이므로 장면이 새로 생겼을 때만 전체 구간이 보이게 조정함
-      if (isNewScene) scene.chart.timeScale().fitContent()
+      // 확대·이동은 사용자가 조작한 상태이므로 종목이나 기간이 바뀌었을 때만 전체 구간이 보이게 맞춤
+      if (isNewView) scene.chart.timeScale().fitContent()
     } else {
       updateFrom(scene, bars, market, drawn.lastTime, palette)
     }
     decorate(scene, bars, market, palette, isDetailed, chart)
     const lastBar = bars[bars.length - 1]
     drawnRef.current = {
-      key: sceneKey,
+      symbolKey,
+      viewKey,
       chart,
       lastTime: lastBar === undefined ? Number.NEGATIVE_INFINITY : Date.parse(lastBar.openTime),
     }
-  }, [chart, bars, symbol.market, sceneKey, isDetailed])
+  }, [chart, bars, symbol.market, symbolKey, viewKey, isDetailed])
 
   return <div ref={containerRef} className="price-chart" data-testid="price-chart" />
+}
+
+interface Drawn {
+  readonly symbolKey: string
+  readonly viewKey: string
+  readonly chart: ApiChart | null
+  readonly lastTime: number
+}
+
+const NOTHING_DRAWN: Drawn = {
+  symbolKey: '',
+  viewKey: '',
+  chart: null,
+  lastTime: Number.NEGATIVE_INFINITY,
+}
+
+/**
+ * 가격 눈금의 표기: 원화는 소수점 없이, 달러는 소수 둘째 자리까지, 둘 다 천 단위 구분.
+ * 차트를 종목마다 새로 만들지 않으므로 그릴 때마다 그 종목의 시장에 맞춰 넣음.
+ */
+function applyPriceFormat(scene: Scene, market: StreamSymbol['market']) {
+  const digits = market === 'KR' ? 0 : 2
+  const formatter = new Intl.NumberFormat('ko-KR', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  })
+  const priceFormat = {
+    type: 'custom' as const,
+    minMove: market === 'KR' ? 1 : 0.01,
+    formatter: (price: number) => formatter.format(price),
+  }
+  scene.line?.applyOptions({ priceFormat })
+  scene.candles?.applyOptions({ priceFormat })
+  scene.averages.forEach((series) => series.applyOptions({ priceFormat }))
+}
+
+function clearAll(scene: Scene) {
+  scene.line?.setData([])
+  scene.candles?.setData([])
+  scene.averages.forEach((series) => series.setData([]))
+  scene.volume?.setData([])
+  scene.volumeAverage?.setData([])
+  scene.markers.setMarkers([])
+  const series = scene.line ?? scene.candles
+  if (series !== null && scene.currentPriceLine !== null) {
+    series.removePriceLine(scene.currentPriceLine)
+    scene.currentPriceLine = null
+  }
 }
 
 function buildScene(container: HTMLElement, isDetailed: boolean, palette: Palette): Scene {
@@ -158,8 +226,8 @@ function buildScene(container: HTMLElement, isDetailed: boolean, palette: Palett
       attributionLogo: true,
     },
     grid: {
-      vertLines: { color: withAlpha(palette.line, '60%') },
-      horzLines: { color: withAlpha(palette.line, '60%') },
+      vertLines: { color: withAlpha(palette.line, 60) },
+      horzLines: { color: withAlpha(palette.line, 60) },
     },
     crosshair: { mode: CrosshairMode.Normal },
     rightPriceScale: { borderColor: palette.line },
@@ -171,7 +239,8 @@ function buildScene(container: HTMLElement, isDetailed: boolean, palette: Palett
       color: palette.up,
       lineWidth: 2,
       priceLineVisible: false,
-      lastValueVisible: true,
+      // 현재가 점선이 축에 값을 달므로 마지막 값 꼬리표까지 켜면 같은 값이 둘 겹침
+      lastValueVisible: false,
     })
     return {
       chart,
@@ -192,6 +261,7 @@ function buildScene(container: HTMLElement, isDetailed: boolean, palette: Palett
     wickUpColor: palette.up,
     wickDownColor: palette.down,
     priceLineVisible: false,
+    lastValueVisible: false,
   })
   const averages = AVERAGE_WINDOWS.map((_, index) =>
     chart.addSeries(LineSeries, {
@@ -241,6 +311,7 @@ function setAll(
   market: StreamSymbol['market'],
   palette: Palette,
 ) {
+  applyPriceFormat(scene, market)
   if (scene.line !== null) {
     scene.line.setData(
       toCloseLine(bars, market).map((p) => ({ time: asTime(p.time), value: p.value })),
@@ -257,7 +328,7 @@ function setAll(
     toVolumes(bars, market).map((v) => ({
       time: asTime(v.time),
       value: v.value,
-      color: withAlpha(v.isUp ? palette.up : palette.down, '55%'),
+      color: withAlpha(v.isUp ? palette.up : palette.down, 55),
     })),
   )
   scene.volumeAverage?.setData(toLineData(toAverageLine(bars, chart.volumeAverage, market)))
@@ -286,7 +357,7 @@ function updateFrom(
       scene.volume?.update({
         time,
         value: volume.value,
-        color: withAlpha(volume.isUp ? palette.up : palette.down, '55%'),
+        color: withAlpha(volume.isUp ? palette.up : palette.down, 55),
       })
   }
 }
@@ -377,8 +448,8 @@ function applyPalette(scene: Scene, palette: Palette) {
   scene.chart.applyOptions({
     layout: { textColor: palette.ink2 },
     grid: {
-      vertLines: { color: withAlpha(palette.line, '60%') },
-      horzLines: { color: withAlpha(palette.line, '60%') },
+      vertLines: { color: withAlpha(palette.line, 60) },
+      horzLines: { color: withAlpha(palette.line, 60) },
     },
     rightPriceScale: { borderColor: palette.line },
     timeScale: { borderColor: palette.line },

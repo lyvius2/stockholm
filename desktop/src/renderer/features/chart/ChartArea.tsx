@@ -117,7 +117,7 @@ function ChartOf({ symbol }: { readonly symbol: StreamSymbol }) {
       ) : (
         <PriceChart
           symbol={symbol}
-          resolution={request.resolution}
+          rangeKey={view.isDetailed ? view.detailedResolution : view.simpleRange}
           chart={data.chart}
           bars={data.bars}
           isDetailed={view.isDetailed}

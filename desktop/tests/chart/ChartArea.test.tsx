@@ -161,12 +161,15 @@ describe('ChartArea', () => {
     renderArea()
     await waitFor(() => expect(useChartViewStore.getState().isLoaded).toBe(true))
     fireEvent.click(screen.getByRole('tab', { name: '1년' }))
-    await waitFor(() => expect(chartRequests().at(-1)).toContain('resolution=DAY'))
-    expect(chartRequests().at(-1)).toContain('count=250')
+    // 1년 탭의 일봉 250개는 눌러서든 미리 받기로든 한 번은 받음
+    await waitFor(() =>
+      expect(chartRequests().some((path) => path.includes('resolution=DAY&count=250'))).toBe(true),
+    )
 
-    // 장중(1분봉) → 1년(일봉) → 자세한 차트(일봉): 봉 단위나 모드가 바뀔 때마다 차트를 새로 만듦
+    // 장중 → 1년은 같은 차트에 다시 그리고, 자세한 차트로 바꿀 때만(시리즈 구성이 달라짐) 새로 만듦
+    expect(createdCharts).toHaveLength(1)
     fireEvent.click(screen.getByLabelText('자세한 차트'))
-    await waitFor(() => expect(createdCharts).toHaveLength(3))
+    await waitFor(() => expect(createdCharts).toHaveLength(2))
     const detailed = createdCharts.at(-1)
     expect(detailed?.series.map((s) => s.kind)).toEqual([
       'Candlestick',
@@ -192,6 +195,76 @@ describe('ChartArea', () => {
 
     fireEvent.click(screen.getByLabelText('자세한 차트'))
     expect(screen.getByRole('tab', { name: '1년' }).getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('기간 탭을 바꾸면 차트를 새로 만들지 않고 같은 차트에 다시 그리며, 봉 단위가 같은 기간끼리도 보이는 구간을 다시 맞춤', async () => {
+    renderArea()
+    await waitFor(() => expect(useChartViewStore.getState().isLoaded).toBe(true))
+    await waitFor(() => expect(createdCharts[0]?.fitContent).toHaveBeenCalledTimes(1))
+    const line = createdCharts[0]?.series[0]
+
+    // 1년과 3달은 둘 다 일봉이지만 봉 수가 달라 구간을 다시 맞춰야 함
+    fireEvent.click(screen.getByRole('tab', { name: '1년' }))
+    await waitFor(() => expect(createdCharts[0]?.fitContent).toHaveBeenCalledTimes(2))
+    fireEvent.click(screen.getByRole('tab', { name: '3달' }))
+    await waitFor(() =>
+      expect(chartRequests().some((path) => path.includes('count=65'))).toBe(true),
+    )
+    await waitFor(() => expect(createdCharts[0]?.fitContent).toHaveBeenCalledTimes(3))
+
+    expect(createdCharts).toHaveLength(1)
+    expect(createdCharts[0]?.remove).not.toHaveBeenCalled()
+    // 새 봉이 오기 전에 빈 자료로 지우지 않아 직전 그림이 남아 있음
+    expect(line?.setData.mock.calls.every(([points]) => (points as unknown[]).length > 0)).toBe(
+      true,
+    )
+  })
+
+  it('한 탭의 봉을 받으면 나머지 간단 모드 탭(5년·전체 제외)을 미리 받아, 그 탭을 눌러도 다시 받지 않음', async () => {
+    renderArea()
+    await waitFor(() => expect(chartRequests()).toHaveLength(5))
+    expect(chartRequests().map((path) => new URL(`http://x${path}`).search)).toEqual([
+      '?market=KR&code=005930&resolution=MINUTE_1&count=500',
+      '?market=KR&code=005930&resolution=MINUTE_5&count=300',
+      '?market=KR&code=005930&resolution=MINUTE_30&count=200',
+      '?market=KR&code=005930&resolution=DAY&count=65',
+      '?market=KR&code=005930&resolution=DAY&count=250',
+    ])
+
+    fireEvent.click(screen.getByRole('tab', { name: '1년' }))
+    await waitFor(() => expect(createdCharts[0]?.fitContent).toHaveBeenCalledTimes(2))
+    fireEvent.click(screen.getByRole('tab', { name: '장중' }))
+    await waitFor(() => expect(createdCharts[0]?.fitContent).toHaveBeenCalledTimes(3))
+
+    expect(chartRequests()).toHaveLength(5)
+  })
+
+  it('가격 눈금은 원화면 소수점 없이 천 단위로 끊어 적음', async () => {
+    renderArea()
+    const line = await waitFor(() => {
+      const series = createdCharts[0]?.series[0]
+      expect(series?.createPriceLine).toHaveBeenCalled()
+      return series
+    })
+    const format = line?.applyOptions.mock.calls
+      .map(
+        ([options]) =>
+          (options as { priceFormat?: { formatter: (n: number) => string } }).priceFormat,
+      )
+      .find((priceFormat) => priceFormat !== undefined)
+    expect(format?.formatter(192000)).toBe('192,000')
+  })
+
+  it('종목을 바꾸면 새 봉이 오기 전에 앞 종목의 그림을 비움', async () => {
+    renderArea()
+    await waitFor(() => expect(createdCharts[0]?.fitContent).toHaveBeenCalledTimes(1))
+    const line = createdCharts[0]?.series[0]
+
+    act(() => useStockStore.getState().select({ market: 'KR', code: '000660' }))
+
+    expect(line?.setData.mock.calls.at(-1)?.[0]).toEqual([])
+    expect(createdCharts).toHaveLength(1)
+    await waitFor(() => expect(createdCharts[0]?.fitContent).toHaveBeenCalledTimes(2))
   })
 
   it('설정을 읽기 전의 변경은 저장하지 않아 옛 설정을 기본값으로 덮지 않음', async () => {
