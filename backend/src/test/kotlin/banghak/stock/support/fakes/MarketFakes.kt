@@ -125,6 +125,9 @@ class MemoryStockMaster : StockMasterPort {
     override fun find(symbol: Symbol): StockSummary? =
         saved[symbol]?.takeIf { !it.isDelisted }?.let(StockSummary::of)
 
+    override fun listed(market: Market): List<StockSummary> =
+        saved.values.filter { !it.isDelisted && it.symbol.market == market }.map(StockSummary::of)
+
     override fun search(query: StockQuery): List<StockSummary> =
         saved.values
             .filter { !it.isDelisted }

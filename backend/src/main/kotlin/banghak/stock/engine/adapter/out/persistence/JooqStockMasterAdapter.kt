@@ -67,6 +67,15 @@ class JooqStockMasterAdapter(
             .fetchOne()
             ?.let(::summaryOf)
 
+    @Transactional(readOnly = true)
+    override fun listed(market: Market): List<StockSummary> =
+        dsl.select(*SUMMARY_COLUMNS)
+            .from(STOCK_MASTER)
+            .where(MARKET.eq(market.name))
+            .and(DELISTED.eq(0))
+            .fetch()
+            .map(::summaryOf)
+
     // 앞부분 일치를 먼저, 그 안에서는 이름 순.
     // 검색어의 % _는 글자 그대로 다룸
     @Transactional(readOnly = true)

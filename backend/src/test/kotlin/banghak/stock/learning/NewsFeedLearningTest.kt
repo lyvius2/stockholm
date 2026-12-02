@@ -1,5 +1,6 @@
 package banghak.stock.learning
 
+import banghak.stock.engine.adapter.out.rss.RssParser
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -92,6 +93,26 @@ class NewsFeedLearningTest : LearningTestSupport() {
         }
 
         assertThat(statuses).contains(200)
+    }
+
+    @Test
+    @DisplayName("제품의 RSS 해석기가 실제 언론사 피드 셋에서 기사를 읽고 발행 시각을 모두 해석함")
+    fun productionParserReadsRealFeeds() {
+        FEEDS.drop(1).forEach { (label, url) ->
+            Thread.sleep(CALL_GAP_MILLIS)
+            val request =
+                Request.Builder().url(url).header("User-Agent", "Stockholm/learning").build()
+            client.newCall(request).execute().use { response ->
+                val bytes = response.body.bytes()
+                val articles = RssParser.parse(bytes)
+                val items = ITEM.findAll(String(bytes, Charsets.UTF_8)).count()
+                notes.finding(
+                    "제품 해석기 $label: 항목 $items 중 기사 ${articles.size}, 요약 있는 기사 ${articles.count { it.summary.isNotBlank() }}"
+                )
+
+                assertThat(articles).hasSize(items)
+            }
+        }
     }
 
     private fun dateOf(item: JsonNode): String =

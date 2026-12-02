@@ -1,6 +1,7 @@
 package banghak.stock.core.port
 
 import banghak.stock.core.domain.market.ListingBoard
+import banghak.stock.core.domain.market.Market
 import banghak.stock.core.domain.market.StockProfile
 import banghak.stock.core.domain.market.StockQuery
 import banghak.stock.core.domain.market.StockSummary
@@ -29,6 +30,9 @@ interface StockMasterPort {
      * 없거나 상장폐지면 null.
      */
     fun find(symbol: Symbol): StockSummary?
+
+    /** 한 시장의 상장 중인 종목 전체. */
+    fun listed(market: Market): List<StockSummary>
 
     /**
      * 종목명·코드·영문명 앞부분 또는 초성으로 상장 중인 종목을 찾음.
