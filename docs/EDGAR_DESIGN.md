@@ -135,9 +135,18 @@ F15의 `financial_statement`([`docs/STOCK_INFO_DESIGN.md`](STOCK_INFO_DESIGN.md)
 4. `6-K`(ADR)에는 `items`가 없어 분류가 어렵다 — 제목(`primaryDocDescription`) 키워드로 보조할지.
 5. F5 미국 스크리닝에 frames API를 쓸지(한 호출로 전 종목 한 분기 값).
 
+## 11. 구현 현황 — 티커와 CIK 대응
+
+- `UsCompanyDirectorySync`가 하루에 한 번(한 시간마다 확인) `company_tickers.json`을 받아 `edgar_ticker`(티커 → CIK)와 `edgar_entity`(CIK → 회사 이름)에 upsert한다. 목록에서 빠진 티커는 지운다. `UsCompanyDirectoryStorePort.cikOf(symbol)`로 회사별 API를 부를 수 있다.
+- User-Agent는 `Stockholm/0.1 ({연락처 이메일})`. 이메일은 공유 설정 `SEC_CONTACT_EMAIL`에서 읽고, 없으면 조용히 건너뛴다. 이메일은 로그·예외에 싣지 않는다.
+- 공용 HTTP 클라이언트가 User-Agent를 무조건 덮어쓰던 것을, 호출한 쪽이 정했으면 그대로 두게 바꿨다(SEC 요청에 필요).
+- 실제 파일로 확인: 티커 10,358개(전부 우리 종목 형식에 맞음), 회사 7,965개.
+- 아직 없는 것: 제출 목록 감시(4장), 재무(5장), 원문 수집.
+
 ## Changes
 
 | 날짜 | 변경 |
 |---|---|
 | 2026-09-29 | 티커 → CIK 대응을 `edgar_ticker` 로 분리(한 회사의 여러 티커), `edgar_entity` 에서 티커 열 제거 |
 | 2026-12-02 | 학습 테스트 결과 반영: `www.sec.gov` 계열이 연락처 UA로 통과, 조건부 요청 미지원, companyfacts 크기·매출 태그 대체, 13F 정보표 파일 이름 |
+| 2026-12-02 | 11장 구현 현황 추가(티커와 CIK 대응 동기화) |

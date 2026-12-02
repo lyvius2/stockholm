@@ -155,3 +155,4 @@
 | 2026-09-27 | OkHttp 공용 클라이언트의 TLS 규칙을 `TlsPolicy`로 분리: DART 가 TLS 1.2 DHE 묶음만 받아 OkHttp 기본 규칙으로는 handshake 실패. JDK 정책이 켜 둔 묶음 전부 제시 |
 | 2026-09-29 | 테스트 의존성 `com.squareup.okhttp3:mockwebserver3` 5.5.0(Apache-2.0) 추가: 토스 웹소켓 어댑터를 실제 웹소켓 왕복으로 검증(WireMock 3 은 웹소켓 미지원). 런타임 의존 없음 |
 | 2026-10-13 | desktop 의존성 `lightweight-charts` 5.2.1(Apache-2.0) 추가(사용자 승인): 차트 두 모드. 라이선스 조건은 셋으로 지킴 — 링크는 라이브러리 기본 로고(`layout.attributionLogo`), 귀속 문구(NOTICE)는 차트 헤더 표시, 재배포 고지는 `desktop/resources/licenses/lightweight-charts/{LICENSE,NOTICE}` 를 dmg 에 포함. 렌더러 전용이라 GraalVM 과 무관. 테스트는 캔버스 없이 호출만 기록하는 가짜 모듈로 대체 |
+| 2026-12-02 | `lucene-core`·`lucene-analysis-nori` 10.5.1(Apache-2.0)을 실제 의존성으로 추가(버전 카탈로그에는 있었음): 지식 검색의 한국어 형태소 분석 + BM25. JVM 모드에서 동작 확인, 네이티브 이미지 호환은 확인하지 않음(engine은 JVM 배포라 대상 아님) |

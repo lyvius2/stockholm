@@ -1392,7 +1392,8 @@ erDiagram
 | V2.8 | 2 | `fill_queue`(체결 증분 아웃박스), `lot_ledger`(원장 시작 시각), `lot.opening`(기초 lot) |
 | V2.7 | 2 | `broker_order.version`(낙관적 잠금. 실시간 이벤트와 재동기가 같은 주문을 동시에 고칠 때 먼저 읽은 진행으로 덮지 않게) |
 | V2.5 | 2 | `broker_order.filled_amount_*`(누적 체결 금액. 새 체결분 단가 = 금액 차이 ÷ 수량 차이, 평균가 × 수량의 반올림 오차를 피함) |
-| V3 | 3 수집·RAG | 9장 전부(`pension_*`, `etf_*`, `translation_*` 포함) |
+| V3 | 3 수집·RAG | 지식 표 넷: `knowledge_document`·`knowledge_symbol`·`index_status`·`symbol_alias` |
+| V3.1~ | 3 | 9장의 나머지(공시·재무·배당·수급·연기금·`etf_*`·`translation_*`)는 각 기능을 지을 때 소버전으로 더함. 어댑터를 짓기 전에 표를 확정하면 구현하면서 고칠 일이 생기기 때문 |
 | V4 | 4 토론·추천·리포트 | `debate_*`, `stock_outlook_digest`, `industry_digest`, `related_symbol`, `recommendation`, `market_report`, `llm_route`·`llm_budget`·`llm_price`·`llm_usage` |
 | V5 | 5 학습 | `prediction_outcome`, `persona_weight`, `persona_weight_history`, `retrospective` |
 | V6 | 6 자동화 | `automation_setting`, `guardrail_limits`, `auto_sell_permission`, `kill_switch`, `auto_buy_exclusion`, `approval_request`, `simulated_order` |
@@ -1433,3 +1434,6 @@ erDiagram
 | 2026-10-01 | V2.11: `candle_coverage`. `candle` 을 쓰기 시작함(jOOQ 일괄 upsert, `is_final` 은 받은 시각에 끝나지 않은 봉이면 0) |
 | 2026-10-01 | `market_calendar` 사용 시작(cache-aside, 90일 미리 받기) |
 | 2026-10-03 | `market_index_quote` 사용 시작(F23) |
+| 2026-12-02 | V3: 지식 표 넷만 먼저 만듦(사용자 결정). 9장의 나머지 표는 V3.1부터 기능별 소버전. `knowledge_document`에 `CHECK (scope <> 'USER' OR user_id IS NOT NULL)`, `knowledge_symbol`·`index_status`는 물리 FK(CASCADE) |
+| 2026-12-02 | V3.1: `kr_disclosure`. 9장 정의에 `corp_name`을 더함(공시 제목 표시용, 고유번호 표 없이도 읽히게). `document_id`는 상장 종목 공시만 채움(물리 FK 없음) |
+| 2026-12-02 | V3.2: `pension_dataset`(`amendment` 열 추가)·`pension_holdings_snapshot`·`pension_holding`·`pension_holdings_change`(`prev_dataset_id`로 앞선 자료를 가리킴). `pension_holding.raw_json`과 `pension_symbol_alias`는 아직 만들지 않음 |

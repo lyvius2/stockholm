@@ -50,7 +50,7 @@ backend/
    │  │  │  ├─ eventlog/     EventEnvelope  DomainEvent(sealed, 이벤트 36개는 같은 파일)  SyncScope  SyncScopes(종류→범위 표)
    │  │  │  ├─ lease/        LeaseState
    │  │  │  ├─ debate/       PersonaDefinition  PersonaId  DebateSession  DebateTheme  Utterance  Intervention  InterventionKind  Verdict  Conclusion  CitationRef
-   │  │  │  ├─ knowledge/    KnowledgeDocument  DocType  Scope  Grade  SearchQuery(asOf 필수)  SearchHit  SentimentSnapshot
+   │  │  │  ├─ knowledge/    KnowledgeDocument  Corpus  DocType  SourceGrade  KnowledgeQuery(asOf·reader 필수)  KnowledgeHit  TextChunker  SentimentSnapshot
    │  │  │  ├─ pension/      PensionDataset  PensionHolding  PensionChange
    │  │  │  ├─ recommend/    Recommendation  RecommendationId  ScreeningResult
    │  │  │  ├─ report/       MarketReport  Forecast
@@ -96,7 +96,7 @@ backend/
    │  │  │     │             TossCalendarClient  TossIndexClient  TossRealtimeAdapter(WebSocket)  TossTradingAdapter  TossMarketDataAdapter  TossCredentialVerifier  fallback/
    │  │  │     ├─ krx/  kis/  dart/  edgar/  naver/  rss/  massive/  odcloud/  fred/  ecos/  kftc/  slack/  macos/
    │  │  │     ├─ llm/       OpenAiProvider  AnthropicProvider  DeepSeekProvider  OllamaProvider  ProviderRegistry  OllamaEmbeddingAdapter
-   │  │  │     ├─ lucene/    LuceneIndex  NoriAnalyzerConfig  HybridSearcher  IndexStatusTracker
+   │  │  │     ├─ lucene/    LuceneKnowledgeIndex(Nori BM25 색인·검색. 벡터 검색은 4단계)
    │  │  │     ├─ mirofish/  MirofishInstaller  MirofishProcess  MirofishAdapter
    │  │  │     ├─ keychain/  KeychainSecretStore(`security` CLI, SecretStorePort+SecretReader)  SecretReader  KeychainProperties   (MemorySecretStore는 test/support/fakes)
    │  │  │     └─ persistence/  entity/(표 이름 1:1)  repository/(JPA, UserId 필수, 16자 초과 → @Query)  jooq/(Join·Bulk)  projection/  converter/  SqliteConfig(풀 2개·Flyway·EMF·jOOQ)  DbProperties  ReadWriteRoutingDataSource  JpaEventStore
@@ -237,3 +237,11 @@ protocol/
 | 2026-10-17 | 배치 설정: `core/domain/account/LayoutView(Drawer)`, `core/usecase/ChartViewUseCase(LayoutViewSettingUseCase)`, `adapter/in/web/session/LayoutViewController`. desktop `data/store/layoutView`, `layout/Splitter` |
 | 2026-10-17 | 조건주문 탭(F1): desktop `features/order/{ConditionalOrderPanel,ConditionalOrderForm,ConditionalOrderList,conditionalLabels}` |
 | 2026-12-02 | `engine/adapter/out/kis/`(종목 마스터 파일 → 관리종목 지정 현황), `core/domain/market/AdministrativeIssues`, `core/port/AdministrativeIssuePort`, `core/usecase/AdministrativeIssueUseCase`, `engine/application/market/AdministrativeIssueService`, `adapter/in/scheduler/AdministrativeIssueScheduler` |
+| 2026-12-02 | 지식 검색 뼈대: `core/domain/knowledge`, `core/port/KnowledgePort`·`KnowledgeDocumentStorePort`, `core/usecase/KnowledgeUseCase`, `engine/application/research/KnowledgeLibraryService`, `engine/adapter/out/lucene/LuceneKnowledgeIndex`, `persistence/JpaKnowledgeDocumentStore`, `scheduler/KnowledgeIndexScheduler`. 테스트 리소스 `config/application.yml`(데이터 폴더 안전망) |
+| 2026-12-02 | 뉴스 수집: `core/domain/knowledge/{News,SymbolLinker}`, `core/port/NewsPort`, `engine/application/research/NewsCollector`, `engine/adapter/out/rss/{RssNewsAdapter,RssParser}`, `scheduler/NewsCollectionScheduler`. `StockMasterPort.listed(market)` 추가 |
+| 2026-12-02 | 공시 감시: `core/domain/knowledge/KrDisclosure`, `core/domain/guardrail/DisclosureClassifier`, `core/port/DisclosurePort`·`DisclosureStorePort`, `engine/application/research/DisclosureWatcher`, `engine/adapter/out/dart/DartDisclosureAdapter`, `persistence/JpaDisclosureStore`, `scheduler/DisclosureWatchScheduler` |
+| 2026-12-02 | 지식 조회 API: `core/usecase/BrowseKnowledgeUseCase`, `engine/adapter/in/web/knowledge/KnowledgeController`, `protocol/schemas/api/api-knowledge-hits` |
+| 2026-12-02 | 고유번호 대응: `core/domain/knowledge/KrCorp`, `core/port/CorpDirectoryPort`·`CorpDirectoryStorePort`, `engine/application/research/CorpDirectorySync`, `engine/adapter/out/dart/DartCorpCodeAdapter`, `persistence/JooqCorpDirectoryStore`, `scheduler/CorpDirectoryScheduler` |
+| 2026-12-02 | KRX 일별 수집: `core/domain/market/KrxDaily`, `core/port/KrxDailyPort`·`KrxDailyStorePort`, `core/usecase/KrxDailyUseCase`, `engine/application/market/KrxDailyCollector`, `engine/adapter/out/krx/KrxDailyAdapter`, `persistence/JooqKrxDailyStore`, `scheduler/KrxDailyScheduler` |
+| 2026-12-02 | 미국 대응: `core/domain/knowledge/UsCompany`, `core/port/UsCompanyDirectoryPort`·`UsCompanyDirectoryStorePort`, `engine/application/research/UsCompanyDirectorySync`, `engine/adapter/out/edgar/EdgarTickerAdapter`, `persistence/JooqUsCompanyDirectoryStore`, `scheduler/UsCompanyDirectoryScheduler` |
+| 2026-12-02 | 국민연금 13F: `core/domain/pension/PensionHoldings`, `core/port/PensionHoldingsPort`·`PensionHoldingsStorePort`, `core/usecase/PensionHoldingsUseCase`, `engine/application/research/PensionHoldingsWatcher`, `engine/adapter/out/edgar/{EdgarPensionHoldingsAdapter,EdgarUserAgent}`, `persistence/JooqPensionHoldingsStore`, `scheduler/PensionHoldingsScheduler`, `shared/util/CallPacer`(호출 간격, KRX·EDGAR가 함께 씀) |

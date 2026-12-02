@@ -2,7 +2,7 @@
 
 > 문서 지도: [docs/INDEX.md](INDEX.md) · 기준 문서: [PROJECT.md](../PROJECT.md) · 작업 규칙: [CLAUDE.md](../CLAUDE.md) · 개발 순서: [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md)
 
-작성: 2026-09-20 / 상태: 초안 v1 [제안]
+작성: 2026-09-20 / 상태: 초안 v1 [제안]. R1의 저장·색인·검색 뼈대는 구현됨(13장)
 관련: [`PROJECT.md`](../PROJECT.md) 6장(데이터), 9장(F5·F6·F9·F10), [`docs/EXTERNAL_APIS.md`](EXTERNAL_APIS.md)
 
 ## 1. 결론 요약
@@ -199,3 +199,27 @@ R1은 PROJECT.md 개발 3단계, R2는 4단계, R3는 5단계와 함께 진행�
 1. 임베딩 기본값을 로컬 Ollama로 하는 안 — Mac mini에는 맞지만, 밖에서 쓰는 Mac에서도 Ollama를 띄울지, 그쪽은 API 임베딩으로 갈지
 2. 뉴스 수집 범위를 "보유·관심·후보 종목 + 시장 전반"으로 제한하는 안
 3. 개인 코퍼스(토론·회고)가 외부 LLM API로 전달되는 것에 대한 방침 → [`docs/LLM_ROUTING.md`](LLM_ROUTING.md) 8장의 "사용자별·제공자별 개인 데이터 전송 허용 스위치"로 다룬다
+
+## 13. 구현 현황 (R1 뼈대)
+
+수집기는 아직 없고, 문서를 넣으면 저장·색인·검색이 되는 뼈대까지다.
+
+- **배치**: 10장의 패키지 그림은 옛 구조다. 실제 위치는 `core/domain/knowledge`(`KnowledgeDocument`·`Corpus`·`DocType`·`SourceGrade`·`KnowledgeQuery`·`KnowledgeHit`·`TextChunker`), `core/port/KnowledgePort`·`KnowledgeDocumentStorePort`, `core/usecase/KnowledgeUseCase`, `engine/application/research/KnowledgeLibraryService`, `engine/adapter/out/lucene/LuceneKnowledgeIndex`, `engine/adapter/out/persistence/JpaKnowledgeDocumentStore`, `engine/adapter/in/scheduler/KnowledgeIndexScheduler`.
+- **흐름**: 등록은 원문만 SQLite에 저장하고 색인 대기로 둔다. 스케줄러가 15초마다 대기 문서를 50건씩 색인하고 `index_status.bm25_indexed_at`을 채운다. 색인이 실패하면 대기로 남아 다음 실행에서 다시 한다.
+- **질의**: `KnowledgeQuery`는 읽는 사람(`reader`)과 기준 시점(`asOf`)이 필수 인자다. 어댑터가 `firstSeenAt <= asOf`(경계 포함)와 범위 필터를 항상 붙인다. 개인 문서는 읽는 사람 본인의 것만 나온다. 질의가 비어 있으면 조건에 맞는 문서를 최근 수집순으로 준다(급등 재료 확인용).
+- **검색**: Nori 형태소 분석 + BM25. 제목에 맞으면 본문보다 2배로 친다. 문서는 1,200자 이하 조각으로 나눠 색인하고(문단 경계 우선, 긴 문단은 문장 끝) 결과는 문서마다 가장 잘 맞은 조각 하나로 묶는다. 조각을 분석할 때 제목을 머리말로 붙인다.
+- **정정**: 정정본(`supersedes`)이 기준 시점까지 수집됐으면 원본을 결과에서 뺀다. 그 전의 기준 시점에는 원본이 나온다.
+- **색인은 파생물**: 색인 폴더는 `{데이터 폴더}/index/knowledge`. 폴더가 지워지거나 필드 구성(스키마 버전)이 바뀌어 비워지면, 색인 실행이 모든 문서를 대기로 되돌려 다시 만든다.
+- **출처 단위 삭제**: `purgeSource`가 색인과 원문에서 그 출처의 **공용** 문서만 지운다(네이버 약관 대응). 가족·개인 문서는 건드리지 않는다. 색인 실행과 같은 잠금 안에서 지워, 지운 문서가 색인 실행에 되살아나지 않는다.
+- **알려진 한계**: 색인 대기는 식별자 순으로 묶어 처리하므로, 한 묶음이 계속 실패하면 뒤의 문서도 색인되지 못한다(색인 실패는 디스크 문제처럼 전체에 걸친 것이라 묶음을 건너뛰지 않음). RSS 피드들은 서킷 브레이커 하나를 함께 써서, 여러 피드가 죽으면 살아 있는 피드도 잠시 막힌다. Lucene이 치명 오류로 닫히면 데몬을 다시 켜야 한다.
+- **뉴스 수집(RSS)**: `NewsCollector`가 10분마다 피드(연합뉴스 경제·한국경제 증권·매일경제 증권, `stockholm.news.rss.feeds`)를 받아 공용 `NEWS` 문서로 등록한다. 문서 식별자는 링크의 해시라 같은 기사를 다시 받아도 처음 수집한 시각이 바뀌지 않는다. 저장하는 것은 제목·요약·링크·발행 시각뿐이다. 종목 연결은 `SymbolLinker`가 국내 보통주 이름이 글자 그대로 나오는지로 하고(긴 이름 우선, 제목 근거 > 본문 근거), 우선주·ETF 이름은 쓰지 않는다. **한계**: 일반 명사와 같은 종목 이름(`대상` 등)은 잘못 이어질 수 있고, 수동 별칭(`symbol_alias`)과 미국 종목 연결은 아직 없다. 종목별 Google News 피드는 넣지 않았다(어느 종목을 볼지 정하려면 사용자들의 관심종목을 모아야 해서 결정이 필요함).
+- **공시**: DART 공시 감시가 상장 종목의 공시를 제목만으로 등록한다(DART_DESIGN 14장).
+- **조회 API**: `GET /knowledge/recent?market&code&types&limit`(한 종목의 최근 공용 자료, 수집순)과 `GET /knowledge/search?q&types&limit`(공용·가족 + 세션 사용자 본인의 개인 자료, 관련도순). 응답 `api-knowledge-hits`. 기준 시점은 항상 지금이다. 화면(F12 뉴스 목록·F15 공시 탭)은 아직 붙이지 않았다.
+- **아직 없는 것**: 공시 원문 수집, SimHash 중복 묶기, 수동 별칭(7장), 벡터 검색·RRF·시간 감쇠·MMR(6장 3~6번), 보존 정리, 검색 평가 세트.
+
+## Changes
+
+| 날짜 | 변경 |
+|---|---|
+| 2026-12-02 | 13장 구현 현황 추가(R1 뼈대: 저장·색인·키워드 검색) |
+| 2026-12-02 | 13장에 RSS 뉴스 수집과 종목 연결의 구현·한계 추가 |

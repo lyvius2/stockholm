@@ -78,9 +78,9 @@
 착수 순서:
 
 1. 학습 테스트: DART(공시검색·기업개황·전체 재무제표·배당·원문 zip), EDGAR(submissions·companyfacts·frames·13F index, 연락처 UA), KRX 8종(전송 방식·값 형식·갱신 시각), Massive(배당·개요·뉴스·공매도, 분당 5회), 공공데이터포털(연도별 uddi·컬럼 드리프트), RSS·네이버. 픽스처 저장.
-2. V3 마이그레이션(DB_SCHEMA 9장 전부).
+2. V3 마이그레이션: 지식 표 넷(`knowledge_document`·`knowledge_symbol`·`index_status`·`symbol_alias`). 9장의 나머지 표는 기능을 지을 때 V3.1부터 더한다.
 3. `knowledge_document` 수집 파이프라인: 소스 어댑터(`DisclosurePort`·`NewsPort`·`FundamentalsPort`·`PensionHoldingsPort`) → 정규화(`publishedAt`/`firstSeenAt`/`backfilled`, SimHash 중복, `supersedes`) → 저장 → 색인 큐. `source=naver` 일괄 삭제 경로.
-4. Lucene: Nori BM25 + HNSW(Ollama `bge-m3`, int8), `asOf` 필수 필터, scope·`userId` 강제 필터, 인덱스 메타(모델·차원 불일치 시 기동 중단), 재색인 명령. 검색 평가 세트 30건.
+4. Lucene: Nori BM25, `asOf` 필수 필터, scope·`userId` 강제 필터, 인덱스 메타(필드 구성이 바뀌면 비우고 다시 색인), 재색인. 벡터 검색(HNSW, Ollama `bge-m3`)과 검색 평가 세트는 RAG_DESIGN 11장의 R2·R3대로 4·5단계에서 한다.
 5. 배치·감시: 공시 감시(DART 10분·EDGAR), 종목 마스터 일 1회, KRX 07:00, NPS 06:30(cache-aside 24h), 뉴스 5~10분, 재무·배당 갱신, 수급 스냅샷(장 마감 후), 보존 정리(커뮤니티 90일·뉴스 2년). 스케줄은 `Clock`·시장 달력 기반.
 6. F13: 13F·연간 적재, CUSIP·회사명 매핑, 변화 감지 → `notification` 푸시(배지·토스트·macOS 알림, Slack은 사용자 설정), 모달 네 탭.
 7. F15: 재무제표(`financial_fact` → `financial_statement`), 배당 탭(주기·직전 배당·평균 수익률·1년 추이·표), 산업군(업종·순위·업종 대비), 관련 종목(`related_symbol` 자동 + 사용자 편집 상한 14), 공시 탭. ETF는 "구성종목 미제공" 안내.
@@ -181,3 +181,4 @@
 | 날짜 | 변경 |
 |---|---|
 | 2026-09-29 | 2단계에 조건주문 포함(사용자 결정), 주문 서비스의 결과 모름 확인 방식 |
+| 2026-12-02 | 3단계 2·4번을 사용자 결정에 맞춤: V3는 지식 표 넷만, 3단계 검색은 키워드(BM25)만이고 벡터 검색은 4단계 |
