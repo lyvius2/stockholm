@@ -1,0 +1,21 @@
+# 프로필별 설정(application-engine.yml)은 공통 설정보다 우선하므로, 그 값을 테스트에서 바꾸려면 같은 프로필 이름의 파일이어야 함.
+# 테스트 컨텍스트가 실제 언론사 피드를 부르지 않게 비움. 수집을 검증하는 테스트는 WireMock 주소를 직접 넣음
+stockholm:
+  news:
+    rss:
+      feeds: []
+  # 테스트 컨텍스트가 오래 살아 있어도 한국투자증권 종목 마스터 파일을 실제로 받지 않게 첫 실행을 미룸
+  administrative-issues:
+    initial-delay: PT24H
+  # 공시 감시가 테스트 컨텍스트에서 실제 DART를 부르지 않게 첫 실행을 미룸
+  disclosures:
+    initial-delay: PT24H
+  # KRX 일별 수집과 고유번호 갱신이 테스트 컨텍스트에서 실행되지 않게 첫 실행을 미룸
+  krx:
+    initial-delay: PT24H
+  corp-directory:
+    initial-delay: PT24H
+  us-directory:
+    initial-delay: PT24H
+  pension:
+    initial-delay: PT24H

@@ -5,6 +5,7 @@ import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import java.nio.file.Files
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -12,6 +13,8 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.core.env.Environment
 import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
 
 /**
  * 데몬이 127.0.0.1에 뜨고 헬스 엔드포인트가 응답함.
@@ -34,5 +37,14 @@ class LocalApiSmokeTest(@Autowired private val environment: Environment) {
 
         assertThat(response.statusCode()).isEqualTo(200)
         assertThat(response.body()).contains("\"status\":\"UP\"")
+    }
+
+    companion object {
+        @JvmStatic
+        @DynamicPropertySource
+        fun dataDir(registry: DynamicPropertyRegistry) {
+            val dir = Files.createTempDirectory("stockholm-smoke-")
+            registry.add("stockholm.data-dir") { dir.toString() }
+        }
     }
 }

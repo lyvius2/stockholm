@@ -52,8 +52,8 @@ class ProfileContextTest {
         SpringApplicationBuilder(StockholmApplication::class.java)
             .web(WebApplicationType.NONE)
             .profiles(*profiles)
-            .properties("stockholm.data-dir=$dataDir")
-            .run()
+            // properties()는 기본값이라 설정 파일에 밀리므로, 가장 우선하는 명령행 인자로 넘김
+            .run("--stockholm.data-dir=$dataDir")
 
     private fun beanPackages(context: ConfigurableApplicationContext): Set<String> =
         context.beanDefinitionNames
