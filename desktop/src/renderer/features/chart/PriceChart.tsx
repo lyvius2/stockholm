@@ -194,7 +194,8 @@ function applyPriceFormat(scene: Scene, market: StreamSymbol['market']) {
   const priceFormat = {
     type: 'custom' as const,
     minMove: market === 'KR' ? 1 : 0.01,
-    formatter: (price: number) => formatter.format(price),
+    // 가격은 음수가 될 수 없음. 눈금 여백 때문에 0 아래로 내려간 자리의 눈금 글자는 비움
+    formatter: (price: number) => (price < 0 ? '' : formatter.format(price)),
   }
   scene.line?.applyOptions({ priceFormat })
   scene.candles?.applyOptions({ priceFormat })

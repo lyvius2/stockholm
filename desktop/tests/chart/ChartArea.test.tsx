@@ -239,7 +239,7 @@ describe('ChartArea', () => {
     expect(chartRequests()).toHaveLength(5)
   })
 
-  it('가격 눈금은 원화면 소수점 없이 천 단위로 끊어 적음', async () => {
+  it('가격 눈금은 원화면 소수점 없이 천 단위로 끊어 적고 음수 눈금은 적지 않음', async () => {
     renderArea()
     const line = await waitFor(() => {
       const series = createdCharts[0]?.series[0]
@@ -253,6 +253,9 @@ describe('ChartArea', () => {
       )
       .find((priceFormat) => priceFormat !== undefined)
     expect(format?.formatter(192000)).toBe('192,000')
+    // 눈금 여백 때문에 0 아래로 내려간 자리는 글자를 비움
+    expect(format?.formatter(-10000)).toBe('')
+    expect(format?.formatter(0)).toBe('0')
   })
 
   it('종목을 바꾸면 새 봉이 오기 전에 앞 종목의 그림을 비움', async () => {
