@@ -1,11 +1,24 @@
 package banghak.stock.learning
 
+import banghak.stock.core.domain.account.SecretKey
+import banghak.stock.core.domain.account.SecretValue
+import banghak.stock.engine.adapter.out.edgar.EdgarArchiveClient
+import banghak.stock.engine.adapter.out.edgar.EdgarPensionHoldingsAdapter
+import banghak.stock.engine.adapter.out.edgar.EdgarSubmissionsClient
+import banghak.stock.engine.adapter.out.edgar.EdgarTickerAdapter
+import banghak.stock.engine.adapter.out.edgar.EdgarTickerClient
+import banghak.stock.engine.adapter.out.edgar.EdgarUserAgent
+import banghak.stock.engine.adapter.out.keychain.SecretReader
+import banghak.stock.shared.config.HttpProperties
+import banghak.stock.shared.config.OkHttpConfig
+import banghak.stock.shared.config.RetrofitFactory
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.databind.node.ObjectNode
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.assertj.core.api.Assertions.assertThat
@@ -203,6 +216,90 @@ class EdgarLearningTest : LearningTestSupport() {
         )
 
         assertThat(feed.status).isEqualTo(200)
+    }
+
+    @Test
+    @Order(7)
+    @DisplayName("제품의 티커 어댑터가 실제 SEC 파일을 읽어 우리 종목 형식의 티커와 10자리 CIK를 돌려줌")
+    fun productionAdapterReadsTickers() {
+        val retrofit =
+            RetrofitFactory(OkHttpConfig().okHttpClient(HttpProperties()))
+                .create("$WWW/".toHttpUrl())
+        val email = requireSecret("SEC_CONTACT_EMAIL")
+        val adapter =
+            EdgarTickerAdapter(
+                retrofit.create(EdgarTickerClient::class.java),
+                EdgarUserAgent(
+                    object : SecretReader {
+                        override fun read(key: SecretKey) = SecretValue.of(email)
+                    }
+                ),
+            )
+        Thread.sleep(CALL_GAP_MILLIS)
+
+        val companies = adapter.companies()
+
+        finding(
+            "제품 티커 어댑터: 티커 ${companies.size}개, 회사 ${companies.map { it.cik }.distinct().size}개, 애플 ${companies.firstOrNull { it.symbol.code == "AAPL" }?.cik}"
+        )
+        assertThat(companies.first { it.symbol.code == "AAPL" }.cik).isEqualTo(APPLE)
+        assertThat(companies.map { it.symbol }).doesNotHaveDuplicates()
+    }
+
+    @Test
+    @Order(8)
+    @DisplayName("제품의 13F 어댑터가 실제 제출 목록과 최신 정보표를 읽어 종목을 평가액 순으로 돌려줌")
+    fun productionAdapterReadsPensionHoldings() {
+        val factory = RetrofitFactory(OkHttpConfig().okHttpClient(HttpProperties()))
+        val email = requireSecret("SEC_CONTACT_EMAIL")
+        val agent =
+            EdgarUserAgent(
+                object : SecretReader {
+                    override fun read(key: SecretKey) = SecretValue.of(email)
+                }
+            )
+        val adapter =
+            EdgarPensionHoldingsAdapter(
+                factory.create("$DATA/".toHttpUrl()).create(EdgarSubmissionsClient::class.java),
+                factory.create("$WWW/".toHttpUrl()).create(EdgarArchiveClient::class.java),
+                agent,
+            )
+
+        val catalog = adapter.catalog()
+        val latest = catalog.maxBy { it.asOf }
+        val snapshot = adapter.fetch(latest, java.time.Instant.EPOCH)
+
+        finding(
+            "제품 13F 어댑터: 자료 ${catalog.size}건(정정 ${catalog.count { it.isAmendment }}), 최신 ${latest.asOf} 제출 ${latest.publishedOn}"
+        )
+        finding(
+            "제품 13F 어댑터 최신 보유: 종목 ${snapshot.holdings.size}, 총 평가액 ${snapshot.totalValuation}, 상위 ${snapshot.holdings.take(3).map { "${it.companyName}=${it.valuation.amount.toPlainString()}/${it.shares?.toPlainString()}" }}"
+        )
+        assertThat(snapshot.holdings).isNotEmpty()
+        assertThat(snapshot.holdings.map { it.cusip }).doesNotHaveDuplicates()
+    }
+
+    @Test
+    @Order(9)
+    @DisplayName("국민연금 13F 정정 보고서의 머리 문서에서 정정 유형 표기를 기록함")
+    fun amendmentTypeOfPensionFilings() {
+        val recent = get("$DATA/submissions/CIK$NPS.json").json().path("filings").path("recent")
+        val amended =
+            (0 until recent.path("form").size()).filter {
+                recent.path("form")[it].asText() == "13F-HR/A"
+            }
+        amended.forEach { index ->
+            val accession = recent.path("accessionNumber")[index].asText().replace("-", "")
+            val xml =
+                get("$WWW/Archives/edgar/data/${NPS.trimStart('0')}/$accession/primary_doc.xml")
+                    .text()
+            finding(
+                "13F-HR/A ${recent.path("reportDate")[index].asText()} 제출 ${recent.path("filingDate")[index].asText()}: " +
+                    "${Regex("<(\\w+:)?(isAmendment|amendmentNo|amendmentType|confDeniedExpired)>[^<]*</").findAll(xml).map { it.value.dropLast(2) }.toList()}"
+            )
+        }
+
+        assertThat(amended).isNotEmpty()
     }
 
     private fun get(

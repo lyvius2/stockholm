@@ -18,10 +18,17 @@ class OkHttpConfig {
             .readTimeout(http.readTimeout)
             .connectionSpecs(TlsPolicy.connectionSpecs)
             .addInterceptor(CleartextGuard())
+            // 호출한 쪽이 User-Agent를 정했으면(SEC는 연락처를 요구함) 그대로 두고, 없을 때만 기본값을 붙임
             .addInterceptor { chain ->
+                val request = chain.request()
                 chain.proceed(
-                    chain.request().newBuilder().header("User-Agent", http.userAgent).build()
+                    if (request.header(USER_AGENT) != null) request
+                    else request.newBuilder().header(USER_AGENT, http.userAgent).build()
                 )
             }
             .build()
+
+    companion object {
+        private const val USER_AGENT = "User-Agent"
+    }
 }
