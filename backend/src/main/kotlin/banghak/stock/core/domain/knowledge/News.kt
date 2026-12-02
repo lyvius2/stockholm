@@ -47,3 +47,10 @@ data class NewsArticle(
         private const val ID_HEX_CHARS = 40
     }
 }
+
+/**
+ * 한 종목의 뉴스 목록.
+ *
+ * @param isDelayed 방금 새 기사를 받으려다 실패해 전에 모아 둔 것만 담았으면 true
+ */
+data class SymbolNews(val hits: List<KnowledgeHit>, val isDelayed: Boolean)

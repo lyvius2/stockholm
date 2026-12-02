@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockholm.banghak/protocol/api/api-symbol-news.schema.json",
+  "title": "ApiSymbolNews",
+  "description": "한 종목의 뉴스 목록(GET /news). 발행 시각이 늦은 순. 그 종목의 기사를 받은 지 10분이 넘었으면 데몬이 먼저 종목 이름으로 새 기사를 받아 둠.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["hits", "isDelayed"],
+  "properties": {
+    "hits": { "$ref": "api-knowledge-hits.schema.json#/properties/hits" },
+    "isDelayed": { "type": "boolean", "description": "새 기사를 받지 못해 전에 모아 둔 것만 담았으면 true" }
+  }
+}

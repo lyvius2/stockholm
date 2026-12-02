@@ -7,6 +7,7 @@ import { portfolioApi } from '@renderer/data/api/portfolio'
 import { watchlistApi } from '@renderer/data/api/watchlist'
 import { ApiError } from '@renderer/data/client/Client'
 import { localClient } from '@renderer/data/client/LocalClient'
+import { useCommunityStore } from '@renderer/data/store/community'
 import { useDrawersStore } from '@renderer/data/store/drawers'
 import { isSameSymbol, useStockStore } from '@renderer/data/store/stock'
 import type { StreamSymbol } from '@renderer/data/stream/MarketStream'
@@ -395,6 +396,7 @@ function WatchlistRow({
   const current = useStockStore((s) => s.current)
   const select = useStockStore((s) => s.select)
   const closeDrawer = useDrawersStore((s) => s.closeDrawer)
+  const openCommunity = useCommunityStore((s) => s.openFor)
   const { quote: liveQuote, isDelayed, isFresh } = useLiveQuote(item.symbol)
   // 스트림은 살아 있는데 체결이 아직 없으면(휴장·한산한 종목) 조회로 한 번 받아 표시만 함
   const seed = useQuery({
@@ -442,7 +444,12 @@ function WatchlistRow({
           </span>
         )}
       </span>
-      <button type="button" className="link" disabled title="커뮤니티 서랍은 준비 중입니다">
+      <button
+        type="button"
+        className="link"
+        aria-label={`${item.name ?? item.symbol.code} 커뮤니티`}
+        onClick={() => openCommunity(item.symbol)}
+      >
         💬
       </button>
       <button type="button" className="link" aria-label="빼기" onClick={onRemove}>
