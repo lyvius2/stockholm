@@ -4,6 +4,7 @@ import banghak.stock.core.domain.market.Market
 import banghak.stock.core.domain.trading.ChartResolution
 import banghak.stock.core.usecase.ChartQuery
 import banghak.stock.core.usecase.LoadChartUseCase
+import banghak.stock.core.usecase.LookupDaySummaryUseCase
 import banghak.stock.core.usecase.LookupIndexTickerUseCase
 import banghak.stock.core.usecase.LookupMarketSessionsUseCase
 import banghak.stock.core.usecase.LookupMoversUseCase
@@ -34,11 +35,22 @@ class MarketController(
     private val indexTicker: LookupIndexTickerUseCase,
     private val quotes: LookupQuoteUseCase,
     private val sessions: LookupMarketSessionsUseCase,
+    private val daySummaries: LookupDaySummaryUseCase,
 ) {
     /** 스트림이 끊겼을 때 화면이 1초 간격으로 묻는 현재가. */
     @GetMapping("/quote")
-    fun quote(@RequestParam market: String, @RequestParam code: String): QuoteResponse =
-        QuoteResponse.of(quotes.quote(SymbolDto(market, code).toSymbol()))
+    fun quote(@RequestParam market: String, @RequestParam code: String): QuoteResponse {
+        val quote = quotes.quote(SymbolDto(market, code).toSymbol())
+        return QuoteResponse.of(quote, daySummaries.changeOf(quote))
+    }
+
+    /**
+     * 가격 영역의 시가·고가·저가·거래량·전일 종가.
+     * 화면이 종목을 보는 동안 1분마다 물음.
+     */
+    @GetMapping("/day-summary")
+    fun daySummary(@RequestParam market: String, @RequestParam code: String): DaySummaryResponse =
+        DaySummaryResponse.of(daySummaries.summary(SymbolDto(market, code).toSymbol()))
 
     /** 스트림이 끊겼을 때 화면이 2초 간격으로 묻는 호가. */
     @GetMapping("/order-book")

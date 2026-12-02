@@ -1,9 +1,11 @@
 import type { ApiChart, Resolution } from '@renderer/generated/api-chart'
+import type { ApiDaySummary } from '@renderer/generated/api-day-summary'
 import type { ApiMarketSessions } from '@renderer/generated/api-market-sessions'
 import type { ApiIndexTicker } from '@renderer/generated/api-index-ticker'
 import type { ApiMoverBoard, Market } from '@renderer/generated/api-mover-board'
 import type { ApiOrderBook } from '@renderer/generated/api-order-book'
 import type { ApiQuote } from '@renderer/generated/api-quote'
+import type { ApiStockFlags } from '@renderer/generated/api-stock-flags'
 import type { ApiStockSummary } from '@renderer/generated/api-stock-summary'
 import type { Client } from '../client/Client'
 import type { StreamSymbol } from '../stream/MarketStream'
@@ -36,6 +38,16 @@ export function marketApi(client: Client) {
       client.request<ApiOrderBook>(
         'GET',
         `/market/order-book?${query({ market: symbol.market, code: symbol.code })}`,
+      ),
+    daySummary: (symbol: StreamSymbol) =>
+      client.request<ApiDaySummary>(
+        'GET',
+        `/market/day-summary?${query({ market: symbol.market, code: symbol.code })}`,
+      ),
+    stockFlags: (symbol: StreamSymbol) =>
+      client.request<ApiStockFlags>(
+        'GET',
+        `/stocks/${encodeURIComponent(symbol.market)}/${encodeURIComponent(symbol.code)}/flags`,
       ),
     searchStocks: (text: string, limit?: number) =>
       client.request<ApiStockSummary[]>('GET', `/stocks?${query({ query: text, limit })}`),

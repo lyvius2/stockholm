@@ -18,6 +18,14 @@
       "required": ["amount", "currency"],
       "properties": { "amount": { "$ref": "#/$defs/decimal" }, "currency": { "$ref": "#/$defs/currency" } }
     },
+    "priceChange": {
+      "title": "PriceChange",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["amount", "rate"],
+      "description": "기준 종가 대비 등락. rate 는 비율(0.0123 = 1.23%)이며 기준 종가가 0 이면 null",
+      "properties": { "amount": { "$ref": "#/$defs/money" }, "rate": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/decimal" }] } }
+    },
     "symbol": {
       "type": "object",
       "additionalProperties": false,

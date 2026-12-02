@@ -1,6 +1,6 @@
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
-import type { ApiMover, ApiMoverBoard, ApiStockFlags } from '@renderer/generated/api-mover-board'
+import type { ApiMover, ApiMoverBoard } from '@renderer/generated/api-mover-board'
 import { marketApi } from '@renderer/data/api/market'
 import { portfolioApi } from '@renderer/data/api/portfolio'
 import { localClient } from '@renderer/data/client/LocalClient'
@@ -11,6 +11,7 @@ import { RestrictedNotice } from '@renderer/features/restricted/RestrictedNotice
 import { useIsRestricted } from '@renderer/features/restricted/restrictedMode'
 import { DrawerFrame } from '@renderer/layout/DrawerFrame'
 import { formatMoney, formatPercentFromRatio, signOf } from '@renderer/shared/format/decimal'
+import { StockFlagChips } from '@renderer/shared/ui/StockFlagChips'
 
 /** 설계상 10초 갱신. 데몬도 10초 안의 재요청에는 같은 판을 돌려줌. */
 export const MOVERS_REFRESH_MS = 10_000
@@ -201,7 +202,7 @@ function MoverRow({ mover, isHeld }: { readonly mover: ApiMover; readonly isHeld
         <span className="watch-code small">{mover.symbol.code}</span>
         <RankChange change={mover.rankChange} />
         {isHeld && <span className="chip">보유</span>}
-        <FlagChips flags={mover.flags} />
+        <StockFlagChips flags={mover.flags} />
       </button>
       <span className={`num mover-price ${sign}`}>
         <span>{formatMoney(mover.last.amount, mover.last.currency)}</span>
@@ -224,34 +225,6 @@ function RankChange({ change }: { readonly change: ApiMover['rankChange'] }) {
       {arrow}
       {change.places ?? ''}
     </span>
-  )
-}
-
-/**
- * 종목 경고 칩.
- * 값을 모르는 항목(null)과 경고 조회 자체가 실패한 행(flags null)은 "확인 필요"로 표시해
- * F7 제외 필터의 "모르면 제외"가 드러나게 함.
- */
-function FlagChips({ flags }: { readonly flags: ApiStockFlags | null }) {
-  if (flags === null) return <span className="chip warn-chip">확인 필요</span>
-  const chips: string[] = []
-  if (flags.isInvestmentRisk) chips.push('투자위험')
-  else if (flags.isInvestmentWarning) chips.push('투자경고')
-  if (flags.isOverheated) chips.push('단기과열')
-  if (flags.isLiquidationTrading) chips.push('정리매매')
-  if (flags.isViStatic || flags.isViDynamic) chips.push('VI')
-  if (flags.isTradingHalted === true) chips.push('거래정지')
-  if (flags.isAdministrative === true) chips.push('관리')
-  if (flags.hasUnknownWarning || flags.isTradingHalted === null || flags.isAdministrative === null)
-    chips.push('확인 필요')
-  return (
-    <>
-      {chips.map((chip) => (
-        <span key={chip} className="chip warn-chip">
-          {chip}
-        </span>
-      ))}
-    </>
   )
 }
 

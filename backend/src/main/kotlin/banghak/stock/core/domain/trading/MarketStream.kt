@@ -17,7 +17,11 @@ value class StreamViewerId(val value: String) {
  * 시세 세 가지는 종목별 최신값만 묶어 보내고, 연결 상태는 바로 보냄.
  */
 sealed interface StreamMessage {
-    data class QuoteUpdate(val quote: Quote) : StreamMessage
+    /**
+     * [change]는 전 거래일 종가 대비 등락.
+     * 데몬이 그 종목의 하루 요약을 아직 읽지 않았으면 null.
+     */
+    data class QuoteUpdate(val quote: Quote, val change: PriceChange? = null) : StreamMessage
 
     data class OrderBookUpdate(val orderBook: OrderBook) : StreamMessage
 

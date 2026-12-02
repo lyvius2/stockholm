@@ -16,6 +16,7 @@ import banghak.stock.core.port.RealtimeFeedPort
 import banghak.stock.core.port.StreamPushPort
 import banghak.stock.core.usecase.FeedDemand
 import banghak.stock.core.usecase.FeedSubscriptionUseCase
+import banghak.stock.core.usecase.LookupDaySummaryUseCase
 import banghak.stock.core.usecase.LookupLiveCandleUseCase
 import banghak.stock.core.usecase.MarketStreamUseCase
 import banghak.stock.shared.config.RuntimeProfiles
@@ -41,6 +42,7 @@ class MarketStreamService(
     private val liveCandles: LookupLiveCandleUseCase,
     private val installations: InstallationPort,
     private val push: StreamPushPort,
+    private val daySummaries: LookupDaySummaryUseCase,
 ) : FeedListener, MarketStreamUseCase {
     private val watches = LinkedHashMap<StreamViewerId, Set<Symbol>>()
     private val watchLock = ReentrantLock()
@@ -111,7 +113,7 @@ class MarketStreamService(
 
     private fun updatesOf(symbol: Symbol): List<StreamMessage> =
         listOfNotNull(
-            latestQuotes[symbol]?.let { StreamMessage.QuoteUpdate(it) },
+            latestQuotes[symbol]?.let { StreamMessage.QuoteUpdate(it, daySummaries.changeOf(it)) },
             latestBooks[symbol]?.let { StreamMessage.OrderBookUpdate(it) },
             liveCandles.liveCandle(symbol)?.let { StreamMessage.LiveCandleUpdate(it) },
         )

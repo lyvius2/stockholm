@@ -19,6 +19,17 @@
     },
     "asOf": {
       "$ref": "../common/_values.schema.json#/$defs/instant"
+    },
+    "change": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "../common/_values.schema.json#/$defs/priceChange"
+        }
+      ],
+      "description": "전 거래일 종가 대비 등락. 데몬이 그 종목의 하루 요약을 아직 읽지 않았으면 null이거나 없음"
     }
   }
 }

@@ -19,13 +19,16 @@ import banghak.stock.core.domain.money.Percent
 import banghak.stock.core.domain.trading.Chart
 import banghak.stock.core.domain.trading.ChartBar
 import banghak.stock.core.domain.trading.ChartResolution
+import banghak.stock.core.domain.trading.DaySummary
 import banghak.stock.core.domain.trading.OrderBook
+import banghak.stock.core.domain.trading.PriceChange
 import banghak.stock.core.domain.trading.Quantity
 import banghak.stock.core.domain.trading.Quote
 import banghak.stock.core.domain.trading.TradingFixtures
 import banghak.stock.core.domain.trading.TradingFixtures.krw
 import banghak.stock.core.usecase.ChartQuery
 import banghak.stock.core.usecase.LoadChartUseCase
+import banghak.stock.core.usecase.LookupDaySummaryUseCase
 import banghak.stock.core.usecase.LookupIndexTickerUseCase
 import banghak.stock.core.usecase.LookupMarketSessionsUseCase
 import banghak.stock.core.usecase.LookupMoversUseCase
@@ -36,6 +39,7 @@ import banghak.stock.support.web.ApiTestSupport
 import banghak.stock.support.web.ApiTestSupport.assertConforms
 import java.math.BigDecimal
 import java.time.Instant
+import java.time.LocalDate
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -75,6 +79,14 @@ class MarketApiTest {
                     asOf,
                 )
         }
+    private var summary: () -> DaySummary = { throw MarketDataUnavailableException("일봉 없음") }
+    private val daySummaries =
+        object : LookupDaySummaryUseCase {
+            override fun summary(symbol: Symbol): DaySummary = summary()
+
+            override fun changeOf(quote: Quote): PriceChange? =
+                PriceChange(krw("-700"), Percent.ofRatio("-0.009333"))
+        }
     private val sessions =
         object : LookupMarketSessionsUseCase {
             override fun current() =
@@ -84,7 +96,9 @@ class MarketApiTest {
                 )
         }
     private val mvc =
-        ApiTestSupport.mockMvc(MarketController(charts, movers, indexTicker, quotes, sessions))
+        ApiTestSupport.mockMvc(
+            MarketController(charts, movers, indexTicker, quotes, sessions, daySummaries)
+        )
 
     @Test
     @DisplayName("현재가·호가 단건은 종목을 붙여 돌려주고 스키마에 맞음")
@@ -93,6 +107,8 @@ class MarketApiTest {
             mvc.perform(get("/market/quote").param("market", "KR").param("code", "005930"))
                 .andExpect(status().isOk)
                 .andExpect(jsonPath("$.last.amount").value("74300"))
+                .andExpect(jsonPath("$.change.amount.amount").value("-700"))
+                .andExpect(jsonPath("$.change.rate").value("-0.009333"))
                 .andReturn()
                 .response
                 .contentAsString
@@ -107,6 +123,40 @@ class MarketApiTest {
                 .response
                 .contentAsString
         assertConforms(book, "api-order-book")
+    }
+
+    @Test
+    @DisplayName("하루 요약은 시가·고가·저가·거래량과 전일 종가·등락을 실어 주고, 일봉이 없으면 503")
+    fun daySummaryAndUnavailable() {
+        mvc.perform(get("/market/day-summary").param("market", "KR").param("code", "005930"))
+            .andExpect(status().isServiceUnavailable)
+
+        summary = {
+            DaySummary(
+                symbol = TradingFixtures.samsung,
+                tradingDay = LocalDate.of(2026, 10, 5),
+                open = krw("75000"),
+                high = krw("75500"),
+                low = krw("74000"),
+                close = krw("74300"),
+                volume = Quantity.of(1234567),
+                previousClose = krw("75000"),
+                isDelayed = false,
+            )
+        }
+        val body =
+            mvc.perform(get("/market/day-summary").param("market", "KR").param("code", "005930"))
+                .andExpect(status().isOk)
+                .andExpect(jsonPath("$.tradingDay").value("2026-10-05"))
+                .andExpect(jsonPath("$.volume").value("1234567"))
+                .andExpect(jsonPath("$.previousClose.amount").value("75000"))
+                .andExpect(jsonPath("$.change.amount.amount").value("-700"))
+                .andExpect(jsonPath("$.change.rate").value("-0.009333"))
+                .andExpect(jsonPath("$.isDelayed").value(false))
+                .andReturn()
+                .response
+                .contentAsString
+        assertConforms(body, "api-day-summary")
     }
 
     @Test

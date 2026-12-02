@@ -8,12 +8,15 @@ import banghak.stock.core.domain.market.Symbol
 import banghak.stock.core.domain.trading.Chart
 import banghak.stock.core.domain.trading.ChartBar
 import banghak.stock.core.domain.trading.ChartResolution
+import banghak.stock.core.domain.trading.DaySummary
 import banghak.stock.core.domain.trading.OrderBook
+import banghak.stock.core.domain.trading.PriceChange
 import banghak.stock.core.domain.trading.Quote
 import banghak.stock.engine.adapter.`in`.web.common.MoneyDto
 import banghak.stock.engine.adapter.`in`.web.common.SymbolDto
 import banghak.stock.engine.adapter.`in`.web.common.toPlainString
 import banghak.stock.engine.adapter.`in`.ws.LevelDto
+import banghak.stock.engine.adapter.`in`.ws.PriceChangeDto
 import com.fasterxml.jackson.annotation.JsonProperty
 import java.time.Instant
 
@@ -25,10 +28,53 @@ import java.time.Instant
  * 현재가 단건.
  * 스트림의 quote와 같은 값에 종목을 붙임.
  */
-data class QuoteResponse(val symbol: SymbolDto, val last: MoneyDto, val asOf: Instant) {
+data class QuoteResponse(
+    val symbol: SymbolDto,
+    val last: MoneyDto,
+    val asOf: Instant,
+    val change: PriceChangeDto?,
+) {
     companion object {
-        fun of(quote: Quote) =
-            QuoteResponse(SymbolDto.of(quote.symbol), MoneyDto.of(quote.last), quote.asOf)
+        fun of(quote: Quote, change: PriceChange?) =
+            QuoteResponse(
+                SymbolDto.of(quote.symbol),
+                MoneyDto.of(quote.last),
+                quote.asOf,
+                change?.let(PriceChangeDto::of),
+            )
+    }
+}
+
+/**
+ * 가장 최근 거래일의 요약.
+ * 등락은 그 거래일 종가의 전 거래일 대비이며, 장중의 등락은 실시간 현재가에 실려 옴.
+ */
+data class DaySummaryResponse(
+    val symbol: SymbolDto,
+    val tradingDay: String,
+    val open: MoneyDto,
+    val high: MoneyDto,
+    val low: MoneyDto,
+    val close: MoneyDto,
+    val volume: String,
+    val previousClose: MoneyDto?,
+    val change: PriceChangeDto?,
+    @get:JsonProperty("isDelayed") val isDelayed: Boolean,
+) {
+    companion object {
+        fun of(summary: DaySummary) =
+            DaySummaryResponse(
+                symbol = SymbolDto.of(summary.symbol),
+                tradingDay = summary.tradingDay.toString(),
+                open = MoneyDto.of(summary.open),
+                high = MoneyDto.of(summary.high),
+                low = MoneyDto.of(summary.low),
+                close = MoneyDto.of(summary.close),
+                volume = summary.volume.toString(),
+                previousClose = summary.previousClose?.let(MoneyDto::of),
+                change = summary.change?.let(PriceChangeDto::of),
+                isDelayed = summary.isDelayed,
+            )
     }
 }
 

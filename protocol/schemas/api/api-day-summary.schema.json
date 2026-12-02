@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockholm.banghak/protocol/api/api-day-summary.schema.json",
+  "title": "ApiDaySummary",
+  "description": "GET /market/day-summary?market&code 응답. 가장 최근 거래일의 시가·고가·저가·종가·거래량과 그 전 거래일 종가. 장중의 등락은 실시간 현재가(quote.change)에 실려 옴.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "symbol",
+    "tradingDay",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "previousClose",
+    "change",
+    "isDelayed"
+  ],
+  "properties": {
+    "symbol": {
+      "$ref": "../common/_values.schema.json#/$defs/symbol"
+    },
+    "tradingDay": {
+      "type": "string",
+      "format": "date",
+      "description": "가장 최근 일봉의 거래일"
+    },
+    "open": {
+      "$ref": "../common/_values.schema.json#/$defs/money"
+    },
+    "high": {
+      "$ref": "../common/_values.schema.json#/$defs/money"
+    },
+    "low": {
+      "$ref": "../common/_values.schema.json#/$defs/money"
+    },
+    "close": {
+      "$ref": "../common/_values.schema.json#/$defs/money"
+    },
+    "volume": {
+      "$ref": "../common/_values.schema.json#/$defs/decimal"
+    },
+    "previousClose": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "../common/_values.schema.json#/$defs/money"
+        }
+      ],
+      "description": "그 전 거래일의 종가. 일봉이 하나뿐이면 null"
+    },
+    "change": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "../common/_values.schema.json#/$defs/priceChange"
+        }
+      ],
+      "description": "가장 최근 거래일 종가의 전 거래일 대비 등락"
+    },
+    "isDelayed": {
+      "type": "boolean",
+      "description": "증권사에서 새로 받지 못해 저장된 일봉으로 답했으면 true"
+    }
+  }
+}

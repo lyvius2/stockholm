@@ -3,6 +3,7 @@ package banghak.stock.engine.adapter.`in`.web.market
 import banghak.stock.core.domain.error.NotFoundException
 import banghak.stock.core.domain.market.StockQuery
 import banghak.stock.core.domain.market.StockSummary
+import banghak.stock.core.usecase.LookupStockFlagsUseCase
 import banghak.stock.core.usecase.LookupStockUseCase
 import banghak.stock.engine.adapter.`in`.web.common.SymbolDto
 import banghak.stock.shared.config.RuntimeProfiles
@@ -42,7 +43,10 @@ data class StockSummaryResponse(
 @RestController
 @RequestMapping("/stocks")
 @Profile(RuntimeProfiles.ENGINE)
-class StockController(private val stocks: LookupStockUseCase) {
+class StockController(
+    private val stocks: LookupStockUseCase,
+    private val stockFlags: LookupStockFlagsUseCase,
+) {
     @GetMapping
     fun search(
         @RequestParam query: String,
@@ -57,4 +61,12 @@ class StockController(private val stocks: LookupStockUseCase) {
             stocks.find(symbol) ?: throw NotFoundException("상장 중인 종목이 아닙니다: $symbol")
         )
     }
+
+    /**
+     * 종목 경고(투자경고·거래정지·관리종목 등).
+     * 값을 모르는 항목은 null로 옴.
+     */
+    @GetMapping("/{market}/{code}/flags")
+    fun flags(@PathVariable market: String, @PathVariable code: String): StockFlagsDto =
+        StockFlagsDto.of(stockFlags.flags(SymbolDto(market, code).toSymbol()))
 }

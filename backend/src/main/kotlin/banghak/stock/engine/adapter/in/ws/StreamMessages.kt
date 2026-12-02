@@ -2,6 +2,7 @@ package banghak.stock.engine.adapter.`in`.ws
 
 import banghak.stock.core.domain.trading.Candle
 import banghak.stock.core.domain.trading.OrderBook
+import banghak.stock.core.domain.trading.PriceChange
 import banghak.stock.core.domain.trading.Quote
 import banghak.stock.core.domain.trading.StreamMessage
 import banghak.stock.engine.adapter.`in`.web.common.IndexTickerDto
@@ -17,7 +18,18 @@ import java.time.Instant
  */
 data class StreamClientMessage(val type: String = "", val symbols: List<SymbolDto> = emptyList())
 
-data class QuoteDto(val last: MoneyDto, val asOf: Instant)
+/**
+ * 전 거래일 종가 대비 등락.
+ * rate는 비율(0.0123 = 1.23%)이며 기준 종가가 0이면 null.
+ */
+data class PriceChangeDto(val amount: MoneyDto, val rate: String?) {
+    companion object {
+        fun of(change: PriceChange) =
+            PriceChangeDto(MoneyDto.of(change.amount), change.rate?.ratio?.toPlainString())
+    }
+}
+
+data class QuoteDto(val last: MoneyDto, val asOf: Instant, val change: PriceChangeDto? = null)
 
 data class LevelDto(val price: MoneyDto, val quantity: String)
 
@@ -50,7 +62,7 @@ data class StreamServerMessage(
     companion object {
         fun of(message: StreamMessage): StreamServerMessage =
             when (message) {
-                is StreamMessage.QuoteUpdate -> quote(message.quote)
+                is StreamMessage.QuoteUpdate -> quote(message.quote, message.change)
                 is StreamMessage.OrderBookUpdate -> orderBook(message.orderBook)
                 is StreamMessage.LiveCandleUpdate -> liveCandle(message.candle)
                 is StreamMessage.IndexTickerUpdate ->
@@ -69,11 +81,12 @@ data class StreamServerMessage(
                     )
             }
 
-        private fun quote(quote: Quote) =
+        private fun quote(quote: Quote, change: PriceChange?) =
             StreamServerMessage(
                 "quote",
                 SymbolDto.of(quote.symbol),
-                quote = QuoteDto(MoneyDto.of(quote.last), quote.asOf),
+                quote =
+                    QuoteDto(MoneyDto.of(quote.last), quote.asOf, change?.let(PriceChangeDto::of)),
             )
 
         private fun orderBook(book: OrderBook) =

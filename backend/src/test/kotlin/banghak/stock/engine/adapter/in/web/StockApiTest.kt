@@ -1,15 +1,19 @@
 package banghak.stock.engine.adapter.`in`.web
 
+import banghak.stock.core.domain.error.MarketDataUnavailableException
 import banghak.stock.core.domain.market.ListingBoard
 import banghak.stock.core.domain.market.SecurityType
+import banghak.stock.core.domain.market.StockFlags
 import banghak.stock.core.domain.market.StockQuery
 import banghak.stock.core.domain.market.StockSummary
 import banghak.stock.core.domain.market.Symbol
 import banghak.stock.core.domain.trading.TradingFixtures
+import banghak.stock.core.usecase.LookupStockFlagsUseCase
 import banghak.stock.core.usecase.LookupStockUseCase
 import banghak.stock.engine.adapter.`in`.web.market.StockController
 import banghak.stock.support.web.ApiTestSupport
 import banghak.stock.support.web.ApiTestSupport.assertConforms
+import java.time.Instant
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -41,7 +45,42 @@ class StockApiTest {
                 return listOf(samsung)
             }
         }
-    private val mvc = ApiTestSupport.mockMvc(StockController(stocks))
+    private val stockFlags =
+        object : LookupStockFlagsUseCase {
+            override fun flags(symbol: Symbol): StockFlags {
+                if (symbol != samsung.symbol) throw MarketDataUnavailableException("경고 조회 실패")
+                return StockFlags(
+                    symbol = symbol,
+                    isInvestmentWarning = true,
+                    isInvestmentRisk = false,
+                    isOverheated = false,
+                    isLiquidationTrading = false,
+                    isViStatic = false,
+                    isViDynamic = false,
+                    hasUnknownWarning = false,
+                    isTradingHalted = null,
+                    isAdministrative = false,
+                    asOf = Instant.parse("2026-12-01T01:00:00Z"),
+                )
+            }
+        }
+    private val mvc = ApiTestSupport.mockMvc(StockController(stocks, stockFlags))
+
+    @Test
+    @DisplayName("종목 경고는 모르는 값을 null로 실어 주고 스키마에 맞으며, 받지 못하면 503")
+    fun flagsAndUnavailable() {
+        val body =
+            mvc.perform(get("/stocks/KR/005930/flags"))
+                .andExpect(status().isOk)
+                .andExpect(jsonPath("$.isInvestmentWarning").value(true))
+                .andExpect(jsonPath("$.isTradingHalted").value(null))
+                .andReturn()
+                .response
+                .contentAsString
+        assertConforms(body, "api-stock-flags")
+
+        mvc.perform(get("/stocks/KR/000660/flags")).andExpect(status().isServiceUnavailable)
+    }
 
     @Test
     @DisplayName("검색어와 결과 수를 그대로 묻고 요약 배열을 돌려줌")

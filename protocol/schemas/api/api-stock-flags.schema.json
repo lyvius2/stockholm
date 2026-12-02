@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockholm.banghak/protocol/api/api-stock-flags.schema.json",
+  "title": "ApiStockFlags",
+  "description": "GET /stocks/{market}/{code}/flags 응답. 급등락 판의 종목 경고와 같은 모양.",
+  "$ref": "api-mover-board.schema.json#/$defs/stockFlags"
+}

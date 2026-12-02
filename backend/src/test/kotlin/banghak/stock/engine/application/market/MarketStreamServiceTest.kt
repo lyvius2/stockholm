@@ -9,17 +9,21 @@ import banghak.stock.core.domain.market.Market
 import banghak.stock.core.domain.market.Symbol
 import banghak.stock.core.domain.trading.Candle
 import banghak.stock.core.domain.trading.CandleInterval
+import banghak.stock.core.domain.trading.DaySummary
 import banghak.stock.core.domain.trading.FeedState
 import banghak.stock.core.domain.trading.FeedStatus
 import banghak.stock.core.domain.trading.FeedTopic
 import banghak.stock.core.domain.trading.OrderBook
+import banghak.stock.core.domain.trading.PriceChange
 import banghak.stock.core.domain.trading.Quantity
+import banghak.stock.core.domain.trading.Quote
 import banghak.stock.core.domain.trading.StreamMessage
 import banghak.stock.core.domain.trading.StreamViewerId
 import banghak.stock.core.domain.trading.StreamWatch
 import banghak.stock.core.domain.trading.TradeTick
 import banghak.stock.core.domain.trading.TradingFixtures
 import banghak.stock.core.domain.trading.TradingFixtures.krw
+import banghak.stock.core.usecase.LookupDaySummaryUseCase
 import banghak.stock.core.usecase.LookupLiveCandleUseCase
 import banghak.stock.support.fakes.FakeRealtimeFeed
 import banghak.stock.support.fakes.FakeStreamPush
@@ -52,6 +56,13 @@ class MarketStreamServiceTest {
                     TradingFixtures.now,
                 )
         }
+    private val changes = mutableMapOf<Symbol, PriceChange>()
+    private val daySummaries =
+        object : LookupDaySummaryUseCase {
+            override fun summary(symbol: Symbol): DaySummary = error("스트림은 요약을 읽지 않음")
+
+            override fun changeOf(quote: Quote): PriceChange? = changes[quote.symbol]
+        }
     private val service =
         MarketStreamService(
                 feed,
@@ -64,6 +75,7 @@ class MarketStreamServiceTest {
                 },
                 installations,
                 push,
+                daySummaries,
             )
             .also { it.listen() }
     private val viewerA = StreamViewerId("ws-a")
@@ -90,6 +102,23 @@ class MarketStreamServiceTest {
         service.leave(viewerA)
         assertThat(feed.declared).doesNotContainKey(admin)
         assertThat(feed.released).contains(admin)
+    }
+
+    @Test
+    @DisplayName("하루 요약을 읽어 둔 종목의 현재가에는 등락을 붙여 보내고, 읽지 않은 종목은 등락 없이 보냄")
+    fun attachesChangeWhenSummaryIsKnown() {
+        service.watch(StreamWatch(viewerA, setOf(samsung, hynix)))
+        push.pushed.clear()
+        changes[samsung] = PriceChange(krw("-700"), null)
+        service.onTrade(tick(samsung, "70000"))
+        service.onTrade(tick(hynix, "180000"))
+
+        service.flush()
+
+        val quotes = push.messagesTo(viewerA).filterIsInstance<StreamMessage.QuoteUpdate>()
+        assertThat(quotes.associate { it.quote.symbol to it.change })
+            .containsEntry(samsung, PriceChange(krw("-700"), null))
+            .containsEntry(hynix, null)
     }
 
     @Test

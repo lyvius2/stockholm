@@ -30,11 +30,18 @@ export function useLiveQuote(symbol: StreamSymbol): LiveQuote {
   const isDelayed = useIsFeedDelayed(symbol)
   const seeded = usePollStore((state) => state.seeded[key]?.quote ?? null)
   if (!isDelayed) {
-    const seed = seeded === null ? undefined : { last: seeded.last, asOf: seeded.asOf }
+    const seed =
+      seeded === null
+        ? undefined
+        : { last: seeded.last, asOf: seeded.asOf, change: seeded.change ?? null }
     return { quote: streamed ?? seed, isDelayed: false, isFresh: streamed !== undefined }
   }
   if (polled !== null)
-    return { quote: { last: polled.last, asOf: polled.asOf }, isDelayed: true, isFresh: true }
+    return {
+      quote: { last: polled.last, asOf: polled.asOf, change: polled.change ?? null },
+      isDelayed: true,
+      isFresh: true,
+    }
   return { quote: streamed, isDelayed: true, isFresh: false }
 }
 
