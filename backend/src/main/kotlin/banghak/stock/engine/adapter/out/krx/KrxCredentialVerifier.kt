@@ -28,8 +28,7 @@ data class KrxOutBlock(
 /**
  * KRX Open API는 모든 서비스가 같은 모양임.
  * `POST svc/apis/{그룹}/{서비스}`, 헤더 `AUTH_KEY`, 본문 `{"basDd":"YYYYMMDD"}`.
- *
- * TODO(학습 테스트로 확인): JSON 본문 POST가 되는지, GET 쿼리만 받는지(KRX_DESIGN 2장 [확인 필요])
+ * JSON 본문 POST와 GET 쿼리 모두 같은 응답을 주는 것을 학습 테스트로 확인함.
  */
 interface KrxDailyTradeClient {
     @POST("svc/apis/{group}/{service}")

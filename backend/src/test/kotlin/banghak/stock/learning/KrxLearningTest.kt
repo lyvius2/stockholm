@@ -1,5 +1,16 @@
 package banghak.stock.learning
 
+import banghak.stock.core.domain.account.SecretKey
+import banghak.stock.core.domain.account.SecretValue
+import banghak.stock.core.domain.market.KrxBoard
+import banghak.stock.core.domain.market.KrxIndexFamily
+import banghak.stock.engine.adapter.out.keychain.SecretReader
+import banghak.stock.engine.adapter.out.krx.KrxDailyAdapter
+import banghak.stock.engine.adapter.out.krx.KrxDailyTradeClient
+import banghak.stock.engine.adapter.out.krx.KrxProperties
+import banghak.stock.shared.config.HttpProperties
+import banghak.stock.shared.config.OkHttpConfig
+import banghak.stock.shared.config.RetrofitFactory
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import java.nio.file.Files
@@ -9,6 +20,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -147,6 +159,36 @@ class KrxLearningTest : LearningTestSupport() {
     }
 
     private data class Reply(val status: Int, val rows: JsonNode, val limitHeaders: List<String>)
+
+    @Test
+    @Order(7)
+    @DisplayName("제품의 일별 어댑터가 실제 하루치 주식·ETF·지수를 숫자로 읽음")
+    fun productionAdapterReadsRealDay() {
+        val retrofit =
+            RetrofitFactory(OkHttpConfig().okHttpClient(HttpProperties()))
+                .create("https://data-dbg.krx.co.kr/".toHttpUrl())
+        val adapter =
+            KrxDailyAdapter(
+                retrofit.create(KrxDailyTradeClient::class.java),
+                object : SecretReader {
+                    override fun read(key: SecretKey) = SecretValue.of(authKey)
+                },
+                KrxProperties(),
+            )
+        val day = LocalDate.parse(PROBE_DAY, BAS_DD)
+
+        val stocks = KrxBoard.entries.flatMap { adapter.stocks(it, day) }
+        val etfs = adapter.etfs(day)
+        val indexes = KrxIndexFamily.entries.flatMap { adapter.indexes(it, day) }
+
+        finding(
+            "제품 어댑터($day): 주식 ${stocks.size}(종가 있음 ${stocks.count { it.close != null }}), ETF ${etfs.size}(NAV 있음 ${etfs.count { it.nav != null }}), 지수 ${indexes.size}(종가 있음 ${indexes.count { it.close != null }})"
+        )
+        finding("제품 어댑터 삼성전자: ${stocks.firstOrNull { it.code == "005930" }}")
+        assertThat(stocks.first { it.code == "005930" }.close).isNotNull()
+        assertThat(etfs).isNotEmpty()
+        assertThat(indexes).isNotEmpty()
+    }
 
     // 첫 테스트에서 POST가 되는지 확인하므로 나머지는 POST를 먼저 쓰고, 비면 GET으로 다시 물음
     private fun fetch(service: String, basDd: String): Reply {
