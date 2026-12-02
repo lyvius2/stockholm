@@ -50,28 +50,43 @@ class KrxDailyCollector(
 
     override fun backfill(from: LocalDate) {
         val yesterday = clock.instant().atZone(SEOUL).toLocalDate().minusDays(1)
-        val pending = weekdays(from, yesterday) - store.collectedDays(from, yesterday)
-        log.info("KRX 과거 적재를 시작한다({}부터, 받을 평일 {}일)", from, pending.size)
+        // 거래소가 거래일에도 가끔 빈 응답을 주므로, 새로 저장되는 날이 없을 때까지 남은 날을 다시 훑음.
+        // 휴장일은 몇 번을 물어도 비어 있어 마지막 훑기는 저장 없이 끝남
+        repeat(MAX_BACKFILL_PASSES) {
+            val pending = weekdays(from, yesterday) - store.collectedDays(from, yesterday)
+            log.info("KRX 과거 적재를 시작한다({}부터, 받을 평일 {}일)", from, pending.size)
+            val stored = backfillOnce(pending) ?: return
+            if (stored == 0) {
+                log.info("KRX 과거 적재를 마쳤다({}부터 {}까지)", from, yesterday)
+                return
+            }
+        }
+        log.info("KRX 과거 적재를 {}번 훑고 멈춘다. 빈 날이 남았으면 다시 실행할 것", MAX_BACKFILL_PASSES)
+    }
+
+    // 저장한 날 수를 돌려주고, 키가 없거나 연달아 받지 못해 멈췄으면 null
+    private fun backfillOnce(pending: List<LocalDate>): Int? {
+        var stored = 0
         var failures = 0
         for ((index, day) in pending.withIndex()) {
             try {
-                collect(day)
+                if (collect(day)) stored++
                 failures = 0
             } catch (e: SecretMissingException) {
                 log.warn("KRX 키가 없어 과거 적재를 멈춘다")
-                return
+                return null
             } catch (e: MarketDataUnavailableException) {
                 failures++
                 log.warn("KRX {} 일별 시세를 받지 못했다: {}", day, e.message)
                 if (failures >= MAX_BACKFILL_FAILURES) {
                     log.warn("KRX를 연달아 {}번 받지 못해 과거 적재를 멈춘다. 다시 시작하면 {}부터 이어 간다", failures, day)
-                    return
+                    return null
                 }
             }
             if ((index + 1) % BACKFILL_PROGRESS_EVERY == 0)
                 log.info("KRX 과거 적재 진행: {}일 중 {}일을 물었다(지금 {})", pending.size, index + 1, day)
         }
-        log.info("KRX 과거 적재를 마쳤다({}부터 {}까지)", from, yesterday)
+        return stored
     }
 
     // 한 날을 받지 못해도 그 뒤의 날은 계속 받음.
@@ -86,25 +101,27 @@ class KrxDailyCollector(
 
     // 여섯 응답이 모두 차 있을 때만 그날을 받은 것으로 침.
     // 하나라도 비어 있으면(거래소가 일부만 열었거나 휴장) 아무것도 저장하지 않고 나중에 처음부터 다시 받음.
-    // 주식 시세를 마지막에 저장해, 저장 도중에 멈춘 날도 받지 않은 날로 남게 함
-    private fun collect(day: LocalDate) {
+    // 주식 시세를 마지막에 저장해, 저장 도중에 멈춘 날도 받지 않은 날로 남게 함.
+    // 저장했으면 true, 비어 있어 저장하지 않았으면 false
+    private fun collect(day: LocalDate): Boolean {
         val now = clock.instant()
         val stocksByBoard = KrxBoard.entries.map { source.stocks(it, day) }
         if (stocksByBoard.any { it.isEmpty() }) {
             emptyCheckedAt[day] = now
-            return
+            return false
         }
         val indexesByFamily = KrxIndexFamily.entries.map { source.indexes(it, day) }
         val etfs = source.etfs(day)
         if (etfs.isEmpty() || indexesByFamily.any { it.isEmpty() }) {
             emptyCheckedAt[day] = now
-            return
+            return false
         }
         store.saveIndexes(indexesByFamily.flatten(), now)
         store.saveEtfs(etfs, now)
         store.saveStocks(stocksByBoard.flatten(), now)
         emptyCheckedAt.remove(day)
         log.info("KRX {} 일별 시세를 저장했다(종목 {}개)", day, stocksByBoard.sumOf { it.size })
+        return true
     }
 
     private fun isDue(day: LocalDate): Boolean {
@@ -125,6 +142,7 @@ class KrxDailyCollector(
         // 서킷이 열리면 호출마다 바로 실패하므로 몇 번 연달아 실패하면 더 묻지 않음
         private const val MAX_BACKFILL_FAILURES = 5
         private const val BACKFILL_PROGRESS_EVERY = 100
+        private const val MAX_BACKFILL_PASSES = 4
 
         // 전일 자료가 열리는 시각을 정확히 몰라, 비어 있던 날은 여섯 시간 뒤에 다시 물어봄
         private val EMPTY_RETRY_INTERVAL: Duration = Duration.ofHours(6)

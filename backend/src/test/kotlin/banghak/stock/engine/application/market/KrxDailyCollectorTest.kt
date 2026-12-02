@@ -53,10 +53,12 @@ class KrxDailyCollectorTest {
 
         collector.backfill(monday)
 
-        val asked = source.stockRequests.map { it.second }.distinct()
-        assertThat(asked.first()).isEqualTo(monday)
-        assertThat(asked.last()).isEqualTo(tuesday)
-        assertThat(asked).hasSize(22).isSorted()
+        // 첫 훑기는 오래된 날부터 22일을 묻고, 저장한 날이 있었으므로 남은 19일을 한 번 더 훑음
+        val firstPass = source.stockRequests.map { it.second }.distinct()
+        assertThat(firstPass.first()).isEqualTo(monday)
+        assertThat(firstPass.last()).isEqualTo(tuesday)
+        assertThat(firstPass).hasSize(22).isSorted()
+        assertThat(source.stockRequests.count { it.first == KrxBoard.KOSPI }).isEqualTo(22 + 19)
         assertThat(store.stocks.map { it.day }.distinct())
             .containsExactly(monday, monday.plusDays(1), tuesday)
 
@@ -65,6 +67,20 @@ class KrxDailyCollectorTest {
         assertThat(source.stockRequests.map { it.second }.distinct())
             .hasSize(19)
             .doesNotContain(monday, tuesday)
+    }
+
+    @Test
+    @DisplayName("과거 적재는 처음에 비어 있던 거래일을 다시 훑어 채우고, 새로 저장되는 날이 없으면 끝냄")
+    fun backfillRetriesDaysThatWereEmptyAtFirst() {
+        val monday = LocalDate.of(2026, 11, 30)
+        source.available += monday
+        source.emptyOnce += tuesday
+
+        collector.backfill(monday)
+
+        assertThat(store.stocks.map { it.day }.distinct()).containsExactly(monday, tuesday)
+        // 첫 훑기 2일(월 저장·화 비어 있음) → 둘째 훑기 1일(화 저장) → 남은 날이 없어 셋째 훑기는 묻지 않음
+        assertThat(source.stockRequests.count { it.first == KrxBoard.KOSPI }).isEqualTo(3)
     }
 
     @Test
@@ -158,6 +174,9 @@ class KrxDailyCollectorTest {
 
     private class ScriptedKrx : KrxDailyPort {
         val available = mutableSetOf<LocalDate>()
+
+        // 처음 한 번만 비어 있다가 다음부터 자료가 있는 날(거래소가 거래일에 가끔 빈 응답을 주는 경우)
+        val emptyOnce = mutableSetOf<LocalDate>()
         val missingBoards = mutableSetOf<KrxBoard>()
         val missingFamilies = mutableSetOf<KrxIndexFamily>()
         val failingDays = mutableSetOf<LocalDate>()
@@ -169,6 +188,10 @@ class KrxDailyCollectorTest {
         override fun stocks(board: KrxBoard, day: LocalDate): List<KrxStockDaily> {
             if (isKeyMissing) throw SecretMissingException("KRX 키가 등록되어 있지 않습니다")
             stockRequests += board to day
+            if (emptyOnce.remove(day)) {
+                available += day
+                return emptyList()
+            }
             if (day !in available || board in missingBoards) return emptyList()
             return listOf(
                 KrxStockDaily(board.name, day, null, null, null, null, null, null, null, null)
