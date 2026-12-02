@@ -1,10 +1,12 @@
 package banghak.stock.core.usecase
 
 import banghak.stock.core.domain.identity.UserId
+import banghak.stock.core.domain.knowledge.DisclosureListing
 import banghak.stock.core.domain.knowledge.DocType
 import banghak.stock.core.domain.knowledge.KnowledgeDocument
 import banghak.stock.core.domain.knowledge.KnowledgeHit
 import banghak.stock.core.domain.knowledge.KnowledgeQuery
+import banghak.stock.core.domain.knowledge.SymbolNews
 import banghak.stock.core.domain.market.Symbol
 
 /**
@@ -87,4 +89,26 @@ interface SyncUsCompanyDirectoryUseCase {
      * 연락처가 없거나 받지 못하면 지난 대응을 그대로 둠.
      */
     fun syncIfStale()
+}
+
+/**
+ * 종목의 공시 목록 조회.
+ * 공시 감시가 모아 둔 것만 읽고 출처를 새로 부르지 않음.
+ */
+interface BrowseDisclosuresUseCase {
+    /**
+     * 한 종목의 공시를 최근 접수순으로 돌려줌.
+     * 공시를 모으지 않는 시장의 종목이면 빈 목록임.
+     */
+    fun recent(symbol: Symbol, limit: Int): List<DisclosureListing>
+}
+
+/** 종목 서랍의 뉴스 목록. */
+interface BrowseSymbolNewsUseCase {
+    /**
+     * 한 종목의 뉴스를 발행 시각이 늦은 순으로 돌려줌.
+     * 그 종목의 기사를 받은 지 오래됐으면 먼저 종목 이름으로 새 기사를 받아 둠.
+     * 새 기사를 받지 못해도 모아 둔 기사로 답함.
+     */
+    fun news(reader: UserId, symbol: Symbol, limit: Int): SymbolNews
 }

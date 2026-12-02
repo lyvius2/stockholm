@@ -50,6 +50,12 @@ interface DisclosureStorePort {
      */
     fun ofCorp(corpCode: String): List<KrDisclosure>
 
+    /** 한 종목의 공시를 최근 접수순으로 [limit]건까지. */
+    fun ofStock(stockCode: String, limit: Int): List<KrDisclosure>
+
+    /** 주어진 접수번호의 공시를 고친 정정본들. */
+    fun correctionsOf(receiptNos: Collection<String>): List<KrDisclosure>
+
     /**
      * 아직 분류되지 않은 공시 전체.
      * 규칙 표에 유형을 더했을 때 다시 분류하는 데 사용함.

@@ -183,6 +183,36 @@ class DartLearningTest : LearningTestSupport() {
     }
 
     @Test
+    @Order(20)
+    @DisplayName("제조·금융지주·보험 표본의 재무제표에서 표준 항목으로 쓸 계정 식별자를 기록하고 픽스처로 남김")
+    fun financialStatementAccounts() {
+        val statementKinds = setOf("BS", "IS", "CIS")
+        FINANCIAL_SAMPLES.forEach { (label, corpCode) ->
+            val reply =
+                json(
+                    "fnlttSinglAcntAll",
+                    "corp_code" to corpCode,
+                    "bsns_year" to "2025",
+                    "reprt_code" to "11011",
+                    "fs_div" to "CFS",
+                )
+            val statements = reply.rows().filter { it.path("sj_div").asText() in statementKinds }
+            finding(
+                "fnlttSinglAcntAll[$label 2025 CFS]: ${reply.summary()}, 행 ${reply.rows().size}"
+            )
+            finding(
+                "  재무상태표·손익계산서 항목: " +
+                    statements.map {
+                        "${it.path("sj_div").asText()}/${it.path("account_id").asText()}/${it.path("account_nm").asText()}"
+                    }
+            )
+            val fixture = reply.body.deepCopy<com.fasterxml.jackson.databind.node.ObjectNode>()
+            fixture.putArray("list").addAll(statements)
+            saveFixture("fnlttSinglAcntAll-$label", fixture)
+        }
+    }
+
+    @Test
     @Order(5)
     @DisplayName("주요사항보고서 API 이름 후보가 실제로 있는지 상태 코드로 가려 기록함")
     fun materialEventApiNames() {
@@ -414,6 +444,13 @@ class DartLearningTest : LearningTestSupport() {
         private const val BASE = "https://opendart.fss.or.kr/api"
         private const val OK = "000"
         private const val SAMSUNG = "00126380"
+        // 항목 구성이 서로 다른 업종 표본: 제조(삼성전자)·금융지주(KB금융)·보험(삼성생명)
+        private val FINANCIAL_SAMPLES =
+            listOf(
+                "manufacturing" to SAMSUNG,
+                "bank-holding" to "00688996",
+                "insurance" to "00126256",
+            )
         private const val HYNIX = "00164779"
         private const val LOOKBACK_DAYS = 7L
         private const val MAX_PAGES = 200

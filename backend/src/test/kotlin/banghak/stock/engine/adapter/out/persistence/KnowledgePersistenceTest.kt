@@ -128,6 +128,12 @@ class KnowledgePersistenceTest : EngineDatabaseTest() {
         assertThat(disclosures.ofCorp("00126380")).containsExactly(disclosure, unlisted)
         assertThat(disclosures.ofCorp("99999999")).isEmpty()
         assertThat(disclosures.unclassified()).isEmpty()
+        assertThat(disclosures.ofStock("005930", 10)).containsExactly(disclosure)
+        assertThat(disclosures.ofStock("005930", 10).single().supersedes)
+            .isEqualTo("20261201000001")
+        assertThat(disclosures.correctionsOf(listOf("20261201000001")))
+            .containsExactly(disclosure, unlisted)
+        assertThat(disclosures.ofStock("000660", 10)).isEmpty()
         assertThat(disclosures.known(listOf("20261201000002", "20261201000009")))
             .containsExactly("20261201000002")
         assertThat(

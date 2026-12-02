@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockholm.banghak/protocol/api/api-disclosures.schema.json",
+  "title": "ApiDisclosures",
+  "description": "한 종목의 공시 목록(GET /disclosures). 공시 감시가 모아 둔 것을 최근 접수순으로 줌. 공시를 모으지 않는 시장의 종목이면 빈 목록.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["disclosures"],
+  "properties": {
+    "disclosures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "receiptNo",
+          "title",
+          "category",
+          "receivedOn",
+          "firstSeenAt",
+          "isCorrection",
+          "correctedBy",
+          "url"
+        ],
+        "properties": {
+          "receiptNo": { "type": "string", "description": "접수번호(공시의 식별자)" },
+          "title": { "type": "string", "description": "머리말([기재정정] 등)과 공백 채움을 뗀 보고서명" },
+          "category": {
+            "enum": ["BAD", "GOOD", "FINANCIAL", "OWNERSHIP", "NOTICE", "UNCLASSIFIED"],
+            "description": "보고서명 규칙 표로 가른 성격. 악재·호재·재무·지분·안내·미분류"
+          },
+          "receivedOn": { "type": "string", "format": "date", "description": "접수일(한국 날짜)" },
+          "firstSeenAt": {
+            "$ref": "../common/_values.schema.json#/$defs/instant",
+            "description": "데몬이 처음 감지한 시각"
+          },
+          "isCorrection": { "type": "boolean", "description": "앞선 공시를 고친 정정 공시면 true" },
+          "correctedBy": {
+            "oneOf": [
+              { "type": "null" },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["receiptNo", "receivedOn"],
+                "properties": {
+                  "receiptNo": { "type": "string" },
+                  "receivedOn": { "type": "string", "format": "date" }
+                }
+              }
+            ],
+            "description": "이 공시를 고친 정정본. 고쳐진 적이 없으면 null"
+          },
+          "url": { "type": "string", "description": "원문을 여는 DART 뷰어 주소" }
+        }
+      }
+    }
+  }
+}

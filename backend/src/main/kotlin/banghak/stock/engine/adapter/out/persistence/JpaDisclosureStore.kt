@@ -11,6 +11,7 @@ import banghak.stock.engine.adapter.out.persistence.repository.KrDisclosureRepos
 import banghak.stock.shared.config.RuntimeProfiles
 import java.time.LocalDate
 import org.springframework.context.annotation.Profile
+import org.springframework.data.domain.Limit
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 
@@ -34,6 +35,14 @@ class JpaDisclosureStore(private val disclosures: KrDisclosureRepository) : Disc
     @Transactional(readOnly = true)
     override fun ofCorp(corpCode: String): List<KrDisclosure> =
         disclosures.findByCorp(corpCode).map(::toDomain)
+
+    @Transactional(readOnly = true)
+    override fun ofStock(stockCode: String, limit: Int): List<KrDisclosure> =
+        disclosures.findByStock(stockCode, Limit.of(limit)).map(::toDomain)
+
+    @Transactional(readOnly = true)
+    override fun correctionsOf(receiptNos: Collection<String>): List<KrDisclosure> =
+        receiptNos.chunked(IN_CHUNK).flatMap { disclosures.findCorrections(it) }.map(::toDomain)
 
     @Transactional(readOnly = true)
     override fun unclassified(): List<KrDisclosure> = disclosures.findUnclassified().map(::toDomain)

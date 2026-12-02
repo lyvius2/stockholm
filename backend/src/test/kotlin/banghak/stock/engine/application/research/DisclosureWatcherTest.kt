@@ -14,9 +14,9 @@ import banghak.stock.core.domain.market.Market
 import banghak.stock.core.domain.market.Symbol
 import banghak.stock.core.port.DisclosurePage
 import banghak.stock.core.port.DisclosurePort
-import banghak.stock.core.port.DisclosureStorePort
 import banghak.stock.core.usecase.RegisterKnowledgeUseCase
 import banghak.stock.support.MutableClock
+import banghak.stock.support.fakes.MemoryDisclosureStore
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -284,32 +284,6 @@ class DisclosureWatcherTest {
                 entries.size,
                 pages.size,
             )
-        }
-    }
-
-    private class MemoryDisclosureStore : DisclosureStorePort {
-        val saved = sortedMapOf<String, KrDisclosure>()
-
-        override fun known(receiptNos: Collection<String>): Set<String> =
-            receiptNos.filter { it in saved }.toSet()
-
-        override fun save(disclosure: KrDisclosure) {
-            saved.putIfAbsent(disclosure.entry.receiptNo, disclosure)
-        }
-
-        override fun latestReceivedOn(): LocalDate? =
-            saved.values.maxOfOrNull { it.entry.receivedOn }
-
-        override fun ofCorp(corpCode: String): List<KrDisclosure> =
-            saved.values.filter { it.entry.corpCode == corpCode }
-
-        override fun unclassified(): List<KrDisclosure> =
-            saved.values.filter { it.category == DisclosureCategory.UNCLASSIFIED }
-
-        override fun recategorize(receiptNos: Collection<String>, category: DisclosureCategory) {
-            receiptNos.forEach {
-                saved.computeIfPresent(it) { _, old -> old.copy(category = category) }
-            }
         }
     }
 }

@@ -86,5 +86,17 @@ data class KrDisclosure(
          * 접수번호에서 정해지므로 다시 등록해도 같음.
          */
         fun documentIdOf(receiptNo: String): DocumentId = DocumentId("dart_$receiptNo")
+
+        /** DART 공시 뷰어에서 원문을 여는 주소. */
+        fun viewerUrlOf(receiptNo: String): String = VIEWER_URL + receiptNo
+
+        private const val VIEWER_URL = "https://dart.fss.or.kr/dsaf001/main.do?rcpNo="
     }
 }
+
+/**
+ * 종목의 공시 목록 한 줄.
+ *
+ * @param correctedBy 이 공시를 고친 정정본. 고쳐진 적이 없으면 null
+ */
+data class DisclosureListing(val disclosure: KrDisclosure, val correctedBy: KrDisclosureEntry?)

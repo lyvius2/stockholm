@@ -145,7 +145,7 @@ class DisclosureWatcher(
             // DART는 접수 날짜만 주므로 발행 시각은 그날의 시작으로 둠
             publishedAt = entry.receivedOn.atStartOfDay(SEOUL).toInstant(),
             firstSeenAt = disclosure.firstSeenAt,
-            url = VIEWER_URL + entry.receiptNo,
+            url = KrDisclosure.viewerUrlOf(entry.receiptNo),
             links = listOf(SymbolLink(symbol, SymbolLinkBasis.ISSUER)),
             supersedes = disclosure.supersedes?.let(KrDisclosure::documentIdOf),
         )
@@ -162,7 +162,6 @@ class DisclosureWatcher(
         const val SOURCE = "dart"
         private const val FIRST_PAGE = 1
         private const val MAX_WINDOW_DAYS = 80L
-        private const val VIEWER_URL = "https://dart.fss.or.kr/dsaf001/main.do?rcpNo="
         private val SEOUL: ZoneId = ZoneId.of("Asia/Seoul")
         private val WHITESPACE = Regex("\\s+")
         private val log = LoggerFactory.getLogger(DisclosureWatcher::class.java)

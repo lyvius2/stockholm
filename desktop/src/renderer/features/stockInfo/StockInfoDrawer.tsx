@@ -1,0 +1,108 @@
+import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { knowledgeApi } from '@renderer/data/api/knowledge'
+import { localClient } from '@renderer/data/client/LocalClient'
+import { useStockStore } from '@renderer/data/store/stock'
+import type { StreamSymbol } from '@renderer/data/stream/MarketStream'
+import { DrawerFrame } from '@renderer/layout/DrawerFrame'
+import { DisclosureList } from './DisclosureList'
+import { FinancialsTab } from './FinancialsTab'
+
+/** 공시 감시는 10분마다 돌므로 화면은 1분마다 저장된 목록을 다시 읽음. */
+export const DISCLOSURES_REFRESH_MS = 60_000
+
+type Tab = 'financials' | 'disclosures'
+
+/** 아직 만들지 않은 탭. 자리만 보이고 누를 수 없음. */
+const UPCOMING_TABS = ['배당', '산업군', '관련 종목'] as const
+
+/**
+ * 종목 정보 서랍(F15). 재무제표와 공시 탭이 동작함.
+ * 데몬이 모아 둔 공시를 읽고, 재무제표는 데몬이 하루에 한 번 받아 둔 것을 읽음.
+ * 정보 표시일 뿐 자동 주문의 입력이 아님.
+ */
+export function StockInfoDrawer() {
+  const symbol = useStockStore((s) => s.current)
+  const summary = useStockStore((s) => s.summary)
+  if (symbol === null)
+    return (
+      <DrawerFrame kind="stockInfo" title="ⓘ 종목 정보">
+        <p className="placeholder">종목을 고르면 재무제표와 공시가 보입니다</p>
+      </DrawerFrame>
+    )
+  return <StockInfoOf symbol={symbol} name={summary?.name ?? symbol.code} />
+}
+
+function StockInfoOf({ symbol, name }: { readonly symbol: StreamSymbol; readonly name: string }) {
+  // 종목을 바꿔도 보던 탭은 그대로 둠
+  const [tab, setTab] = useState<Tab>('financials')
+  const isDomestic = symbol.market === 'KR'
+  const disclosures = useQuery({
+    queryKey: ['disclosures', symbol.market, symbol.code] as const,
+    queryFn: () => knowledgeApi(localClient).disclosures(symbol),
+    enabled: isDomestic,
+    refetchInterval: DISCLOSURES_REFRESH_MS,
+    retry: false,
+  })
+  const count = disclosures.data?.disclosures.length
+  return (
+    <DrawerFrame
+      kind="stockInfo"
+      title="ⓘ 종목 정보"
+      subtitle={`${name} · ${symbol.code}`}
+      footer={
+        <>
+          <span>출처 DART</span>
+          <span>·</span>
+          <span>정정 공시는 원본을 덮지 않고 따로 쌓입니다</span>
+        </>
+      }
+    >
+      <div className="chips" role="tablist" aria-label="종목 정보 탭">
+        <button
+          type="button"
+          role="tab"
+          className="chip"
+          aria-selected={tab === 'financials'}
+          onClick={() => setTab('financials')}
+        >
+          재무제표
+        </button>
+        {UPCOMING_TABS.map((upcoming) => (
+          <button
+            key={upcoming}
+            type="button"
+            role="tab"
+            className="chip"
+            aria-selected={false}
+            disabled
+            title="준비 중입니다"
+          >
+            {upcoming}
+          </button>
+        ))}
+        <button
+          type="button"
+          role="tab"
+          className="chip"
+          aria-selected={tab === 'disclosures'}
+          onClick={() => setTab('disclosures')}
+        >
+          공시{count === undefined ? '' : ` ${count}`}
+        </button>
+      </div>
+      {tab === 'financials' && <FinancialsTab symbol={symbol} />}
+      {tab === 'disclosures' && (
+        <>
+          {!isDomestic && <p className="placeholder small">미국 종목의 공시는 준비 중입니다</p>}
+          {disclosures.isError && (
+            <p className="warn small">공시 목록을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요</p>
+          )}
+          {disclosures.data !== undefined && (
+            <DisclosureList disclosures={disclosures.data.disclosures} />
+          )}
+        </>
+      )}
+    </DrawerFrame>
+  )
+}

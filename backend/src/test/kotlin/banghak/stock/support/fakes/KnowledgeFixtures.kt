@@ -2,16 +2,20 @@ package banghak.stock.support.fakes
 
 import banghak.stock.core.domain.identity.UserId
 import banghak.stock.core.domain.knowledge.Corpus
+import banghak.stock.core.domain.knowledge.DisclosureCategory
 import banghak.stock.core.domain.knowledge.DocType
 import banghak.stock.core.domain.knowledge.DocumentId
 import banghak.stock.core.domain.knowledge.KnowledgeDocument
+import banghak.stock.core.domain.knowledge.KrDisclosure
 import banghak.stock.core.domain.knowledge.SourceGrade
 import banghak.stock.core.domain.knowledge.SymbolLink
 import banghak.stock.core.domain.knowledge.SymbolLinkBasis
 import banghak.stock.core.domain.market.Market
 import banghak.stock.core.domain.market.Symbol
+import banghak.stock.core.port.DisclosureStorePort
 import banghak.stock.core.port.KnowledgeDocumentStorePort
 import java.time.Instant
+import java.time.LocalDate
 
 object KnowledgeFixtures {
     val walter = UserId("u_01M8K8XTY7SZJCY8SN0F7HB4DN")
@@ -81,6 +85,38 @@ class MemoryKnowledgeDocumentStore : KnowledgeDocumentStorePort {
         removed.forEach {
             documents.remove(it.id)
             indexedAt.remove(it.id)
+        }
+    }
+}
+
+/** 접수번호 순으로 기억하는 공시 저장소. */
+class MemoryDisclosureStore : DisclosureStorePort {
+    val saved = sortedMapOf<String, KrDisclosure>()
+
+    override fun known(receiptNos: Collection<String>): Set<String> =
+        receiptNos.filter { it in saved }.toSet()
+
+    override fun save(disclosure: KrDisclosure) {
+        saved.putIfAbsent(disclosure.entry.receiptNo, disclosure)
+    }
+
+    override fun latestReceivedOn(): LocalDate? = saved.values.maxOfOrNull { it.entry.receivedOn }
+
+    override fun ofCorp(corpCode: String): List<KrDisclosure> =
+        saved.values.filter { it.entry.corpCode == corpCode }
+
+    override fun ofStock(stockCode: String, limit: Int): List<KrDisclosure> =
+        saved.values.filter { it.entry.symbol?.code == stockCode }.reversed().take(limit)
+
+    override fun correctionsOf(receiptNos: Collection<String>): List<KrDisclosure> =
+        saved.values.filter { it.supersedes in receiptNos }
+
+    override fun unclassified(): List<KrDisclosure> =
+        saved.values.filter { it.category == DisclosureCategory.UNCLASSIFIED }
+
+    override fun recategorize(receiptNos: Collection<String>, category: DisclosureCategory) {
+        receiptNos.forEach {
+            saved.computeIfPresent(it) { _, old -> old.copy(category = category) }
         }
     }
 }

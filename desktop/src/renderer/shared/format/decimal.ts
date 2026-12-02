@@ -58,3 +58,16 @@ function incrementDigits(digits: string): string {
   }
   return `1${chars.join('')}`
 }
+
+/**
+ * 원 단위 금액을 억원으로 줄여 적음(`333605938000000` → `3,336,059`).
+ * 뒤 여덟 자리를 떼는 문자열 연산이며 반올림하지 않고 버림. 1억 미만은 `0`.
+ */
+export function formatHundredMillions(amount: string): string {
+  const match = /^(-?)(\d+)(?:\.\d+)?$/.exec(amount.trim())
+  if (match === null) return amount
+  const [, sign = '', whole = ''] = match
+  const kept = whole.slice(0, -8)
+  if (kept === '') return '0'
+  return formatDecimal(`${sign}${kept}`)
+}

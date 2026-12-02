@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockholm.banghak/protocol/api/api-financials.schema.json",
+  "title": "ApiFinancials",
+  "description": "GET /fundamentals/financials?market&code 응답. 가장 최근 사업보고서의 주요 재무 항목(최근 연도부터, 3개년까지). 사업보고서가 없거나 재무제표를 모으지 않는 시장이면 404. 비율은 데몬이 계산한 값(0.1234 = 12.34%).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "symbol",
+    "basis",
+    "receiptNo",
+    "url",
+    "fetchedAt",
+    "years"
+  ],
+  "properties": {
+    "symbol": {
+      "$ref": "../common/_values.schema.json#/$defs/symbol"
+    },
+    "basis": {
+      "enum": [
+        "CONSOLIDATED",
+        "SEPARATE"
+      ],
+      "description": "연결·별도"
+    },
+    "receiptNo": {
+      "type": "string",
+      "description": "근거가 된 사업보고서의 접수번호"
+    },
+    "url": {
+      "type": "string",
+      "description": "사업보고서 원문을 여는 DART 뷰어 주소"
+    },
+    "fetchedAt": {
+      "$ref": "../common/_values.schema.json#/$defs/instant"
+    },
+    "years": {
+      "type": "array",
+      "items": {
+        "title": "ApiFinancialYear",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "year",
+          "revenue",
+          "revenueGrowth",
+          "grossProfit",
+          "operatingIncome",
+          "operatingMargin",
+          "netIncome",
+          "earningsPerShare",
+          "debtRatio",
+          "returnOnEquity"
+        ],
+        "properties": {
+          "year": {
+            "type": "integer"
+          },
+          "revenue": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "../common/_values.schema.json#/$defs/money"
+              }
+            ]
+          },
+          "revenueGrowth": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "../common/_values.schema.json#/$defs/decimal"
+              }
+            ],
+            "description": "전년 대비 매출액 증감 비율"
+          },
+          "grossProfit": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "../common/_values.schema.json#/$defs/money"
+              }
+            ]
+          },
+          "operatingIncome": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "../common/_values.schema.json#/$defs/money"
+              }
+            ]
+          },
+          "operatingMargin": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "../common/_values.schema.json#/$defs/decimal"
+              }
+            ],
+            "description": "영업이익 ÷ 매출액"
+          },
+          "netIncome": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "../common/_values.schema.json#/$defs/money"
+              }
+            ]
+          },
+          "earningsPerShare": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "../common/_values.schema.json#/$defs/money"
+              }
+            ]
+          },
+          "debtRatio": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "../common/_values.schema.json#/$defs/decimal"
+              }
+            ],
+            "description": "부채총계 ÷ 자본총계"
+          },
+          "returnOnEquity": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "../common/_values.schema.json#/$defs/decimal"
+              }
+            ],
+            "description": "당기순이익 ÷ 기말 자본총계"
+          }
+        }
+      }
+    }
+  }
+}

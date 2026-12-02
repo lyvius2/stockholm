@@ -1,5 +1,6 @@
 import {
   formatDecimal,
+  formatHundredMillions,
   formatMoney,
   formatPercentFromRatio,
   signOf,
@@ -29,5 +30,12 @@ describe('decimal 표기', () => {
     expect(signOf('-0.01')).toBe('down')
     expect(signOf('0.00')).toBe('flat')
     expect(signOf('-0')).toBe('flat')
+  })
+
+  it('원 단위 금액을 억원으로 줄여 적고, 1억 미만은 0, 음수는 부호를 둠', () => {
+    expect(formatHundredMillions('333605938000000')).toBe('3,336,059')
+    expect(formatHundredMillions('-150000000000')).toBe('-1,500')
+    expect(formatHundredMillions('99999999')).toBe('0')
+    expect(formatHundredMillions('abc')).toBe('abc')
   })
 })
