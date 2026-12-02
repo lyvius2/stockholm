@@ -768,7 +768,7 @@ erDiagram
     string flr_nm
     string rcept_dt
     string rm
-    string category "BAD|GOOD|FINANCIAL|NOTICE|UNCLASSIFIED"
+    string category "BAD|GOOD|FINANCIAL|OWNERSHIP|NOTICE|UNCLASSIFIED"
     string supersedes_rcept_no
     string first_seen_at
     string document_id
@@ -1437,3 +1437,4 @@ erDiagram
 | 2026-12-02 | V3: 지식 표 넷만 먼저 만듦(사용자 결정). 9장의 나머지 표는 V3.1부터 기능별 소버전. `knowledge_document`에 `CHECK (scope <> 'USER' OR user_id IS NOT NULL)`, `knowledge_symbol`·`index_status`는 물리 FK(CASCADE) |
 | 2026-12-02 | V3.1: `kr_disclosure`. 9장 정의에 `corp_name`을 더함(공시 제목 표시용, 고유번호 표 없이도 읽히게). `document_id`는 상장 종목 공시만 채움(물리 FK 없음) |
 | 2026-12-02 | V3.2: `pension_dataset`(`amendment` 열 추가)·`pension_holdings_snapshot`·`pension_holding`·`pension_holdings_change`(`prev_dataset_id`로 앞선 자료를 가리킴). `pension_holding.raw_json`과 `pension_symbol_alias`는 아직 만들지 않음 |
+| 2026-12-02 | `kr_disclosure.category`에 `OWNERSHIP`(지분) 추가 |

@@ -8,11 +8,13 @@ import java.time.LocalDate
 /**
  * 공시의 성격.
  * 악재는 자동 매수 제외의 근거가 됨.
+ * 지분은 임원·주요주주·대량보유자의 보유 변동 보고로, 수급을 읽는 근거임.
  */
 enum class DisclosureCategory {
     BAD,
     GOOD,
     FINANCIAL,
+    OWNERSHIP,
     NOTICE,
     UNCLASSIFIED,
 }

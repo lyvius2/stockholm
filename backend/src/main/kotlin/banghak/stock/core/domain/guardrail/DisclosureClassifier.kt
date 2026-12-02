@@ -16,6 +16,7 @@ object DisclosureClassifier {
             BAD.any { it in name } && RELIEF.none { it in name } -> DisclosureCategory.BAD
             GOOD.any { it in name } -> DisclosureCategory.GOOD
             FINANCIAL.any { it in name } -> DisclosureCategory.FINANCIAL
+            OWNERSHIP.any { it in name } -> DisclosureCategory.OWNERSHIP
             NOTICE.any { it in name } || RELIEF.any { it in name } -> DisclosureCategory.NOTICE
             else -> DisclosureCategory.UNCLASSIFIED
         }
@@ -36,11 +37,26 @@ object DisclosureClassifier {
             "상장폐지",
             "불성실공시법인지정",
             "소송등의제기",
+            "채무보증결정",
+            "특수관계인으로부터자금차입",
         )
     private val RELIEF = listOf("해소", "해제")
-    private val GOOD = listOf("자기주식취득결정", "현금현물배당결정", "무상증자결정", "단일판매공급계약체결")
+    private val GOOD = listOf("자기주식취득결정", "현금현물배당결정", "무상증자결정", "단일판매공급계약체결", "주식소각결정")
     private val FINANCIAL = listOf("사업보고서", "반기보고서", "분기보고서", "감사보고서")
-    private val NOTICE = listOf("기업설명회(IR)개최", "기타경영사항", "조회공시")
+    private val OWNERSHIP = listOf("특정증권등소유상황보고서", "주식등의대량보유상황보고서", "최대주주등소유주식변동신고서")
+
+    // 증권 발행 서류와 주주총회·주주명부 절차는 건수는 많지만 그 자체로 주가 재료가 아님
+    private val NOTICE =
+        listOf(
+            "기업설명회(IR)개최",
+            "기타경영사항",
+            "조회공시",
+            "투자설명서",
+            "일괄신고",
+            "증권발행실적보고서",
+            "주주명부폐쇄",
+            "주주총회소집",
+        )
 
     // 보고서명의 가운뎃점은 `ㆍ`·`·`·`・`가 섞여 오므로 없애고 비교함
     private val MIDDLE_DOTS = Regex("[ㆍ·・]")

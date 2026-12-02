@@ -1,5 +1,6 @@
 package banghak.stock.core.port
 
+import banghak.stock.core.domain.knowledge.DisclosureCategory
 import banghak.stock.core.domain.knowledge.KrDisclosure
 import banghak.stock.core.domain.knowledge.KrDisclosureEntry
 import java.time.LocalDate
@@ -48,4 +49,13 @@ interface DisclosureStorePort {
      * 정정본의 원본을 찾는 데 사용함.
      */
     fun ofCorp(corpCode: String): List<KrDisclosure>
+
+    /**
+     * 아직 분류되지 않은 공시 전체.
+     * 규칙 표에 유형을 더했을 때 다시 분류하는 데 사용함.
+     */
+    fun unclassified(): List<KrDisclosure>
+
+    /** 주어진 접수번호의 공시들을 [category]로 다시 분류함. */
+    fun recategorize(receiptNos: Collection<String>, category: DisclosureCategory)
 }

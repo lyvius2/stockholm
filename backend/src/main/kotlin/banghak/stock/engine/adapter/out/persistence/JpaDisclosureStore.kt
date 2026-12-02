@@ -35,6 +35,14 @@ class JpaDisclosureStore(private val disclosures: KrDisclosureRepository) : Disc
     override fun ofCorp(corpCode: String): List<KrDisclosure> =
         disclosures.findByCorp(corpCode).map(::toDomain)
 
+    @Transactional(readOnly = true)
+    override fun unclassified(): List<KrDisclosure> = disclosures.findUnclassified().map(::toDomain)
+
+    @Transactional
+    override fun recategorize(receiptNos: Collection<String>, category: DisclosureCategory) {
+        receiptNos.chunked(IN_CHUNK).forEach { disclosures.recategorize(it, category.name) }
+    }
+
     private fun toEntity(disclosure: KrDisclosure) =
         KrDisclosureEntity(
             receiptNo = disclosure.entry.receiptNo,

@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test
 
 class DisclosureClassifierTest {
     @Test
-    @DisplayName("악재 유형 열두 가지는 모두 악재로 분류됨")
+    @DisplayName("악재 유형 열네 가지는 모두 악재로 분류됨")
     fun badPatterns() {
         val names =
             listOf(
@@ -28,6 +28,8 @@ class DisclosureClassifierTest {
                 "상장폐지결정",
                 "불성실공시법인지정",
                 "소송등의제기ㆍ신청(경영권분쟁소송)",
+                "타인에대한채무보증결정",
+                "특수관계인으로부터자금차입",
             )
 
         assertThat(names.map(::categoryOf)).containsOnly(DisclosureCategory.BAD)
@@ -46,7 +48,7 @@ class DisclosureClassifierTest {
     @DisplayName("호재·재무·안내 유형을 가르고, 가운뎃점 표기가 달라도 같은 유형으로 봄")
     fun otherCategories() {
         assertThat(
-                listOf("자기주식취득결정", "현금ㆍ현물배당결정", "현금·현물배당결정", "무상증자결정", "단일판매ㆍ공급계약체결")
+                listOf("자기주식취득결정", "현금ㆍ현물배당결정", "현금·현물배당결정", "무상증자결정", "단일판매ㆍ공급계약체결", "주식소각결정")
                     .map(::categoryOf)
             )
             .containsOnly(DisclosureCategory.GOOD)
@@ -58,6 +60,35 @@ class DisclosureClassifierTest {
         assertThat(listOf("기업설명회(IR)개최(안내공시)", "기타경영사항(자율공시)", "조회공시요구(풍문또는보도)").map(::categoryOf))
             .containsOnly(DisclosureCategory.NOTICE)
         assertThat(categoryOf("대표이사변경              ")).isEqualTo(DisclosureCategory.UNCLASSIFIED)
+    }
+
+    @Test
+    @DisplayName("보유 변동 보고는 지분으로, 증권 발행 서류와 주주총회·주주명부 절차는 안내로 분류됨")
+    fun ownershipAndProcedural() {
+        assertThat(
+                listOf(
+                        "임원ㆍ주요주주특정증권등소유상황보고서",
+                        "주식등의대량보유상황보고서(일반)",
+                        "주식등의대량보유상황보고서(약식)",
+                        "최대주주등소유주식변동신고서",
+                    )
+                    .map(::categoryOf)
+            )
+            .containsOnly(DisclosureCategory.OWNERSHIP)
+        assertThat(
+                listOf(
+                        "투자설명서(일괄신고)",
+                        "일괄신고추가서류(파생결합사채-주가연계파생결합사채)",
+                        "효력발생안내(2026.11.24.제출일괄신고서(집합투자증권-신탁형))",
+                        "증권발행실적보고서",
+                        "주주명부폐쇄기간또는기준일설정",
+                        "현금ㆍ현물배당을위한주주명부폐쇄(기준일)결정",
+                        "주주총회소집공고",
+                        "주주총회소집결의(임시주주총회)",
+                    )
+                    .map(::categoryOf)
+            )
+            .containsOnly(DisclosureCategory.NOTICE)
     }
 
     @Test

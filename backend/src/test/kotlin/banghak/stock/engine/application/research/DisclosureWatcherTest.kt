@@ -57,6 +57,20 @@ class DisclosureWatcherTest {
     }
 
     @Test
+    @DisplayName("규칙 표가 늘기 전에 미분류로 저장한 공시는 데몬이 뜬 뒤 첫 감시에서 새 규칙으로 다시 분류되고, 여전히 모르는 유형은 미분류로 남음")
+    fun reclassifiesStoredUnclassifiedOnce() {
+        listOf(entry("20261130000001", "주식등의대량보유상황보고서(일반)"), entry("20261130000002", "대표이사변경"))
+            .forEach {
+                store.save(KrDisclosure(it, DisclosureCategory.UNCLASSIFIED, clock.instant()))
+            }
+
+        watcher.watch()
+
+        assertThat(store.saved.values.map { it.category })
+            .containsExactly(DisclosureCategory.OWNERSHIP, DisclosureCategory.UNCLASSIFIED)
+    }
+
+    @Test
     @DisplayName("오늘은 한국 날짜로 정함: UTC로는 아직 전날인 한국 시간 새벽에도 한국의 오늘까지 물음")
     fun usesKoreanDate() {
         // 한국 시간 2026-12-02 01:00 = UTC 2026-12-01 16:00
@@ -288,5 +302,14 @@ class DisclosureWatcherTest {
 
         override fun ofCorp(corpCode: String): List<KrDisclosure> =
             saved.values.filter { it.entry.corpCode == corpCode }
+
+        override fun unclassified(): List<KrDisclosure> =
+            saved.values.filter { it.category == DisclosureCategory.UNCLASSIFIED }
+
+        override fun recategorize(receiptNos: Collection<String>, category: DisclosureCategory) {
+            receiptNos.forEach {
+                saved.computeIfPresent(it) { _, old -> old.copy(category = category) }
+            }
+        }
     }
 }

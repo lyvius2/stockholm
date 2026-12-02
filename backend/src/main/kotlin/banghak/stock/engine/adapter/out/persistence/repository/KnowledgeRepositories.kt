@@ -61,4 +61,17 @@ interface KrDisclosureRepository : JpaRepository<KrDisclosureEntity, String> {
 
     @Query("select d from KrDisclosureEntity d where d.corpCode = :corpCode order by d.receiptNo")
     fun findByCorp(@Param("corpCode") corpCode: String): List<KrDisclosureEntity>
+
+    @Query("select d from KrDisclosureEntity d where d.category = 'UNCLASSIFIED'")
+    fun findUnclassified(): List<KrDisclosureEntity>
+
+    @Modifying
+    @Query(
+        "update KrDisclosureEntity d set d.category = :category " +
+            "where d.receiptNo in :receiptNos"
+    )
+    fun recategorize(
+        @Param("receiptNos") receiptNos: Collection<String>,
+        @Param("category") category: String,
+    ): Int
 }

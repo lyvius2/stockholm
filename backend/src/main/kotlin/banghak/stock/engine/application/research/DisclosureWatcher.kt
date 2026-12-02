@@ -4,6 +4,7 @@ import banghak.stock.core.domain.error.DisclosureUnavailableException
 import banghak.stock.core.domain.error.SecretMissingException
 import banghak.stock.core.domain.guardrail.DisclosureClassifier
 import banghak.stock.core.domain.knowledge.Corpus
+import banghak.stock.core.domain.knowledge.DisclosureCategory
 import banghak.stock.core.domain.knowledge.DocType
 import banghak.stock.core.domain.knowledge.KnowledgeDocument
 import banghak.stock.core.domain.knowledge.KrDisclosure
@@ -39,8 +40,10 @@ class DisclosureWatcher(
     private val clock: Clock,
 ) : WatchDisclosuresUseCase {
     @Volatile private var lastSeen: Seen? = null
+    @Volatile private var hasReclassified = false
 
     override fun watch() {
+        reclassifyStoredOnce()
         val today = clock.instant().atZone(SEOUL).toLocalDate()
         val from = windowStart(today)
         try {
@@ -55,6 +58,21 @@ class DisclosureWatcher(
         } catch (e: DisclosureUnavailableException) {
             log.warn("공시 목록을 받지 못했다: {}", e.message)
         }
+    }
+
+    // 규칙 표에 유형을 더하면 그 전에 미분류로 저장한 공시도 새 규칙을 따르게 함.
+    // 규칙은 코드에 있어 데몬이 뜬 뒤 한 번만 하면 됨.
+    // 이미 분류된 공시의 분류를 바꾸는 규칙 변경은 여기서 다루지 않으므로 마이그레이션으로 고칠 것.
+    private fun reclassifyStoredOnce() {
+        if (hasReclassified) return
+        store
+            .unclassified()
+            .groupBy { DisclosureClassifier.classify(it.entry) }
+            .filterKeys { it != DisclosureCategory.UNCLASSIFIED }
+            .forEach { (category, disclosures) ->
+                store.recategorize(disclosures.map { it.entry.receiptNo }, category)
+            }
+        hasReclassified = true
     }
 
     // 데몬이 며칠 꺼져 있었으면 마지막으로 받은 접수일부터 다시 살핌.

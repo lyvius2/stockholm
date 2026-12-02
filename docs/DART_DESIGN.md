@@ -53,10 +53,11 @@
 
 | 분류 | 보고서명 패턴(예) | 칩 | 조치 |
 |---|---|---|---|
-| 악재 | 유상증자결정, 전환사채권발행결정, 신주인수권부사채권발행결정, 교환사채권발행결정, 감자결정, 영업정지, 회생절차개시신청, 부도발생, 관리종목지정, 상장폐지, 불성실공시법인지정, 소송등의제기 | 악재 | **자동 매수 제외 목록에 즉시 추가**, 보유 시 Slack 긴급 알림, 자동 매도 허용 종목이면 매도 판단 앞당김 |
-| 호재 | 자기주식취득결정, 현금·현물배당결정, 무상증자결정, 단일판매·공급계약체결(매출 대비 큰 것) | 호재 | 토론 자료, 관심 종목이면 빠른 토론 자동 실행(설정) |
+| 악재 | 유상증자결정, 전환사채권발행결정, 신주인수권부사채권발행결정, 교환사채권발행결정, 감자결정, 영업정지, 회생절차개시신청, 부도발생, 관리종목지정, 상장폐지, 불성실공시법인지정, 소송등의제기, 채무보증결정, 특수관계인으로부터자금차입 | 악재 | **자동 매수 제외 목록에 즉시 추가**, 보유 시 Slack 긴급 알림, 자동 매도 허용 종목이면 매도 판단 앞당김 |
+| 호재 | 자기주식취득결정, 현금·현물배당결정, 무상증자결정, 단일판매·공급계약체결(매출 대비 큰 것), 주식소각결정 | 호재 | 토론 자료, 관심 종목이면 빠른 토론 자동 실행(설정) |
 | 재무 | 사업보고서, 반기보고서, 분기보고서, 감사보고서 | 재무 | 재무제표·배당 캐시 재적재(F15), RAG 색인 |
-| 안내 | 기업설명회(IR)개최, 기타경영사항, 조회공시요구·답변 | 안내 | 표시만 |
+| 지분 | 임원·주요주주 특정증권등 소유상황보고서, 주식등의 대량보유상황보고서, 최대주주등 소유주식 변동신고서 | 지분 | 표시, 수급 근거 |
+| 안내 | 기업설명회(IR)개최, 기타경영사항, 조회공시요구·답변, 투자설명서, 일괄신고 서류, 증권발행실적보고서, 주주명부폐쇄, 주주총회소집 | 안내 | 표시만 |
 | 미분류 | 그 밖 | — | 표시만, 주 1회 미분류 목록 검토 |
 
 - 표는 `core`에 두고 LLM은 관여하지 않는다. 패턴은 `report_nm` 정규식. 새 패턴 추가는 코드 변경(테스트 포함).
@@ -87,7 +88,7 @@
 | 표 | 열 |
 |---|---|
 | `dart_corp` | `corp_code, stock_code, corp_name, corp_name_eng, corp_cls, induty_code, acc_mt, est_dt, updated_at` |
-| `kr_disclosure` | `rcept_no(PK), corp_code, stock_code, report_nm, flr_nm, rcept_dt, rm, category(악재/호재/재무/안내/미분류), supersedes_rcept_no, first_seen_at, indexed_at` |
+| `kr_disclosure` | `rcept_no(PK), corp_code, stock_code, report_nm, flr_nm, rcept_dt, rm, category(악재/호재/재무/지분/안내/미분류), supersedes_rcept_no, first_seen_at, indexed_at` |
 | ~~`kr_financial_statement`~~ | → `financial_fact(source=DART, entity_key=corp_code, tag, unit, start_date, end_date, fy, fp, filing_ref=rcept_no, value, first_seen_at)` 원본 + `financial_statement`(F15 공용 표현, 접수번호 단위 버전)로 통합 [확정 2026-09-25, [`docs/DB_SCHEMA.md`](DB_SCHEMA.md) 9장] |
 | `dividend_payment`·`dividend_yield_weekly` | [`docs/STOCK_INFO_DESIGN.md`](STOCK_INFO_DESIGN.md) 6장 |
 | `auto_buy_exclusion` | `symbol, reason(공시 유형), rcept_no, since, until` |
@@ -156,3 +157,4 @@
 | 2026-12-02 | 학습 테스트 결과(13장) 추가. 엔드포인트 이름 확인, `list` 쪽 나눔·보고서명 공백, 재무 API별 금액 형식, 관리종목 보고서명 |
 | 2026-12-02 | 14장 구현 현황 추가(공시 감시: 건수 비교로 새 공시 감지, 분류, 정정 연결, 지식 저장소 등록) |
 | 2026-12-02 | 14장에 고유번호 대응 동기화 추가 |
+| 2026-12-02 | 5장 규칙 표에 지분 분류 신설, 안내에 발행·주총 절차 공시, 호재에 주식소각결정, 악재에 채무보증결정·특수관계인 자금차입 추가(사용자 승인). 미분류로 저장된 공시는 데몬 기동 뒤 첫 감시에서 다시 분류 |
