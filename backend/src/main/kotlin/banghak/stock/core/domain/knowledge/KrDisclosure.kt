@@ -93,10 +93,3 @@ data class KrDisclosure(
         private const val VIEWER_URL = "https://dart.fss.or.kr/dsaf001/main.do?rcpNo="
     }
 }
-
-/**
- * 종목의 공시 목록 한 줄.
- *
- * @param correctedBy 이 공시를 고친 정정본. 고쳐진 적이 없으면 null
- */
-data class DisclosureListing(val disclosure: KrDisclosure, val correctedBy: KrDisclosureEntry?)

@@ -12,6 +12,7 @@ const original = {
   category: 'BAD',
   receivedOn: '2026-12-01',
   firstSeenAt: '2026-12-01T01:05:00Z',
+  acceptedAt: null,
   isCorrection: false,
   correctedBy: { receiptNo: '20261202000002', receivedOn: '2026-12-02' },
   url: 'https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000001',
@@ -46,6 +47,22 @@ describe('StockInfoDrawer', () => {
       if (path === '/disclosures?market=KR&code=005930')
         return ok({ disclosures: [ownership, correction, original] })
       if (path === '/disclosures?market=KR&code=000660') return ok({ disclosures: [] })
+      if (path === '/disclosures?market=US&code=NVDA')
+        return ok({
+          disclosures: [
+            {
+              receiptNo: '0001045810-26-000101',
+              title: '8-K 수시 보고(실적 발표)',
+              category: 'FINANCIAL',
+              receivedOn: '2026-12-02',
+              firstSeenAt: null,
+              acceptedAt: '2026-12-02T21:05:00Z',
+              isCorrection: false,
+              correctedBy: null,
+              url: 'https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/doc.htm',
+            },
+          ],
+        })
       return status(503)
     })
   })
@@ -110,16 +127,18 @@ describe('StockInfoDrawer', () => {
     expect(await screen.findByText(/공시 목록을 불러오지 못했습니다/)).toBeDefined()
   })
 
-  it('미국 종목은 재무제표와 공시를 묻지 않고 준비 중이라고 알림', async () => {
+  it('미국 종목은 SEC 서류를 접수 시각과 함께 보이고 출처를 SEC로 밝히며, 재무제표는 준비 중이라고 알림', async () => {
     useStockStore.getState().select({ market: 'US', code: 'NVDA' })
     renderDrawer()
     expect(screen.getByText('미국 종목의 재무제표는 준비 중입니다')).toBeDefined()
     await openDisclosures()
-    expect(screen.getByText('미국 종목의 공시는 준비 중입니다')).toBeDefined()
-    expect(
-      requests.filter(
-        (path) => path.startsWith('/disclosures') || path.startsWith('/fundamentals'),
-      ),
-    ).toHaveLength(0)
+    const list = await screen.findByRole('list', { name: '공시 목록' })
+    expect(list.textContent).toContain('8-K 수시 보고(실적 발표)')
+    expect(list.textContent).toContain('재무')
+    // 접수 시각은 한국 시간으로 보임(UTC 21:05 → 다음 날 06:05)
+    expect(list.textContent).toContain('접수 시각 12. 03. 06:05')
+    expect(list.textContent).not.toContain('감지')
+    expect(screen.getByText('출처 SEC EDGAR')).toBeDefined()
+    expect(requests.filter((path) => path.startsWith('/fundamentals'))).toHaveLength(0)
   })
 })

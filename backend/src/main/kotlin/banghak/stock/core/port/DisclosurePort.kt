@@ -3,6 +3,7 @@ package banghak.stock.core.port
 import banghak.stock.core.domain.knowledge.DisclosureCategory
 import banghak.stock.core.domain.knowledge.KrDisclosure
 import banghak.stock.core.domain.knowledge.KrDisclosureEntry
+import banghak.stock.core.domain.knowledge.UsFiling
 import java.time.LocalDate
 
 /**
@@ -64,4 +65,16 @@ interface DisclosureStorePort {
 
     /** 주어진 접수번호의 공시들을 [category]로 다시 분류함. */
     fun recategorize(receiptNos: Collection<String>, category: DisclosureCategory)
+}
+
+/** 미국 상장사의 SEC 제출 서류 목록의 출처. */
+interface UsFilingPort {
+    /**
+     * 한 회사가 최근에 낸 서류를 최신순으로 받음.
+     *
+     * @param cik SEC의 회사 번호(10자리)
+     * @throws banghak.stock.core.domain.error.SecretMissingException SEC 연락처가 등록되지 않았으면 발생함
+     * @throws banghak.stock.core.domain.error.DisclosureUnavailableException 받지 못했으면 발생함
+     */
+    fun recent(cik: String): List<UsFiling>
 }

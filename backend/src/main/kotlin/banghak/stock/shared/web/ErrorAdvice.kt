@@ -7,6 +7,7 @@ import banghak.stock.core.domain.error.BrokerUnavailableException
 import banghak.stock.core.domain.error.ConfirmationRequiredException
 import banghak.stock.core.domain.error.ConsentRequiredException
 import banghak.stock.core.domain.error.CurrencyMismatchException
+import banghak.stock.core.domain.error.DisclosureUnavailableException
 import banghak.stock.core.domain.error.DomainException
 import banghak.stock.core.domain.error.ForbiddenException
 import banghak.stock.core.domain.error.GuardrailViolationException
@@ -81,6 +82,7 @@ class ErrorAdvice {
             is BrokerAccessDeniedException,
             is MarketDataUnavailableException,
             is AssetUnavailableException,
+            is DisclosureUnavailableException,
             is OrderResultUnknownException -> HttpStatus.SERVICE_UNAVAILABLE
             else -> HttpStatus.UNPROCESSABLE_CONTENT
         }

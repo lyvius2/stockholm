@@ -44,6 +44,9 @@ data class EdgarSubmissions(val filings: Filings = Filings()) {
         val filingDate: List<String> = emptyList(),
         val reportDate: List<String> = emptyList(),
         val form: List<String> = emptyList(),
+        val acceptanceDateTime: List<String> = emptyList(),
+        val items: List<String> = emptyList(),
+        val primaryDocument: List<String> = emptyList(),
     )
 }
 

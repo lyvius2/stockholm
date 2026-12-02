@@ -1,7 +1,7 @@
 package banghak.stock.core.usecase
 
 import banghak.stock.core.domain.identity.UserId
-import banghak.stock.core.domain.knowledge.DisclosureListing
+import banghak.stock.core.domain.knowledge.DisclosureItem
 import banghak.stock.core.domain.knowledge.DocType
 import banghak.stock.core.domain.knowledge.KnowledgeDocument
 import banghak.stock.core.domain.knowledge.KnowledgeHit
@@ -91,16 +91,17 @@ interface SyncUsCompanyDirectoryUseCase {
     fun syncIfStale()
 }
 
-/**
- * 종목의 공시 목록 조회.
- * 공시 감시가 모아 둔 것만 읽고 출처를 새로 부르지 않음.
- */
+/** 종목의 공시 목록 조회. */
 interface BrowseDisclosuresUseCase {
     /**
      * 한 종목의 공시를 최근 접수순으로 돌려줌.
-     * 공시를 모으지 않는 시장의 종목이면 빈 목록임.
+     * 국내 종목은 공시 감시가 모아 둔 것을 읽고, 미국 종목은 그때 SEC에서 받아 잠시 기억함.
+     * 회사 번호를 모르는 미국 종목(ETF 등)은 빈 목록임.
+     *
+     * @throws banghak.stock.core.domain.error.SecretMissingException 미국 종목인데 SEC 연락처가 등록되지 않았으면 발생함
+     * @throws banghak.stock.core.domain.error.DisclosureUnavailableException 미국 종목의 서류를 받지 못했으면 발생함
      */
-    fun recent(symbol: Symbol, limit: Int): List<DisclosureListing>
+    fun recent(symbol: Symbol, limit: Int): List<DisclosureItem>
 }
 
 /** 종목 서랍의 뉴스 목록. */

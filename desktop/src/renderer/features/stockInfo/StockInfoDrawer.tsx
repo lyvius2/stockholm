@@ -18,7 +18,7 @@ const UPCOMING_TABS = ['배당', '산업군', '관련 종목'] as const
 
 /**
  * 종목 정보 서랍(F15). 재무제표와 공시 탭이 동작함.
- * 데몬이 모아 둔 공시를 읽고, 재무제표는 데몬이 하루에 한 번 받아 둔 것을 읽음.
+ * 국내 공시는 데몬이 모아 둔 것을, 미국 서류는 데몬이 그때 SEC에서 받은 것을 읽고, 재무제표는 데몬이 하루에 한 번 받아 둔 것을 읽음.
  * 정보 표시일 뿐 자동 주문의 입력이 아님.
  */
 export function StockInfoDrawer() {
@@ -40,7 +40,6 @@ function StockInfoOf({ symbol, name }: { readonly symbol: StreamSymbol; readonly
   const disclosures = useQuery({
     queryKey: ['disclosures', symbol.market, symbol.code] as const,
     queryFn: () => knowledgeApi(localClient).disclosures(symbol),
-    enabled: isDomestic,
     refetchInterval: DISCLOSURES_REFRESH_MS,
     retry: false,
   })
@@ -52,9 +51,13 @@ function StockInfoOf({ symbol, name }: { readonly symbol: StreamSymbol; readonly
       subtitle={`${name} · ${symbol.code}`}
       footer={
         <>
-          <span>출처 DART</span>
+          <span>출처 {isDomestic ? 'DART' : 'SEC EDGAR'}</span>
           <span>·</span>
-          <span>정정 공시는 원본을 덮지 않고 따로 쌓입니다</span>
+          <span>
+            {isDomestic
+              ? '정정 공시는 원본을 덮지 않고 따로 쌓입니다'
+              : '미국 서류는 서랍을 열 때 받아 10분 동안 기억합니다'}
+          </span>
         </>
       }
     >
@@ -94,7 +97,6 @@ function StockInfoOf({ symbol, name }: { readonly symbol: StreamSymbol; readonly
       {tab === 'financials' && <FinancialsTab symbol={symbol} />}
       {tab === 'disclosures' && (
         <>
-          {!isDomestic && <p className="placeholder small">미국 종목의 공시는 준비 중입니다</p>}
           {disclosures.isError && (
             <p className="warn small">공시 목록을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요</p>
           )}

@@ -105,3 +105,4 @@ JSON Schema(draft 2020-12)가 원본이고, 타입은 `generate.sh`가 quicktype
 | 2026-12-03 | `api-symbol-news` 추가(종목 서랍의 뉴스 목록) |
 | 2026-12-03 | `api-pension-quarterly` 추가(국민연금 13F 최근 분기 보유와 전분기 대비) |
 | 2026-12-03 | `api-financials` 추가(종목의 최근 3개년 주요 재무 항목과 비율) |
+| 2026-12-03 | `api-disclosures`: 미국 SEC 서류도 실음. `firstSeenAt`을 null 허용으로, `acceptedAt` 추가 |

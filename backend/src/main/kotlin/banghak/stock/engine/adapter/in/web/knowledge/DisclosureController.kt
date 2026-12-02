@@ -1,8 +1,7 @@
 package banghak.stock.engine.adapter.`in`.web.knowledge
 
-import banghak.stock.core.domain.knowledge.DisclosureListing
-import banghak.stock.core.domain.knowledge.KrDisclosure
-import banghak.stock.core.domain.knowledge.KrDisclosureEntry
+import banghak.stock.core.domain.knowledge.DisclosureCorrection
+import banghak.stock.core.domain.knowledge.DisclosureItem
 import banghak.stock.core.usecase.BrowseDisclosuresUseCase
 import banghak.stock.engine.adapter.`in`.web.common.SymbolDto
 import banghak.stock.shared.config.RuntimeProfiles
@@ -15,8 +14,8 @@ import org.springframework.web.bind.annotation.RestController
 
 data class DisclosureCorrectionDto(val receiptNo: String, val receivedOn: String) {
     companion object {
-        fun of(entry: KrDisclosureEntry) =
-            DisclosureCorrectionDto(entry.receiptNo, entry.receivedOn.toString())
+        fun of(correction: DisclosureCorrection) =
+            DisclosureCorrectionDto(correction.id, correction.receivedOn.toString())
     }
 }
 
@@ -25,25 +24,25 @@ data class DisclosureDto(
     val title: String,
     val category: String,
     val receivedOn: String,
-    val firstSeenAt: Instant,
+    val firstSeenAt: Instant?,
+    val acceptedAt: Instant?,
     val isCorrection: Boolean,
     val correctedBy: DisclosureCorrectionDto?,
     val url: String,
 ) {
     companion object {
-        fun of(listing: DisclosureListing): DisclosureDto {
-            val entry = listing.disclosure.entry
-            return DisclosureDto(
-                receiptNo = entry.receiptNo,
-                title = entry.baseName,
-                category = listing.disclosure.category.name,
-                receivedOn = entry.receivedOn.toString(),
-                firstSeenAt = listing.disclosure.firstSeenAt,
-                isCorrection = entry.isCorrection,
-                correctedBy = listing.correctedBy?.let(DisclosureCorrectionDto::of),
-                url = KrDisclosure.viewerUrlOf(entry.receiptNo),
+        fun of(item: DisclosureItem) =
+            DisclosureDto(
+                receiptNo = item.id,
+                title = item.title,
+                category = item.category.name,
+                receivedOn = item.receivedOn.toString(),
+                firstSeenAt = item.firstSeenAt,
+                acceptedAt = item.acceptedAt,
+                isCorrection = item.isCorrection,
+                correctedBy = item.correctedBy?.let(DisclosureCorrectionDto::of),
+                url = item.url,
             )
-        }
     }
 }
 

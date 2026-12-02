@@ -2,7 +2,9 @@ package banghak.stock.learning
 
 import banghak.stock.core.domain.account.SecretKey
 import banghak.stock.core.domain.account.SecretValue
+import banghak.stock.core.domain.guardrail.UsFilingClassifier
 import banghak.stock.engine.adapter.out.edgar.EdgarArchiveClient
+import banghak.stock.engine.adapter.out.edgar.EdgarFilingsAdapter
 import banghak.stock.engine.adapter.out.edgar.EdgarPensionHoldingsAdapter
 import banghak.stock.engine.adapter.out.edgar.EdgarSubmissionsClient
 import banghak.stock.engine.adapter.out.edgar.EdgarTickerAdapter
@@ -277,6 +279,38 @@ class EdgarLearningTest : LearningTestSupport() {
         )
         assertThat(snapshot.holdings).isNotEmpty()
         assertThat(snapshot.holdings.map { it.cusip }).doesNotHaveDuplicates()
+    }
+
+    @Test
+    @Order(20)
+    @DisplayName("제품의 제출 목록 어댑터가 실제 애플 제출 목록을 읽어 서식별 건수와 분류·제목·원문 주소를 돌려줌")
+    fun productionAdapterReadsFilings() {
+        val factory = RetrofitFactory(OkHttpConfig().okHttpClient(HttpProperties()))
+        val email = requireSecret("SEC_CONTACT_EMAIL")
+        val adapter =
+            EdgarFilingsAdapter(
+                factory.create("$DATA/".toHttpUrl()).create(EdgarSubmissionsClient::class.java),
+                EdgarUserAgent(
+                    object : SecretReader {
+                        override fun read(key: SecretKey) = SecretValue.of(email)
+                    }
+                ),
+            )
+        Thread.sleep(CALL_GAP_MILLIS)
+
+        val filings = adapter.recent(APPLE)
+
+        finding(
+            "제품 제출 목록 어댑터: ${filings.size}건, 서식 ${filings.groupingBy { it.form }.eachCount().entries.sortedByDescending { it.value }.take(12)}"
+        )
+        finding(
+            "제품 제출 목록 어댑터 분류: ${filings.groupingBy { UsFilingClassifier.classify(it) }.eachCount()}, 미분류 서식 ${filings.filter { UsFilingClassifier.classify(it).name == "UNCLASSIFIED" }.map { it.form }.distinct()}"
+        )
+        finding(
+            "제품 제출 목록 어댑터 최근: ${filings.take(5).map { "${it.filedOn}/${it.title}/${it.items}/${it.urlOf(APPLE)}" }}"
+        )
+        assertThat(filings).isNotEmpty()
+        assertThat(filings.map { it.filedOn }).isSortedAccordingTo(Comparator.reverseOrder())
     }
 
     @Test
