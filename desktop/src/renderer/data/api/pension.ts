@@ -5,5 +5,7 @@ import type { Client } from '../client/Client'
 export function pensionApi(client: Client) {
   return {
     quarterly: () => client.request<ApiPensionQuarterly>('GET', '/pension/quarterly'),
+    /** 연간 전 지역 보유. 응답 모양은 분기와 같고 비중·지분율이 채워짐. */
+    annual: () => client.request<ApiPensionQuarterly>('GET', '/pension/annual'),
   }
 }

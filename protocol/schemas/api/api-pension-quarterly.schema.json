@@ -2,46 +2,184 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://stockholm.banghak/protocol/api/api-pension-quarterly.schema.json",
   "title": "ApiPensionQuarterly",
-  "description": "GET /pension/quarterly 응답. 국민연금의 가장 최근 분기 13F 보유(미국 상장분)를 그 앞 분기와 견준 것. 받은 자료가 없으면 404.",
+  "description": "GET /pension/quarterly 와 GET /pension/annual 의 응답. 분기는 국민연금의 가장 최근 분기 13F 보유(미국 상장분)를 그 앞 분기와 견준 것, 연간은 가장 최근 기준일의 전 지역 보유(주식 수·증감 없음, 비중·지분율 있음). 받은 자료가 없으면 404.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["dataset", "previousAsOf", "fetchedAt", "totalValuation", "holdings", "soldOut"],
+  "required": [
+    "dataset",
+    "previousAsOf",
+    "fetchedAt",
+    "totalValuation",
+    "holdings",
+    "soldOut"
+  ],
   "properties": {
     "dataset": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["datasetId", "asOf", "publishedOn", "title", "isAmendment"],
+      "required": [
+        "datasetId",
+        "asOf",
+        "publishedOn",
+        "title",
+        "isAmendment"
+      ],
       "properties": {
-        "datasetId": { "type": "string", "description": "SEC 접수번호" },
-        "asOf": { "type": "string", "format": "date", "description": "보유 기준일(분기 말)" },
-        "publishedOn": { "type": "string", "format": "date", "description": "SEC에 제출한 날" },
-        "title": { "type": "string" },
-        "isAmendment": { "type": "boolean", "description": "정정 보고서면 true" }
+        "datasetId": {
+          "type": "string",
+          "description": "SEC 접수번호"
+        },
+        "asOf": {
+          "type": "string",
+          "format": "date",
+          "description": "보유 기준일(분기 말)"
+        },
+        "publishedOn": {
+          "type": "string",
+          "format": "date",
+          "description": "SEC에 제출한 날"
+        },
+        "title": {
+          "type": "string"
+        },
+        "isAmendment": {
+          "type": "boolean",
+          "description": "정정 보고서면 true"
+        }
       }
     },
     "previousAsOf": {
-      "oneOf": [{ "type": "null" }, { "type": "string", "format": "date" }],
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "format": "date"
+        }
+      ],
       "description": "견준 앞 분기의 기준일. 없으면 null이고 모든 종목의 status가 UNKNOWN"
     },
-    "fetchedAt": { "$ref": "../common/_values.schema.json#/$defs/instant" },
-    "totalValuation": { "oneOf": [{ "type": "null" }, { "$ref": "../common/_values.schema.json#/$defs/money" }] },
-    "holdings": { "type": "array", "items": { "$ref": "#/$defs/holding" }, "description": "평가액이 큰 순" },
-    "soldOut": { "type": "array", "items": { "$ref": "#/$defs/holding" }, "description": "앞 분기에는 있었지만 지금은 없는 종목(앞 분기의 값)" }
+    "fetchedAt": {
+      "$ref": "../common/_values.schema.json#/$defs/instant"
+    },
+    "totalValuation": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "../common/_values.schema.json#/$defs/money"
+        }
+      ]
+    },
+    "holdings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/holding"
+      },
+      "description": "평가액이 큰 순"
+    },
+    "soldOut": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/holding"
+      },
+      "description": "앞 분기에는 있었지만 지금은 없는 종목(앞 분기의 값)"
+    }
   },
   "$defs": {
     "holding": {
       "title": "ApiPensionHolding",
       "type": "object",
       "additionalProperties": false,
-      "required": ["rank", "companyName", "cusip", "shares", "valuation", "status", "sharesChange"],
+      "required": [
+        "rank",
+        "companyName",
+        "cusip",
+        "shares",
+        "valuation",
+        "status",
+        "sharesChange",
+        "weight",
+        "stake"
+      ],
       "properties": {
-        "rank": { "type": "integer" },
-        "companyName": { "type": "string", "description": "보고서에 적힌 발행 회사 이름" },
-        "cusip": { "oneOf": [{ "type": "null" }, { "type": "string" }] },
-        "shares": { "oneOf": [{ "type": "null" }, { "$ref": "../common/_values.schema.json#/$defs/decimal" }], "description": "주식 수. 채권 액면으로 적힌 줄은 null" },
-        "valuation": { "$ref": "../common/_values.schema.json#/$defs/money" },
-        "status": { "enum": ["NEW", "INCREASED", "DECREASED", "UNCHANGED", "SOLD_OUT", "UNKNOWN"], "description": "앞 분기 대비. 신규 편입·추가 매수·일부 매도·변동 없음·전량 매도·견줄 수 없음" },
-        "sharesChange": { "oneOf": [{ "type": "null" }, { "$ref": "../common/_values.schema.json#/$defs/decimal" }], "description": "주식 수 증감 비율(0.25 = 25% 증가)" }
+        "rank": {
+          "type": "integer"
+        },
+        "companyName": {
+          "type": "string",
+          "description": "보고서에 적힌 발행 회사 이름"
+        },
+        "cusip": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "shares": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "../common/_values.schema.json#/$defs/decimal"
+            }
+          ],
+          "description": "주식 수. 채권 액면으로 적힌 줄은 null"
+        },
+        "valuation": {
+          "$ref": "../common/_values.schema.json#/$defs/money"
+        },
+        "status": {
+          "enum": [
+            "NEW",
+            "INCREASED",
+            "DECREASED",
+            "UNCHANGED",
+            "SOLD_OUT",
+            "UNKNOWN"
+          ],
+          "description": "앞 분기 대비. 신규 편입·추가 매수·일부 매도·변동 없음·전량 매도·견줄 수 없음"
+        },
+        "sharesChange": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "../common/_values.schema.json#/$defs/decimal"
+            }
+          ],
+          "description": "주식 수 증감 비율(0.25 = 25% 증가)"
+        },
+        "weight": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "../common/_values.schema.json#/$defs/decimal"
+            }
+          ],
+          "description": "자산군 안에서의 비중(0.0479 = 4.79%). 연간 자료에만 있음"
+        },
+        "stake": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "../common/_values.schema.json#/$defs/decimal"
+            }
+          ],
+          "description": "지분율. 연간 자료에만 있음"
+        }
       }
     }
   }

@@ -17,6 +17,7 @@ data class ExternalEndpointProperties(
     val massiveBaseUrl: String = "https://api.massive.com/",
     val naverBaseUrl: String = "https://naverapihub.apigw.ntruss.com/",
     val odcloudBaseUrl: String = "https://api.odcloud.kr/",
+    val odcloudDocsBaseUrl: String = "https://infuser.odcloud.kr/",
     val slackBaseUrl: String = "https://slack.com/",
     val krxBaseUrl: String = "https://data-dbg.krx.co.kr/",
     val kisMasterBaseUrl: String = "https://new.real.download.dws.co.kr/",

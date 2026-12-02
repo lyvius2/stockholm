@@ -19,4 +19,11 @@ interface BrowsePensionHoldingsUseCase {
      * 저장된 것만 읽고 출처를 부르지 않음.
      */
     fun quarterly(): PensionHoldingsReport?
+
+    /**
+     * 가장 최근 기준일의 연간 보유(전 지역)를 돌려줌.
+     * 연간 자료에는 주식 수가 없어 앞선 자료와의 증감은 견주지 않음.
+     * 받은 자료가 아직 없으면 null.
+     */
+    fun annual(): PensionHoldingsReport?
 }

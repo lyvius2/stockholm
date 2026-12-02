@@ -19,7 +19,9 @@ import banghak.stock.engine.adapter.out.llm.OllamaTagsClient
 import banghak.stock.engine.adapter.out.llm.OpenAiModelsClient
 import banghak.stock.engine.adapter.out.massive.MassiveReferenceClient
 import banghak.stock.engine.adapter.out.naver.NaverSearchClient
+import banghak.stock.engine.adapter.out.odcloud.OdcloudNpsCatalogClient
 import banghak.stock.engine.adapter.out.odcloud.OdcloudNpsClient
+import banghak.stock.engine.adapter.out.odcloud.OdcloudNpsDataClient
 import banghak.stock.engine.adapter.out.rss.GoogleNewsProperties
 import banghak.stock.engine.adapter.out.rss.RssFeedClient
 import banghak.stock.engine.adapter.out.rss.RssProperties
@@ -83,6 +85,11 @@ class ExternalHttpConfig(
     @Bean fun naverSearchClient(): NaverSearchClient = create(endpoints.naverBaseUrl)
 
     @Bean fun odcloudNpsClient(): OdcloudNpsClient = create(endpoints.odcloudBaseUrl)
+
+    @Bean
+    fun odcloudNpsCatalogClient(): OdcloudNpsCatalogClient = create(endpoints.odcloudDocsBaseUrl)
+
+    @Bean fun odcloudNpsDataClient(): OdcloudNpsDataClient = create(endpoints.odcloudBaseUrl)
 
     @Bean fun slackAuthClient(): SlackAuthClient = create(endpoints.slackBaseUrl)
 

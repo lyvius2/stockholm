@@ -80,6 +80,7 @@ resilience4j:
       rss: { base-config: default }
       google-news: { base-config: default }
       edgar: { base-config: default, ignore-exceptions: [banghak.stock.core.domain.error.SecretMissingException] }
+      odcloud: { base-config: default, ignore-exceptions: [banghak.stock.core.domain.error.SecretMissingException] }
       krx: { base-config: default, ignore-exceptions: [banghak.stock.core.domain.error.SecretMissingException] }
       # 키가 없는 것(SecretMissingException)은 DART 장애가 아니므로 서킷에 세지 않음
       dart: { base-config: default, ignore-exceptions: [banghak.stock.core.domain.error.SecretMissingException] }

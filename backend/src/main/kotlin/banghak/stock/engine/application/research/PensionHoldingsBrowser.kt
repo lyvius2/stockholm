@@ -20,4 +20,7 @@ class PensionHoldingsBrowser(private val store: PensionHoldingsStorePort) :
         val current = store.current(PensionSource.EDGAR_13F) ?: return null
         return PensionHoldingsReport.of(current, store.previousFor(current.dataset))
     }
+
+    override fun annual(): PensionHoldingsReport? =
+        store.current(PensionSource.ODCLOUD_ANNUAL)?.let { PensionHoldingsReport.of(it, null) }
 }

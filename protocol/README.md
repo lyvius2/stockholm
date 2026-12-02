@@ -65,7 +65,7 @@ JSON Schema(draft 2020-12)가 원본이고, 타입은 `generate.sh`가 quicktype
 | `GET /stocks/{market}/{code}/flags` | — | `api-stock-flags` |
 | `GET /disclosures?market&code&limit` | — | `api-disclosures` |
 | `GET /news?market&code&limit` | — | `api-symbol-news` |
-| `GET /pension/quarterly` | — | `api-pension-quarterly`(없으면 404) |
+| `GET /pension/quarterly` · `GET /pension/annual` | — | `api-pension-quarterly`(없으면 404) |
 | `GET /fundamentals/financials?market&code` | — | `api-financials`(없으면 404) |
 | `GET /assets` | — | `api-asset-snapshot` |
 | `GET /assets/consent` · `DELETE /assets/consent` | — | `api-asset-consent` · — |

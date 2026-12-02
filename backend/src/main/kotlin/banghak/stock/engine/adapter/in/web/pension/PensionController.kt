@@ -41,6 +41,8 @@ data class PensionHoldingDto(
     val valuation: MoneyDto,
     val status: String,
     val sharesChange: String?,
+    val weight: String?,
+    val stake: String?,
 ) {
     companion object {
         fun of(row: HoldingRow) =
@@ -52,6 +54,8 @@ data class PensionHoldingDto(
                 valuation = MoneyDto.of(row.holding.valuation),
                 status = row.status.name,
                 sharesChange = row.sharesChange?.toPlainString(),
+                weight = row.holding.weight?.ratio?.toPlainString(),
+                stake = row.holding.stake?.ratio?.toPlainString(),
             )
     }
 }
@@ -89,5 +93,15 @@ class PensionController(private val holdings: BrowsePensionHoldingsUseCase) {
     fun quarterly(): PensionQuarterlyResponse =
         PensionQuarterlyResponse.of(
             holdings.quarterly() ?: throw NotFoundException("아직 받은 국민연금 보유 자료가 없습니다")
+        )
+
+    /**
+     * 연간 전 지역 보유.
+     * 응답 모양은 분기와 같고 주식 수·전분기 대비는 비어 있으며 비중·지분율이 채워짐.
+     */
+    @GetMapping("/annual")
+    fun annual(): PensionQuarterlyResponse =
+        PensionQuarterlyResponse.of(
+            holdings.annual() ?: throw NotFoundException("아직 받은 국민연금 연간 보유 자료가 없습니다")
         )
 }

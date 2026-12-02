@@ -1,9 +1,20 @@
 package banghak.stock.learning
 
+import banghak.stock.core.domain.account.SecretKey
+import banghak.stock.core.domain.account.SecretValue
+import banghak.stock.engine.adapter.out.keychain.SecretReader
+import banghak.stock.engine.adapter.out.odcloud.OdcloudNpsCatalogClient
+import banghak.stock.engine.adapter.out.odcloud.OdcloudNpsDataClient
+import banghak.stock.engine.adapter.out.odcloud.OdcloudPensionHoldingsAdapter
+import banghak.stock.shared.config.HttpProperties
+import banghak.stock.shared.config.OkHttpConfig
+import banghak.stock.shared.config.RetrofitFactory
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
+import java.time.Clock
+import java.time.Instant
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -92,6 +103,37 @@ class OdcloudLearningTest : LearningTestSupport() {
         notes.finding("키 없이: HTTP ${anonymous.status}, 본문 ${anonymous.body}")
 
         assertThat(big.status).isEqualTo(200)
+    }
+
+    @Test
+    @Order(20)
+    @DisplayName("제품의 연간 보유 어댑터가 실제 API 문서와 최신 데이터셋을 읽어 종목을 평가액 순으로 돌려줌")
+    fun productionAdapterReadsAnnualHoldings() {
+        val factory = RetrofitFactory(OkHttpConfig().okHttpClient(HttpProperties()))
+        val adapter =
+            OdcloudPensionHoldingsAdapter(
+                factory
+                    .create("https://infuser.odcloud.kr/".toHttpUrl())
+                    .create(OdcloudNpsCatalogClient::class.java),
+                factory
+                    .create("https://api.odcloud.kr/".toHttpUrl())
+                    .create(OdcloudNpsDataClient::class.java),
+                object : SecretReader {
+                    override fun read(key: SecretKey) = SecretValue.of(serviceKey)
+                },
+                Clock.systemUTC(),
+            )
+
+        val catalog = adapter.catalog().sortedBy { it.asOf }
+        val latest = adapter.fetch(catalog.last(), Instant.now())
+
+        notes.finding("제품 연간 어댑터: 자료 ${catalog.size}건, 기준일 ${catalog.map { it.asOf }}")
+        notes.finding(
+            "제품 연간 어댑터 최신(${latest.dataset.asOf}): ${latest.holdings.size}종목, 총 평가액 ${latest.totalValuation?.amount?.toPlainString()}원, 상위 ${latest.holdings.take(3).map { "${it.companyName}/${it.valuation.amount.toPlainString()}/${it.weight?.ratio}/${it.stake?.ratio}" }}"
+        )
+        assertThat(catalog.size).isGreaterThanOrEqualTo(9)
+        assertThat(latest.holdings.map { it.rank }).isSorted().doesNotHaveDuplicates()
+        assertThat(latest.holdings.size).isGreaterThan(3_000)
     }
 
     private fun catalog(): Map<String, String> {

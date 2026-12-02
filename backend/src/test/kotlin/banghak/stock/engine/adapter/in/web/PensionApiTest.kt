@@ -2,6 +2,7 @@ package banghak.stock.engine.adapter.`in`.web
 
 import banghak.stock.core.domain.money.Currency
 import banghak.stock.core.domain.money.Money
+import banghak.stock.core.domain.money.Percent
 import banghak.stock.core.domain.pension.PensionDataset
 import banghak.stock.core.domain.pension.PensionHolding
 import banghak.stock.core.domain.pension.PensionHoldingsReport
@@ -23,9 +24,12 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 /** 국민연금 분기 보유 API가 전분기 대비 상태를 실어 주고 스키마에 맞음. */
 class PensionApiTest {
     private var report: PensionHoldingsReport? = null
+    private var annualReport: PensionHoldingsReport? = null
     private val usecase =
         object : BrowsePensionHoldingsUseCase {
             override fun quarterly(): PensionHoldingsReport? = report
+
+            override fun annual(): PensionHoldingsReport? = annualReport
         }
     private val mvc = ApiTestSupport.mockMvc(PensionController(usecase))
 
@@ -60,6 +64,51 @@ class PensionApiTest {
                 .andExpect(jsonPath("$.holdings[0].sharesChange").value("0.250000"))
                 .andExpect(jsonPath("$.soldOut[0].status").value("SOLD_OUT"))
                 .andExpect(jsonPath("$.soldOut[0].shares").value(null))
+                .andReturn()
+                .response
+                .contentAsString
+        assertConforms(body, "api-pension-quarterly")
+    }
+
+    @Test
+    @DisplayName("연간 보유는 비중·지분율을 실어 주고 주식 수와 증감은 비어 있으며, 받은 자료가 없으면 404")
+    fun annualHoldings() {
+        mvc.perform(get("/pension/annual")).andExpect(status().isNotFound)
+
+        annualReport =
+            PensionHoldingsReport.of(
+                PensionHoldingsSnapshot(
+                    PensionDataset(
+                        PensionSource.ODCLOUD_ANNUAL,
+                        "uddi:ccc",
+                        LocalDate.parse("2025-12-31"),
+                        LocalDate.parse("2026-12-03"),
+                        "해외주식 투자정보_20251231",
+                    ),
+                    listOf(
+                        PensionHolding(
+                            1,
+                            "NVIDIA CORP",
+                            null,
+                            null,
+                            Money.of("26340000000000", Currency.KRW),
+                            Percent.ofPercent("4.79"),
+                            Percent.ofPercent("0.41"),
+                        )
+                    ),
+                    Instant.parse("2026-12-03T00:00:00Z"),
+                ),
+                null,
+            )
+        val body =
+            mvc.perform(get("/pension/annual"))
+                .andExpect(status().isOk)
+                .andExpect(jsonPath("$.dataset.asOf").value("2025-12-31"))
+                .andExpect(jsonPath("$.previousAsOf").value(null))
+                .andExpect(jsonPath("$.holdings[0].weight").value("0.0479"))
+                .andExpect(jsonPath("$.holdings[0].stake").value("0.0041"))
+                .andExpect(jsonPath("$.holdings[0].shares").value(null))
+                .andExpect(jsonPath("$.holdings[0].status").value("UNKNOWN"))
                 .andReturn()
                 .response
                 .contentAsString
