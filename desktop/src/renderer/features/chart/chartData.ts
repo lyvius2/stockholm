@@ -31,9 +31,12 @@ export interface RangeRequest {
   readonly sessionDays?: number
 }
 
-/** 간단 모드 기간 탭 → 조회 조건 [제안]. 분봉 수는 국내 정규장(390분) 기준으로 잡음. */
+/**
+ * 간단 모드 기간 탭 → 조회 조건 [제안].
+ * 장중은 한 거래일을 통째로 담아야 해서 3분봉임: 미국 거래일은 데이마켓부터 애프터마켓까지 약 24시간(3분봉 477개)이라 1분봉으로는 조회 한도(500개)를 넘음.
+ */
 export const SIMPLE_RANGE_REQUESTS: Record<SimpleRange, RangeRequest> = {
-  INTRADAY: { resolution: 'MINUTE_1', count: 500, sessionDays: 1 },
+  INTRADAY: { resolution: 'MINUTE_3', count: 500, sessionDays: 1 },
   DAY_1: { resolution: 'MINUTE_5', count: 300, sessionDays: 2 },
   WEEK_1: { resolution: 'MINUTE_30', count: 200, sessionDays: 5 },
   MONTH_3: { resolution: 'DAY', count: 65 },
@@ -85,6 +88,28 @@ const RESOLUTION_MINUTES: Partial<Record<Resolution, number>> = {
 
 export function isIntraday(resolution: Resolution): boolean {
   return RESOLUTION_MINUTES[resolution] !== undefined
+}
+
+/** 장중 차트가 가로축으로 잡는 거래일 구간(첫 세션 시작 ~ 마지막 세션 종료, ISO 시각). */
+export interface SessionFrame {
+  readonly opensAt: string
+  readonly closesAt: string
+}
+
+/**
+ * 거래일 구간을 봉 단위로 나눈 차트 시각들.
+ * 아직 오지 않은 시각까지 가로축에 자리를 잡아 두는 데 사용함. 분봉이 아니면 빈 목록.
+ */
+export function frameTimes(frame: SessionFrame, resolution: Resolution, market: Market): number[] {
+  const minutes = RESOLUTION_MINUTES[resolution]
+  if (minutes === undefined) return []
+  const step = minutes * 60_000
+  const closesAt = Date.parse(frame.closesAt)
+  const times: number[] = []
+  // 봉 시각은 시계에 맞춘 묶음의 시작이므로 구간 시작도 같은 눈금으로 내림
+  for (let at = Math.floor(Date.parse(frame.opensAt) / step) * step; at < closesAt; at += step)
+    times.push(toChartTime(new Date(at).toISOString(), market))
+  return times
 }
 
 // 국내 봉은 한국 시간, 미국 봉은 뉴욕 시간으로 축을 매김(서머타임은 Intl이 반영)
@@ -314,7 +339,63 @@ type Money = ApiChartBar['close']
 const maxMoney = (a: Money, b: Money): Money => (Number(b.amount) > Number(a.amount) ? b : a)
 const minMoney = (a: Money, b: Money): Money => (Number(b.amount) < Number(a.amount) ? b : a)
 
-/** 요청 조건으로 받은 응답에서 그릴 봉을 고름(세션 날짜 거르기). */
-export function visibleBars(chart: ApiChart, request: RangeRequest): ApiChartBar[] {
-  return keepRecentSessions(chart.bars, chart.symbol.market, request.sessionDays)
+/**
+ * 처음 화면에 담을 구간이 시작하는 시각(ms).
+ * 거래일 구간을 알면 그 시작, 모르면 현지 날짜로 가린 최근 거래일의 첫 봉, 가리지 않는 기간이면 받은 첫 봉.
+ * 이보다 앞선 봉은 그려 두되 처음에는 화면 왼쪽 밖에 있고, 차트를 끌면 보임.
+ */
+export function windowStart(
+  chart: ApiChart,
+  request: RangeRequest,
+  frame: SessionFrame | null = null,
+): number {
+  if (frame !== null) return Date.parse(frame.opensAt)
+  const first = keepRecentSessions(chart.bars, chart.symbol.market, request.sessionDays)[0]
+  return first === undefined ? Number.NEGATIVE_INFINITY : Date.parse(first.openTime)
+}
+
+/** 시각 오름차순 봉에서 [startMs]보다 앞선 봉의 수. */
+export function countBefore(bars: readonly ApiChartBar[], startMs: number): number {
+  const index = bars.findIndex((bar) => Date.parse(bar.openTime) >= startMs)
+  return index === -1 ? bars.length : index
+}
+
+/**
+ * 더 과거를 받은 응답들과 최근 응답을 한 차트로 합침.
+ * 같은 시각의 봉은 뒤에 넘긴 응답의 값을 쓰고(최근 응답이 가장 뒤), 평균도 봉을 따라감.
+ * 최근 응답은 다시 받을 때마다 앞쪽 봉이 밀려 나가므로, 처음 받은 최근 응답도 과거 쪽에 넣어 두면 사이가 비지 않음.
+ */
+export function mergeCharts(older: readonly ApiChart[], latest: ApiChart): ApiChart {
+  if (older.length === 0) return latest
+  const windows = Object.keys(latest.closeAverages)
+  const rows = new Map<string, MergedRow>()
+  for (const page of [...older, latest]) {
+    page.bars.forEach((bar, index) => {
+      rows.set(bar.openTime, {
+        bar,
+        closeAverages: windows.map((window) => page.closeAverages[window]?.[index] ?? null),
+        volumeAverage: page.volumeAverage[index] ?? null,
+      })
+    })
+  }
+  const sorted = [...rows.values()].sort(
+    (a, b) => Date.parse(a.bar.openTime) - Date.parse(b.bar.openTime),
+  )
+  return {
+    ...latest,
+    bars: sorted.map((row) => row.bar),
+    closeAverages: Object.fromEntries(
+      windows.map((window, index) => [
+        window,
+        sorted.map((row) => row.closeAverages[index] ?? null),
+      ]),
+    ),
+    volumeAverage: sorted.map((row) => row.volumeAverage),
+  }
+}
+
+interface MergedRow {
+  readonly bar: ApiChartBar
+  readonly closeAverages: ReadonlyArray<ApiChart['closeAverages'][string][number]>
+  readonly volumeAverage: string | null
 }

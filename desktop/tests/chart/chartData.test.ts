@@ -1,13 +1,17 @@
-import type { ApiChartBar } from '@renderer/generated/api-chart'
+import type { ApiChart, ApiChartBar } from '@renderer/generated/api-chart'
 import {
   bucketStart,
+  countBefore,
   extremes,
+  frameTimes,
   keepRecentSessions,
+  mergeCharts,
   mergeLiveMinutes,
   percentChange,
   sessionDate,
   toAverageLine,
   toChartTime,
+  windowStart,
 } from '@renderer/features/chart/chartData'
 
 function bar(openTime: string, close: string, overrides: Partial<ApiChartBar> = {}): ApiChartBar {
@@ -20,6 +24,19 @@ function bar(openTime: string, close: string, overrides: Partial<ApiChartBar> = 
     close: money(close),
     volume: '10',
     ...overrides,
+  }
+}
+
+/** 평균은 모든 봉에 같은 값([average])을 넣어 어느 응답에서 왔는지 가릴 수 있게 함. */
+function chartOf(bars: ApiChartBar[], average = '0'): ApiChart {
+  return {
+    symbol: { market: 'KR', code: '005930' },
+    resolution: 'MINUTE_3',
+    bars,
+    closeAverages: { '5': bars.map(() => ({ amount: average, currency: 'KRW' as const })) },
+    volumeAverage: bars.map(() => average),
+    nextBefore: null,
+    isDelayed: false,
   }
 }
 
@@ -124,5 +141,60 @@ describe('chartData', () => {
     expect(percentChange('100', '103.5')).toBe('+3.50%')
     expect(percentChange('100', '98')).toBe('-2.00%')
     expect(percentChange('0', '98')).toBe('—')
+  })
+
+  it('처음 화면의 시작은 거래일 구간을 알면 그 시작이고, 모르면 최근 거래일의 첫 봉이며, 그 앞의 봉 수를 셈', () => {
+    const chart = chartOf([
+      bar('2026-10-05T23:57:00Z', '1'),
+      bar('2026-10-06T00:00:00Z', '2'),
+      bar('2026-10-06T00:03:00Z', '3'),
+    ])
+    const intraday = { resolution: 'MINUTE_3', count: 500, sessionDays: 1 } as const
+    const frame = { opensAt: '2026-10-06T00:03:00Z', closesAt: '2026-10-06T11:00:00Z' }
+
+    // 한국 시간으로 10/5 23:57Z는 이미 10/6 08:57이라 같은 날임
+    expect(windowStart(chart, intraday)).toBe(Date.parse('2026-10-05T23:57:00Z'))
+    expect(windowStart(chart, intraday, frame)).toBe(Date.parse(frame.opensAt))
+    expect(windowStart(chart, { resolution: 'DAY', count: 250 })).toBe(
+      Date.parse('2026-10-05T23:57:00Z'),
+    )
+    // 시작 시각의 봉은 처음 화면에 들어감
+    expect(countBefore(chart.bars, Date.parse(frame.opensAt))).toBe(2)
+    expect(countBefore(chart.bars, Date.parse('2099-01-01T00:00:00Z'))).toBe(3)
+    expect(countBefore([], 0)).toBe(0)
+  })
+
+  it('이어 받은 과거와 최근 응답을 시각 순서로 합치고, 같은 시각은 뒤에 넘긴 응답의 값을 쓰며 평균도 봉을 따라감', () => {
+    const older = chartOf(
+      [bar('2026-10-01T00:00:00Z', '1'), bar('2026-10-02T00:00:00Z', '2')],
+      '11',
+    )
+    const snapshot = chartOf(
+      [bar('2026-10-02T00:00:00Z', '20'), bar('2026-10-03T00:00:00Z', '3')],
+      '22',
+    )
+    const latest = chartOf(
+      [bar('2026-10-03T00:00:00Z', '30'), bar('2026-10-04T00:00:00Z', '4')],
+      '33',
+    )
+
+    const merged = mergeCharts([older, snapshot], latest)
+
+    expect(merged.bars.map((b) => b.close.amount)).toEqual(['1', '20', '30', '4'])
+    expect(merged.closeAverages['5']?.map((a) => a?.amount)).toEqual(['11', '22', '33', '33'])
+    expect(merged.volumeAverage).toEqual(['11', '22', '33', '33'])
+    expect(mergeCharts([], latest)).toBe(latest)
+  })
+
+  it('거래일 구간을 봉 단위로 나눈 시각은 시계 눈금에 맞추고 종료 시각은 넣지 않으며, 일봉이면 비어 있음', () => {
+    // 미국 구간: 13:31Z ~ 13:40Z(뉴욕 09:31 ~ 09:40, 서머타임). 3분 눈금으로 내리면 09:30부터
+    const frame = { opensAt: '2026-10-06T13:31:00Z', closesAt: '2026-10-06T13:39:00Z' }
+    const newYork = (hour: number, minute: number) => Date.UTC(2026, 9, 6, hour, minute) / 1000
+    expect(frameTimes(frame, 'MINUTE_3', 'US')).toEqual([
+      newYork(9, 30),
+      newYork(9, 33),
+      newYork(9, 36),
+    ])
+    expect(frameTimes(frame, 'DAY', 'US')).toEqual([])
   })
 })

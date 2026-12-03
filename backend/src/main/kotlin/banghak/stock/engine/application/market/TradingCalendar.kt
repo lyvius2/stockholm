@@ -5,6 +5,7 @@ import banghak.stock.core.domain.market.Market
 import banghak.stock.core.domain.market.MarketSession
 import banghak.stock.core.domain.market.SessionWindow
 import banghak.stock.core.domain.market.TradingDay
+import banghak.stock.core.domain.market.TradingSpan
 import banghak.stock.core.port.MarketCalendarPort
 import banghak.stock.core.port.MarketCalendarStorePort
 import banghak.stock.core.usecase.LookupMarketSessionsUseCase
@@ -73,8 +74,33 @@ class TradingCalendar(
 
     override fun current(): List<MarketSessionState> {
         val now = clock.instant()
-        return Market.entries.map { MarketSessionState(it, sessionAt(it, now), isTodayKnown(it)) }
+        return Market.entries.map {
+            val isKnown = isTodayKnown(it)
+            MarketSessionState(
+                it,
+                sessionAt(it, now),
+                isKnown,
+                if (isKnown) shownDay(it, now) else null,
+            )
+        }
     }
+
+    // 이미 열린 가장 최근 거래일.
+    // 미국 거래일은 현지 날짜로 전날 저녁(데이마켓)에 열리므로 내일 날짜부터 거슬러 찾고, 연휴를 넘기도록 일주일을 봄
+    private fun shownDay(market: Market, now: Instant): TradingSpan? {
+        val newest = today(market).plusDays(1)
+        return (0..SHOWN_DAY_LOOKBACK_DAYS)
+            .asSequence()
+            .mapNotNull { daysBack -> spanOrNull(market, newest.minusDays(daysBack)) }
+            .firstOrNull { !it.opensAt.isAfter(now) }
+    }
+
+    private fun spanOrNull(market: Market, date: LocalDate): TradingSpan? =
+        try {
+            tradingDay(market, date).span
+        } catch (e: MarketDataUnavailableException) {
+            null
+        }
 
     // 달력을 받지 못한 것을 휴장으로 보이지 않게 구분함
     private fun isTodayKnown(market: Market): Boolean =
@@ -157,6 +183,7 @@ class TradingCalendar(
 
     companion object {
         private val log = LoggerFactory.getLogger(TradingCalendar::class.java)
+        private const val SHOWN_DAY_LOOKBACK_DAYS = 8L
 
         // 임시 휴장·조기 종료가 당일에 바뀔 수 있어 오늘·앞날은 한 시간마다 다시 받음
         private val TODAY_TTL: Duration = Duration.ofHours(1)

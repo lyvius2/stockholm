@@ -15,6 +15,7 @@ import banghak.stock.core.domain.market.MoverBoard
 import banghak.stock.core.domain.market.RankChange
 import banghak.stock.core.domain.market.StockFlags
 import banghak.stock.core.domain.market.Symbol
+import banghak.stock.core.domain.market.TradingSpan
 import banghak.stock.core.domain.money.Percent
 import banghak.stock.core.domain.trading.Chart
 import banghak.stock.core.domain.trading.ChartBar
@@ -91,8 +92,16 @@ class MarketApiTest {
         object : LookupMarketSessionsUseCase {
             override fun current() =
                 listOf(
-                    MarketSessionState(Market.KR, MarketSession.REGULAR, true),
-                    MarketSessionState(Market.US, MarketSession.CLOSED, false),
+                    MarketSessionState(
+                        Market.KR,
+                        MarketSession.REGULAR,
+                        true,
+                        TradingSpan(
+                            Instant.parse("2026-10-05T23:00:00Z"),
+                            Instant.parse("2026-10-06T11:00:00Z"),
+                        ),
+                    ),
+                    MarketSessionState(Market.US, MarketSession.CLOSED, false, null),
                 )
         }
     private val mvc =
@@ -279,14 +288,17 @@ class MarketApiTest {
     }
 
     @Test
-    @DisplayName("장 상태는 시장별 세션과 달력을 아는지를 돌려주고 스키마에 맞음")
+    @DisplayName("장 상태는 시장별 세션과 달력을 아는지, 장중 차트가 잡을 거래일 구간을 돌려주고 스키마에 맞음")
     fun marketSessionsConform() {
         val body =
             mvc.perform(get("/market/sessions"))
                 .andExpect(status().isOk)
                 .andExpect(jsonPath("$.sessions[0].market").value("KR"))
                 .andExpect(jsonPath("$.sessions[0].session").value("REGULAR"))
+                .andExpect(jsonPath("$.sessions[0].dayOpensAt").value("2026-10-05T23:00:00Z"))
+                .andExpect(jsonPath("$.sessions[0].dayClosesAt").value("2026-10-06T11:00:00Z"))
                 .andExpect(jsonPath("$.sessions[1].isKnown").value(false))
+                .andExpect(jsonPath("$.sessions[1].dayOpensAt").value(null))
                 .andReturn()
                 .response
                 .contentAsString

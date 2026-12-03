@@ -38,6 +38,12 @@ data class SessionWindow(
 }
 
 /**
+ * 한 거래일이 열려 있는 구간.
+ * 시작은 포함, 종료는 제외함.
+ */
+data class TradingSpan(val opensAt: Instant, val closesAt: Instant)
+
+/**
  * 한 거래일의 세션 목록.
  * 휴장일은 세션이 비어 있음.
  */
@@ -49,6 +55,16 @@ data class TradingDay(val market: Market, val date: LocalDate, val sessions: Lis
 
     val isHoliday: Boolean
         get() = sessions.isEmpty()
+
+    /**
+     * 그날 첫 세션이 열리는 시각부터 마지막 세션이 닫히는 시각까지.
+     * 휴장일이면 null.
+     */
+    val span: TradingSpan?
+        get() {
+            if (isHoliday) return null
+            return TradingSpan(sessions.minOf { it.start }, sessions.maxOf { it.end })
+        }
 
     fun sessionAt(at: Instant): MarketSession =
         sessions.firstOrNull { it.contains(at) }?.session ?: MarketSession.CLOSED

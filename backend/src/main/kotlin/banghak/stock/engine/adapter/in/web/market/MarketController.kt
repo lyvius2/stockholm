@@ -93,10 +93,18 @@ data class MarketSessionDto(
     val market: String,
     val session: String,
     @get:JsonProperty("isKnown") val isKnown: Boolean,
+    val dayOpensAt: Instant?,
+    val dayClosesAt: Instant?,
 ) {
     companion object {
         fun of(state: MarketSessionState) =
-            MarketSessionDto(state.market.name, state.session.name, state.isKnown)
+            MarketSessionDto(
+                state.market.name,
+                state.session.name,
+                state.isKnown,
+                state.shownDay?.opensAt,
+                state.shownDay?.closesAt,
+            )
     }
 }
 

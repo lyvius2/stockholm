@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://stockholm.banghak/protocol/api/api-market-sessions.schema.json",
   "title": "ApiMarketSessions",
-  "description": "GET /market/sessions 응답. 상단 바의 장 상태 칩이 봄.",
+  "description": "GET /market/sessions 응답. 상단 바의 장 상태 칩과 장중 차트(가로축 구간)가 봄.",
   "type": "object",
   "additionalProperties": false,
   "required": ["sessions"],
@@ -12,7 +12,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["market", "session", "isKnown"],
+        "required": ["market", "session", "isKnown", "dayOpensAt", "dayClosesAt"],
         "properties": {
           "market": { "$ref": "../common/_values.schema.json#/$defs/market" },
           "session": {
@@ -22,6 +22,14 @@
           "isKnown": {
             "type": "boolean",
             "description": "오늘 장 달력을 알고 있는지. false 면 session 은 믿을 수 없는 CLOSED"
+          },
+          "dayOpensAt": {
+            "oneOf": [{ "$ref": "../common/_values.schema.json#/$defs/instant" }, { "type": "null" }],
+            "description": "장중 차트가 가로축으로 잡는 거래일(이미 열린 가장 최근 거래일)의 첫 세션 시작. 달력을 모르면 null"
+          },
+          "dayClosesAt": {
+            "oneOf": [{ "$ref": "../common/_values.schema.json#/$defs/instant" }, { "type": "null" }],
+            "description": "그 거래일의 마지막 세션 종료. 달력을 모르면 null"
           }
         }
       }

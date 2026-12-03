@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ApiChart, ApiChartBar, Resolution } from '@renderer/generated/api-chart'
 import { marketApi } from '@renderer/data/api/market'
 import { localClient } from '@renderer/data/client/LocalClient'
@@ -8,10 +8,13 @@ import { useLiveMinutes } from '@renderer/data/stream/useLivePrices'
 import { useIsFeedDelayed } from '@renderer/data/stream/useMarketStream'
 import {
   SIMPLE_RANGE_REQUESTS,
+  countBefore,
   isIntraday,
+  mergeCharts,
   mergeLiveMinutes,
-  visibleBars,
+  windowStart,
   type RangeRequest,
+  type SessionFrame,
 } from './chartData'
 
 /** 닫힌 봉의 정확한 값은 다시 받아야 함(진행 봉은 근사값). 분봉은 1분, 그 밖은 5분마다. */
@@ -20,8 +23,12 @@ export const DAILY_REFRESH_MS = 5 * 60_000
 
 export interface ChartData {
   readonly chart: ApiChart | undefined
-  /** 그릴 봉: 세션 날짜로 거르고 진행 중인 1분봉을 합친 것. */
+  /** 그릴 봉: 받은 봉 전부(이어 받은 과거 포함)에 진행 중인 분봉을 합친 것. */
   readonly bars: readonly ApiChartBar[]
+  /** 처음 화면의 구간보다 앞선 봉의 수. 이 봉들은 차트를 끌어야 보임. */
+  readonly hiddenCount: number
+  /** 더 과거의 봉을 한 쪽 이어 받음. 받는 중이거나 더 없으면 아무 일도 하지 않음. */
+  readonly loadOlder: () => void
   readonly isError: boolean
   /** 데몬이 저장된 봉으로 대신 응답했거나 스트림이 끊긴 상태임. */
   readonly isDelayed: boolean
@@ -66,8 +73,15 @@ function chartQueryOptions(symbol: StreamSymbol, request: RangeRequest) {
   }
 }
 
-/** 한 종목·한 기간의 차트. 조회 결과에 스트림의 진행 봉들을 얹어 마지막 봉이 체결마다 움직이게 함. */
-export function useChartData(symbol: StreamSymbol, request: RangeRequest): ChartData {
+/**
+ * 한 종목·한 기간의 차트. 조회 결과에 스트림의 진행 봉들을 얹어 마지막 봉이 체결마다 움직이게 함.
+ * [frame]을 주면(장중) 그 거래일 구간이 처음 화면이 되고, 그보다 앞선 봉은 왼쪽 밖에 그려 둠.
+ */
+export function useChartData(
+  symbol: StreamSymbol,
+  request: RangeRequest,
+  frame: SessionFrame | null = null,
+): ChartData {
   const query = useQuery({
     ...chartQueryOptions(symbol, request),
     refetchInterval: refreshMsOf(request.resolution),
@@ -76,23 +90,69 @@ export function useChartData(symbol: StreamSymbol, request: RangeRequest): Chart
   usePrefetchedRanges(symbol, request, query.isSuccess)
   const minutes = useLiveMinutes(symbol)
   const isFeedDelayed = useIsFeedDelayed(symbol)
-  const chart = query.data
+  const latest = query.data
+  const older = useOlderPages(symbol, request, latest)
+  const chart = useMemo(
+    () => (latest === undefined ? undefined : mergeCharts(older.pages, latest)),
+    [latest, older.pages],
+  )
   // 조회 응답에 든 분까지는 REST 값을 믿고, 그 뒤에 받은 진행 분들만 얹음
   const bars =
     chart === undefined
       ? []
-      : mergeLiveMinutes(
-          visibleBars(chart, request),
-          minutes,
-          request.resolution,
-          query.dataUpdatedAt,
-        )
+      : mergeLiveMinutes(chart.bars, minutes, request.resolution, query.dataUpdatedAt)
   return {
     chart,
     bars,
+    hiddenCount: latest === undefined ? 0 : countBefore(bars, windowStart(latest, request, frame)),
+    loadOlder: older.load,
     isError: query.isError,
     isDelayed: isFeedDelayed || chart?.isDelayed === true,
   }
+}
+
+interface OlderPages {
+  readonly key: string
+  readonly pages: readonly ApiChart[]
+  /** 다음에 받을 과거의 위치. null이면 더 받을 과거가 없음. */
+  readonly nextBefore: string | null
+}
+
+const NO_PAGES: readonly ApiChart[] = []
+
+/**
+ * 차트를 과거 쪽으로 끌었을 때 이어 받는 봉들.
+ * 종목이나 기간이 바뀌면 버리고, 한 번에 한 쪽씩만 받음.
+ */
+function useOlderPages(symbol: StreamSymbol, request: RangeRequest, latest: ApiChart | undefined) {
+  const key = `${symbol.market}:${symbol.code}:${request.resolution}:${request.count}`
+  const [state, setState] = useState<OlderPages | null>(null)
+  const isLoadingRef = useRef(false)
+  const current = state !== null && state.key === key ? state : null
+
+  const load = useCallback(() => {
+    if (latest === undefined || isLoadingRef.current) return
+    const before = current === null ? latest.nextBefore : current.nextBefore
+    if (before === null) return
+    isLoadingRef.current = true
+    void marketApi(localClient)
+      .chart({ symbol, resolution: request.resolution, before, count: request.count })
+      .then((page) => {
+        // 처음 이어 받을 때는 그때의 최근 응답도 함께 넣어, 최근 응답이 앞으로 밀려도 사이가 비지 않게 함
+        const pages = current === null ? [page, latest] : [page, ...current.pages]
+        // 빈 쪽이 오면 더 받을 과거가 없는 것으로 봄
+        setState({ key, pages, nextBefore: page.bars.length === 0 ? null : page.nextBefore })
+      })
+      // 받지 못하면 그대로 두고, 다시 끌면 다시 시도함
+      .catch(() => undefined)
+      .finally(() => {
+        isLoadingRef.current = false
+      })
+    // 종목과 조회 조건은 key 하나로 묶음
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, latest, current])
+
+  return { pages: current?.pages ?? NO_PAGES, load }
 }
 
 /**

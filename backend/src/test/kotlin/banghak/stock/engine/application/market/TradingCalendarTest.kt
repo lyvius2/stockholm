@@ -57,6 +57,65 @@ class TradingCalendarTest {
     }
 
     @Test
+    @DisplayName("장중 차트의 거래일은 이미 열린 가장 최근 거래일임: 현지 날짜로 내일인 거래일도 열렸으면 그날이고, 휴장일은 건너뜀")
+    fun shownDayIsLatestOpenedTradingDay() {
+        // 지금은 UTC 10/1 01:00(뉴욕 9/30 21:00).
+        // 미국 10/1 거래일은 데이마켓으로 방금 열림
+        val opened = usDay(today, "2026-10-01T01:00:00Z", "2026-10-02T00:50:00Z")
+        broker.days[Market.US to today] = opened
+        broker.days[Market.US to yesterday] =
+            usDay(yesterday, "2026-09-30T01:00:00Z", "2026-10-01T00:50:00Z")
+        // 한국 10/1은 아직 열리지 않은 것으로 두고(시작이 지금보다 뒤), 9/30은 휴장, 9/29가 마지막 거래일
+        broker.days[Market.KR to today] =
+            krDay(today, "2026-10-01T01:00:01Z", "2026-10-01T11:00:00Z")
+        val lastOpen = krDay(yesterday.minusDays(1), "2026-09-28T23:00:00Z", "2026-09-29T11:00:00Z")
+        broker.days[Market.KR to yesterday.minusDays(1)] = lastOpen
+
+        val states = calendar.current().associateBy { it.market }
+
+        assertThat(states[Market.US]?.shownDay).isEqualTo(opened.span)
+        assertThat(states[Market.KR]?.shownDay).isEqualTo(lastOpen.span)
+    }
+
+    @Test
+    @DisplayName("거래일 구간은 첫 세션 시작부터 마지막 세션 종료까지이고, 시작 시각이 정확히 지금이면 열린 것으로 봄")
+    fun spanCoversAllSessionsAndOpensInclusively() {
+        val day = usDay(today, "2026-10-01T01:00:00Z", "2026-10-02T00:50:00Z")
+        broker.days[Market.US to today] = day
+
+        val shown = calendar.current().first { it.market == Market.US }.shownDay
+
+        assertThat(shown?.opensAt).isEqualTo(Instant.parse("2026-10-01T01:00:00Z"))
+        assertThat(shown?.closesAt).isEqualTo(Instant.parse("2026-10-02T00:50:00Z"))
+        assertThat(TradingDay(Market.US, today, emptyList()).span).isNull()
+    }
+
+    private fun usDay(date: LocalDate, opensAt: String, closesAt: String): TradingDay {
+        val regularOpen = Instant.parse(opensAt).plus(Duration.ofHours(13))
+        return TradingDay(
+            Market.US,
+            date,
+            listOf(
+                SessionWindow(MarketSession.REGULAR, regularOpen, Instant.parse(closesAt)),
+                SessionWindow(MarketSession.DAY_MARKET, Instant.parse(opensAt), regularOpen),
+            ),
+        )
+    }
+
+    private fun krDay(date: LocalDate, opensAt: String, closesAt: String) =
+        TradingDay(
+            Market.KR,
+            date,
+            listOf(
+                SessionWindow(
+                    MarketSession.REGULAR,
+                    Instant.parse(opensAt),
+                    Instant.parse(closesAt),
+                )
+            ),
+        )
+
+    @Test
     @DisplayName("저장된 날은 새 인스턴스(데몬 재시작)에서도 토스를 부르지 않음")
     fun survivesRestart() {
         calendar.tradingDay(Market.US, yesterday)
