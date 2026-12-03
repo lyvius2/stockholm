@@ -23,6 +23,7 @@ export function installBridge(route: Route, daemonReachable = true): StockholmBr
       onMessages: vi.fn(() => () => undefined),
       onState: vi.fn(() => () => undefined),
     },
+    reader: { open: vi.fn(async () => undefined) },
     app: { version: vi.fn(async () => '0.1.0-test'), expandForMain: vi.fn(async () => undefined) },
   }
   Object.defineProperty(window, 'stockholm', { configurable: true, value: bridge })

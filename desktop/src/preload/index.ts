@@ -38,6 +38,7 @@ const bridge: StockholmBridge = {
     onMessages: (listener) => listen<StreamServerMessage[]>('stream:messages', listener),
     onState: (listener) => listen<StreamConnectionState>('stream:state', listener),
   },
+  reader: { open: (url: string) => ipcRenderer.invoke('reader:open', url) as Promise<void> },
   app: {
     version: () => ipcRenderer.invoke('app:version') as Promise<string>,
     expandForMain: () => ipcRenderer.invoke('app:expand-for-main') as Promise<void>,

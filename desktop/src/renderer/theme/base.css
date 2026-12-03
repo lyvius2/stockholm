@@ -124,13 +124,33 @@ select {
   padding: 0 10px;
 }
 .brand {
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  flex: none;
+  margin-right: 6px;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+/* 1행은 폭이 모자라도 줄을 바꾸지 않음: 글자를 줄이고, 그래도 넘치면 티커의 오른쪽 끝이 잘림 */
+.topbar-row:first-child {
+  white-space: nowrap;
+}
+.topbar-row:first-child button {
+  flex: none;
+  font-size: 12px;
+  padding: 0 8px;
 }
 .ticker {
   color: var(--ink3);
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  min-width: 0;
+  overflow: hidden;
+}
+.ticker .chip {
+  font-size: 10px;
+  padding: 1px 5px;
 }
 .user-menu {
   position: relative;
@@ -466,12 +486,13 @@ select {
 /* 지수 티커(F23): 항목마다 값이 바뀌면 왼쪽에서 오른쪽으로 들어옴 */
 .ticker {
   display: inline-flex;
-  gap: 14px;
+  gap: 12px;
   align-items: center;
 }
 .ticker-item {
   display: inline-flex;
-  gap: 6px;
+  flex: none;
+  gap: 5px;
   align-items: center;
   overflow: hidden;
 }
@@ -1671,6 +1692,8 @@ button.chip[aria-selected='true'] {
   background: transparent;
   display: grid;
   gap: 2px;
+  /* 버튼 기본값(가운데 맞춤)을 풀어 제목과 날짜를 왼쪽에 붙임 */
+  justify-content: stretch;
   justify-items: start;
   text-align: left;
 }
@@ -1777,6 +1800,42 @@ button.chip[aria-selected='true'] {
 }
 .financial-note {
   margin: 8px 0 0;
+  color: var(--ink3);
+}
+
+/* 종목 정보 서랍의 배당 탭 */
+.dividend-trend {
+  margin: 10px 0 0;
+}
+.dividend-trend figcaption {
+  color: var(--ink3);
+}
+.dividend-trend svg {
+  display: block;
+  width: 100%;
+  height: 56px;
+  margin-top: 4px;
+}
+.dividend-trend path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.dividend-upcoming {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.dividend-upcoming dt {
+  font-size: 11px;
+  color: var(--ink3);
+}
+.dividend-upcoming dd {
+  margin: 2px 0 0;
+}
+.dividend-upcoming dd.small {
   color: var(--ink3);
 }
 

@@ -56,5 +56,7 @@ export interface StockholmBridge {
     onEnded(listener: () => void): Unsubscribe
   }
   readonly stream: StreamBridge
+  /** 공시·기사 원문을 앱의 읽기 창(팝업)에 띄움. https 주소만 열림. */
+  readonly reader: { open(url: string): Promise<void> }
   readonly app: { version(): Promise<string>; expandForMain(): Promise<void> }
 }

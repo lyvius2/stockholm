@@ -73,14 +73,15 @@ describe('CommunityDrawer', () => {
     expect(await screen.findByText('삼성전자 · 005930')).toBeDefined()
   })
 
-  it('기사와 커뮤니티 링크는 외부 브라우저로 엶', async () => {
+  it('기사는 읽기 창에 띄우고 커뮤니티 링크는 외부 브라우저로 엶', async () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null)
     useStockStore.getState().select(samsung)
     renderDrawer()
     fireEvent.click(
       await screen.findByRole('button', { name: '삼성전자 실적 발표 - 한국경제 기사 열기' }),
     )
-    expect(open).toHaveBeenLastCalledWith('https://news.example/n1', '_blank', 'noopener')
+    expect(window.stockholm.reader.open).toHaveBeenCalledWith('https://news.example/n1')
+    expect(open).not.toHaveBeenCalled()
 
     fireEvent.click(screen.getByRole('button', { name: '네이버 종목토론실 ↗' }))
     expect(open).toHaveBeenLastCalledWith(

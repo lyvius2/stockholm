@@ -1,5 +1,5 @@
 import type { Category, Disclosure } from '@renderer/generated/api-disclosures'
-import { openExternal } from '@renderer/shared/openExternal'
+import { openReader } from '@renderer/shared/openReader'
 
 const CATEGORY_LABEL: Record<Category, string> = {
   BAD: '악재',
@@ -11,7 +11,7 @@ const CATEGORY_LABEL: Record<Category, string> = {
 }
 
 /**
- * 종목의 공시 목록. 최근 접수순이며 행을 누르면 원문(DART·SEC)을 외부 브라우저에서 엶.
+ * 종목의 공시 목록. 최근 접수순이며 행을 누르면 원문(DART·SEC)을 읽기 창에 띄움.
  * 분류 칩은 데몬이 규칙 표로 가른 값을 그대로 보임.
  * 국내 공시는 데몬이 감지한 시각을, 미국 서류는 SEC가 접수한 시각을 한국 시간으로 보임.
  */
@@ -39,7 +39,7 @@ function DisclosureRow({ disclosure }: { readonly disclosure: Disclosure }) {
         type="button"
         className="disclosure-open"
         aria-label={`${title} 원문 열기`}
-        onClick={() => openExternal(disclosure.url)}
+        onClick={() => openReader(disclosure.url)}
       >
         <span className="disclosure-title">{title}</span>
         <span className="disclosure-meta small">

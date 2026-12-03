@@ -3,17 +3,21 @@ import { BrowserWindow, app, ipcMain, nativeTheme, shell } from 'electron'
 import type { ApiRequest, StreamSymbol } from '../preload/bridge'
 import { DaemonApi } from './api'
 import { DaemonProcess, probeDaemon } from './daemon'
+import { ReaderWindow } from './reader'
 import { DaemonStream } from './stream'
 
 // 마법사·로그인은 폭 1100으로 시작하고, 메인이 열리면 넓힘
 const WIZARD_SIZE = { width: 1100, height: 760 }
 const MAIN_SIZE = { width: 1440, height: 900 }
 const WINDOW_MIN_WIDTH = 1100
+// 메인 화면의 최소 폭. 상단 바 1행(앱 이름·지수 셋·버튼 넷)이 평소 값으로 한 줄에 들어가는 폭을 재어 정함(약 1,390)
+const MAIN_MIN_WIDTH = 1400
 const WINDOW_MIN_HEIGHT = 720
 const DAEMON_START_TIMEOUT_MS = 60_000
 
 const dataDir = process.env['STOCKHOLM_DATA_DIR'] ?? join(app.getPath('appData'), 'Stockholm')
 const daemonApi = new DaemonApi(dataDir)
+const readerWindow = new ReaderWindow()
 const daemonProcess = new DaemonProcess(join(process.resourcesPath, 'daemon'), dataDir)
 // 실시간 스트림은 세션 토큰을 가진 main이 맺고, 받은 묶음은 열린 창 전부에 전달함
 const daemonStream = new DaemonStream(() => daemonApi.authHeaders(), {
@@ -51,7 +55,7 @@ function createMainWindow(): BrowserWindow {
 
   window.once('ready-to-show', () => window.show())
   window.webContents.setWindowOpenHandler(({ url }) => {
-    // 외부 링크는 항상 기본 브라우저에서 열림. 우리 창 안에 남의 페이지를 띄우지 않음
+    // 외부 링크는 기본 브라우저에서 열림. 메인 창 안에는 남의 페이지를 띄우지 않음(원문 읽기 창은 reader:open으로 따로 엶)
     void shell.openExternal(url)
     return { action: 'deny' }
   })
@@ -76,10 +80,12 @@ function registerIpc(): void {
   )
   ipcMain.handle('stream:close', () => daemonStream.close())
   ipcMain.handle('stream:state', () => daemonStream.state())
+  ipcMain.handle('reader:open', (_event, url: string) => readerWindow.open(url))
   ipcMain.handle('app:version', () => app.getVersion())
   ipcMain.handle('app:expand-for-main', (event) => {
     const window = BrowserWindow.fromWebContents(event.sender)
     if (window === null) return
+    window.setMinimumSize(MAIN_MIN_WIDTH, WINDOW_MIN_HEIGHT)
     const { width, height } = window.getBounds()
     if (width < MAIN_SIZE.width || height < MAIN_SIZE.height) {
       window.setSize(Math.max(width, MAIN_SIZE.width), Math.max(height, MAIN_SIZE.height), true)

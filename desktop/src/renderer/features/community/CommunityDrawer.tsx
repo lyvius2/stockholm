@@ -8,6 +8,7 @@ import { useStockStore } from '@renderer/data/store/stock'
 import type { StreamSymbol } from '@renderer/data/stream/MarketStream'
 import { DrawerFrame } from '@renderer/layout/DrawerFrame'
 import { openExternal } from '@renderer/shared/openExternal'
+import { openReader } from '@renderer/shared/openReader'
 import { communityLinksOf } from './communityLinks'
 
 /** 데몬은 종목별로 10분에 한 번만 새 기사를 받으므로 화면은 5분마다 목록을 다시 읽음. */
@@ -101,7 +102,7 @@ export function NewsList({ hits }: { readonly hits: readonly NewsHit[] }) {
             aria-label={`${hit.title} 기사 열기`}
             disabled={hit.url === null}
             onClick={() => {
-              if (hit.url !== null) openExternal(hit.url)
+              if (hit.url !== null) openReader(hit.url)
             }}
           >
             <span className="disclosure-title">{hit.title}</span>
