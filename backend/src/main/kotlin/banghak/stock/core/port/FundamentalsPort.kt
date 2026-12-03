@@ -1,7 +1,10 @@
 package banghak.stock.core.port
 
+import banghak.stock.core.domain.market.DividendDecision
 import banghak.stock.core.domain.market.FinancialStatements
 import banghak.stock.core.domain.market.StatementBasis
+import java.time.Instant
+import java.time.LocalDate
 
 /** 재무제표의 출처. */
 interface FundamentalsPort {
@@ -14,4 +17,56 @@ interface FundamentalsPort {
      * @throws banghak.stock.core.domain.error.DisclosureUnavailableException 받지 못했으면 발생함
      */
     fun annual(corpCode: String, businessYear: Int, basis: StatementBasis): FinancialStatements?
+}
+
+/** 배당 결정 공시 한 건을 가리키는 값. */
+data class DividendReceipt(val receiptNo: String, val receivedOn: LocalDate)
+
+/**
+ * 배당 결정 공시를 찾을 범위.
+ *
+ * @param corpCode 출처에서의 법인 식별자(DART 고유번호)
+ */
+data class DividendReceiptQuery(val corpCode: String, val from: LocalDate, val to: LocalDate)
+
+/** 공시 목록 한 쪽에서 고른 배당 결정 공시. */
+data class DividendReceiptPage(val receipts: List<DividendReceipt>, val totalPages: Int)
+
+/**
+ * 배당 결정 공시의 출처.
+ * 구조화된 배당 결정 자료가 없어 공시 목록에서 찾고 원문에서 읽음.
+ */
+interface DividendDisclosurePort {
+    /**
+     * 한 법인이 기간 안에 낸 현금·현물배당 결정 공시(정정 포함)를 공시 목록의 한 쪽에서 고름.
+     * 목록의 쪽은 다른 공시와 섞여 있어 한 쪽에 배당 결정이 없을 수도 있음.
+     *
+     * @param page 1부터 시작하는 쪽 번호
+     * @return 그 쪽에서 고른 배당 결정 공시와 목록의 전체 쪽 수
+     * @throws banghak.stock.core.domain.error.SecretMissingException 출처의 키가 등록되지 않았으면 발생함
+     * @throws banghak.stock.core.domain.error.DisclosureUnavailableException 받지 못했으면 발생함
+     */
+    fun receiptPage(query: DividendReceiptQuery, page: Int): DividendReceiptPage
+
+    /**
+     * 공시 원문에서 배당 내용을 읽음.
+     * 원문이 없거나 배당기준일을 읽지 못하면 배당기준일이 null인 결정을 돌려줌.
+     *
+     * @param receipt 읽을 공시
+     * @return 공시에서 읽은 배당 결정
+     * @throws banghak.stock.core.domain.error.SecretMissingException 출처의 키가 등록되지 않았으면 발생함
+     * @throws banghak.stock.core.domain.error.DisclosureUnavailableException 받지 못했으면 발생함
+     */
+    fun decision(receipt: DividendReceipt): DividendDecision
+}
+
+/**
+ * 읽은 배당 결정의 저장소.
+ * 설치 공용 캐시이며 같은 공시를 다시 받지 않기 위함임.
+ */
+interface DividendStorePort {
+    /** 한 법인의 저장된 배당 결정 전부(읽지 못한 것 포함). */
+    fun decisionsOf(corpCode: String): List<DividendDecision>
+
+    fun save(corpCode: String, decision: DividendDecision, at: Instant)
 }

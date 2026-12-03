@@ -2,9 +2,12 @@ package banghak.stock.engine.adapter.`in`.web.knowledge
 
 import banghak.stock.core.domain.error.NotFoundException
 import banghak.stock.core.domain.knowledge.KrDisclosure
+import banghak.stock.core.domain.market.DividendPayment
 import banghak.stock.core.domain.market.FinancialStatements
 import banghak.stock.core.domain.market.FinancialYear
+import banghak.stock.core.domain.market.StockDividends
 import banghak.stock.core.domain.market.StockFinancials
+import banghak.stock.core.usecase.BrowseDividendsUseCase
 import banghak.stock.core.usecase.BrowseFinancialsUseCase
 import banghak.stock.engine.adapter.`in`.web.common.MoneyDto
 import banghak.stock.engine.adapter.`in`.web.common.SymbolDto
@@ -69,14 +72,82 @@ data class FinancialsResponse(
     }
 }
 
+data class DividendPaymentDto(
+    val recordDate: String,
+    val payableOn: String?,
+    val perShare: MoneyDto,
+    val kind: String,
+    val trailingYield: String?,
+    val url: String,
+) {
+    companion object {
+        fun of(payment: DividendPayment) =
+            DividendPaymentDto(
+                recordDate = payment.recordDate.toString(),
+                payableOn = payment.payableOn?.toString(),
+                perShare = MoneyDto.of(payment.perShare),
+                kind = payment.kind.name,
+                trailingYield = payment.trailingYield?.ratio?.toPlainString(),
+                url = KrDisclosure.viewerUrlOf(payment.receiptNo),
+            )
+    }
+}
+
+data class DividendYieldPointDto(val day: String, val trailingYield: String)
+
+data class DividendsResponse(
+    val symbol: SymbolDto,
+    val checkedAt: Instant,
+    val paymentsPerYear: Int?,
+    val recordMonths: List<Int>,
+    val latest: DividendPaymentDto?,
+    val averageAnnualYield: String?,
+    val yieldTrend: List<DividendYieldPointDto>,
+    val upcoming: DividendPaymentDto?,
+    val payments: List<DividendPaymentDto>,
+) {
+    companion object {
+        fun of(dividends: StockDividends): DividendsResponse {
+            val history = dividends.history
+            return DividendsResponse(
+                symbol = SymbolDto.of(dividends.symbol),
+                checkedAt = dividends.checkedAt,
+                paymentsPerYear = history.paymentsPerYear,
+                recordMonths = history.recordMonths,
+                latest = history.latest?.let(DividendPaymentDto::of),
+                averageAnnualYield = history.averageAnnualYield?.ratio?.toPlainString(),
+                yieldTrend =
+                    history.yieldTrend.map {
+                        DividendYieldPointDto(
+                            it.day.toString(),
+                            it.trailingYield.ratio.toPlainString(),
+                        )
+                    },
+                upcoming = history.upcoming?.let(DividendPaymentDto::of),
+                payments = history.payments.map(DividendPaymentDto::of),
+            )
+        }
+    }
+}
+
 /**
- * 종목의 재무제표(F15).
+ * 종목의 재무제표와 배당(F15).
  * 공용 자료라 로그인한 누구에게나 같은 값을 줌.
  */
 @RestController
 @RequestMapping("/fundamentals")
 @Profile(RuntimeProfiles.ENGINE)
-class FinancialsController(private val financials: BrowseFinancialsUseCase) {
+class FinancialsController(
+    private val financials: BrowseFinancialsUseCase,
+    private val dividends: BrowseDividendsUseCase,
+) {
+    @GetMapping("/dividends")
+    fun dividends(@RequestParam market: String, @RequestParam code: String): DividendsResponse =
+        DividendsResponse.of(
+            dividends.history(SymbolDto(market, code).toSymbol())
+                ?: throw NotFoundException("이 종목의 배당 공시를 찾을 수 없습니다")
+        )
+
     @GetMapping("/financials")
     fun annual(@RequestParam market: String, @RequestParam code: String): FinancialsResponse =
         FinancialsResponse.of(

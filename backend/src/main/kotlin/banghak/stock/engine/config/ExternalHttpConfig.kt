@@ -3,6 +3,7 @@ package banghak.stock.engine.config
 import banghak.stock.engine.adapter.out.dart.DartCompanyClient
 import banghak.stock.engine.adapter.out.dart.DartCorpCodeClient
 import banghak.stock.engine.adapter.out.dart.DartDisclosureClient
+import banghak.stock.engine.adapter.out.dart.DartDividendClient
 import banghak.stock.engine.adapter.out.dart.DartFinancialsClient
 import banghak.stock.engine.adapter.out.edgar.EdgarArchiveClient
 import banghak.stock.engine.adapter.out.edgar.EdgarSubmissionsClient
@@ -71,6 +72,8 @@ class ExternalHttpConfig(
     @Bean fun dartDisclosureClient(): DartDisclosureClient = create(endpoints.dartBaseUrl)
 
     @Bean fun dartFinancialsClient(): DartFinancialsClient = create(endpoints.dartBaseUrl)
+
+    @Bean fun dartDividendClient(): DartDividendClient = create(endpoints.dartBaseUrl)
 
     @Bean fun edgarTickerClient(): EdgarTickerClient = create(endpoints.secWwwBaseUrl)
 

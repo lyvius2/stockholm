@@ -4,10 +4,13 @@ import banghak.stock.core.domain.account.SecretKey
 import banghak.stock.core.domain.account.SecretValue
 import banghak.stock.core.domain.guardrail.DisclosureClassifier
 import banghak.stock.core.domain.knowledge.DisclosureCategory
+import banghak.stock.core.port.DividendReceiptQuery
 import banghak.stock.engine.adapter.out.dart.DartCorpCodeAdapter
 import banghak.stock.engine.adapter.out.dart.DartCorpCodeClient
 import banghak.stock.engine.adapter.out.dart.DartDisclosureAdapter
 import banghak.stock.engine.adapter.out.dart.DartDisclosureClient
+import banghak.stock.engine.adapter.out.dart.DartDividendAdapter
+import banghak.stock.engine.adapter.out.dart.DartDividendClient
 import banghak.stock.engine.adapter.out.keychain.SecretReader
 import banghak.stock.shared.config.HttpProperties
 import banghak.stock.shared.config.OkHttpConfig
@@ -197,28 +200,77 @@ class DartLearningTest : LearningTestSupport() {
                 }
             finding("배당 결정 원문[$receiptNo]: 파일 ${entries.mapValues { it.value.size }}")
             val (name, bytes) = entries.entries.first()
-            val charset =
-                if (String(bytes, 0, minOf(200, bytes.size)).contains("euc-kr", true)) "EUC-KR"
-                else "UTF-8"
-            val xml = String(bytes, charset(charset))
-            finding("  인코딩 $charset, 머리: ${xml.take(300).replace(Regex("\\s+"), " ")}")
-            val cells =
-                Regex("<T[DEU][^>]*>(.*?)</T[DEU]>", RegexOption.DOT_MATCHES_ALL)
-                    .findAll(xml)
-                    .map {
-                        it.groupValues[1]
-                            .replace(Regex("<[^>]+>"), "")
-                            .replace(Regex("\\s+"), " ")
-                            .trim()
-                    }
-                    .filter { it.isNotEmpty() }
-                    .toList()
-            finding("  칸 ${cells.size}개: ${cells.take(80)}")
+            finding("  줄: ${tableRows(bytes)}")
             val target =
                 Path.of("src/test/resources/wiremock/dart/document-dividend-$receiptNo.xml")
             if (!Files.exists(target)) Files.write(target, bytes)
             finding("  픽스처 ${target.fileName}($name)")
         }
+    }
+
+    @Test
+    @Order(22)
+    @DisplayName("한 회사의 배당 결정 공시를 여러 해 거슬러 찾을 수 있는지, 분기배당·정정·옛 서식의 원문이 어떤 모양인지 기록함")
+    fun dividendDecisionHistory() {
+        val pages =
+            (1..3).map {
+                json(
+                    "list",
+                    "corp_code" to SAMSUNG,
+                    "bgn_de" to "20150101",
+                    "end_de" to "20261231",
+                    "pblntf_ty" to "I",
+                    "page_no" to it.toString(),
+                    "page_count" to "100",
+                )
+            }
+        finding(
+            "list(삼성전자, 2015~2026, 거래소공시): ${pages.first().summary()}, " +
+                "total_count=${pages.first().text("total_count")}, total_page=${pages.first().text("total_page")}"
+        )
+        val decisions =
+            pages
+                .flatMap { it.rows() }
+                .filter { it.path("report_nm").asText().contains("배당결정") }
+                .map {
+                    it.path("rcept_dt").asText() to
+                        it.path("report_nm").asText().trim() to
+                        it.path("rcept_no").asText()
+                }
+        finding(
+            "  배당 결정 ${decisions.size}건: ${decisions.map { "${it.first.first} ${it.first.second}" }}"
+        )
+        val corrections = decisions.filter { it.first.second.startsWith("[") }.take(2)
+        val samples = (decisions.take(2) + decisions.takeLast(2) + corrections).distinct()
+        samples.forEach { (head, receiptNo) ->
+            val entries = runCatching { zip("document.xml", "rcept_no" to receiptNo) }.getOrNull()
+            if (entries == null) {
+                finding("  원문[${head.first} ${head.second}]: 받지 못함")
+                return@forEach
+            }
+            finding("  원문[${head.first} ${head.second}]: ${tableRows(entries.values.first())}")
+        }
+        assertThat(pages.first().status).isEqualTo(OK)
+
+        // 지주회사는 자회사의 배당 결정도 같은 이름으로 공시하므로 보고서 이름이 어떻게 다른지 기록함
+        val holdingNames =
+            (1..5)
+                .flatMap {
+                    json(
+                            "list",
+                            "corp_code" to BANK_HOLDING,
+                            "bgn_de" to "20200101",
+                            "end_de" to "20261231",
+                            "pblntf_ty" to "I",
+                            "page_no" to it.toString(),
+                            "page_count" to "100",
+                        )
+                        .rows()
+                }
+                .filter { it.path("report_nm").asText().contains("배당") }
+                .groupingBy { it.path("report_nm").asText().trim() }
+                .eachCount()
+        finding("list(금융지주, 2020~2026, 거래소공시)의 배당 관련 보고서 이름: $holdingNames")
     }
 
     @Test
@@ -389,6 +441,47 @@ class DartLearningTest : LearningTestSupport() {
         assertThat(corps.first { it.symbol.code == "005930" }.corpCode).isEqualTo(SAMSUNG)
     }
 
+    @Test
+    @Order(23)
+    @DisplayName("제품의 배당 어댑터가 실제 공시 목록과 원문에서 여섯 해의 배당 결정을 읽음")
+    fun productionAdapterReadsDividendDecisions() {
+        val retrofit =
+            RetrofitFactory(OkHttpConfig().okHttpClient(HttpProperties()))
+                .create("https://opendart.fss.or.kr/".toHttpUrl())
+        val adapter =
+            DartDividendAdapter(
+                retrofit.create(DartDividendClient::class.java),
+                object : SecretReader {
+                    override fun read(key: SecretKey) = SecretValue.of(apiKey)
+                },
+            )
+        val today = LocalDate.now(SEOUL)
+        listOf("삼성전자" to SAMSUNG, "금융지주" to BANK_HOLDING).forEach { (label, corpCode) ->
+            val query = DividendReceiptQuery(corpCode, LocalDate.of(today.year - 6, 1, 1), today)
+            pause()
+            val first = adapter.receiptPage(query, 1)
+            val receipts =
+                first.receipts +
+                    (2..first.totalPages).flatMap {
+                        pause()
+                        adapter.receiptPage(query, it).receipts
+                    }
+            val decisions = receipts.map {
+                pause()
+                adapter.decision(it)
+            }
+            finding("제품 배당 어댑터[$label]: 목록 ${first.totalPages}쪽, 배당 결정 ${receipts.size}건")
+            decisions.forEach {
+                finding(
+                    "  ${it.receiptNo} ${it.kind} 기준일 ${it.recordDate} 지급 ${it.payableOn} " +
+                        "보통 ${it.commonPerShare?.amount} 종류 ${it.preferredPerShare?.amount}"
+                )
+            }
+            assertThat(decisions).isNotEmpty()
+            assertThat(decisions).allMatch { it.recordDate != null && it.commonPerShare != null }
+        }
+    }
+
     private fun recentDisclosureDay(): String {
         val today = LocalDate.now(SEOUL)
         return (1..LOOKBACK_DAYS)
@@ -428,6 +521,38 @@ class DartLearningTest : LearningTestSupport() {
             }
             return entries
         }
+    }
+
+    // 원문은 머리에 euc-kr이라 적혀 있어도 UTF-8로 오는 경우가 있어, UTF-8로 풀리지 않을 때만 EUC-KR로 읽음
+    private fun tableRows(bytes: ByteArray): List<String> {
+        val decoder =
+            Charsets.UTF_8.newDecoder().onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
+        val (charset, html) =
+            runCatching { "UTF-8" to decoder.decode(java.nio.ByteBuffer.wrap(bytes)).toString() }
+                .getOrElse { "EUC-KR" to String(bytes, charset("EUC-KR")) }
+        val rows =
+            Regex(
+                    "<tr[^>]*>(.*?)</tr>",
+                    setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE),
+                )
+                .findAll(html)
+                .map { row ->
+                    Regex(
+                            "<t[dh][^>]*>(.*?)</t[dh]>",
+                            setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE),
+                        )
+                        .findAll(row.groupValues[1])
+                        .joinToString(" | ") {
+                            it.groupValues[1]
+                                .replace(Regex("<[^>]+>"), "")
+                                .replace("&nbsp;", " ")
+                                .replace(Regex("\\s+"), " ")
+                                .trim()
+                                .take(60)
+                        }
+                }
+                .toList()
+        return listOf("인코딩 $charset") + rows
     }
 
     private fun urlOf(path: String, params: Array<out Pair<String, String>>): HttpUrl {
@@ -483,6 +608,7 @@ class DartLearningTest : LearningTestSupport() {
         private const val BASE = "https://opendart.fss.or.kr/api"
         private const val OK = "000"
         private const val SAMSUNG = "00126380"
+        private const val BANK_HOLDING = "00688996"
         // 2026-12 초에 접수된 현금·현물배당 결정 공시 두 건(한컴·KZ정밀)
         private val DIVIDEND_DECISIONS = listOf("20261201900304", "20261202900073")
 
@@ -490,7 +616,7 @@ class DartLearningTest : LearningTestSupport() {
         private val FINANCIAL_SAMPLES =
             listOf(
                 "manufacturing" to SAMSUNG,
-                "bank-holding" to "00688996",
+                "bank-holding" to BANK_HOLDING,
                 "insurance" to "00126256",
             )
         private const val HYNIX = "00164779"

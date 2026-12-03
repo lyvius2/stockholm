@@ -222,6 +222,9 @@ class KrxDailyCollectorTest {
             stocks += rows
         }
 
+        override fun stockCloses(code: String, from: LocalDate, to: LocalDate) =
+            java.util.TreeMap<LocalDate, java.math.BigDecimal>()
+
         override fun saveEtfs(rows: List<KrxEtfDaily>, at: Instant) {
             etfs += rows
         }

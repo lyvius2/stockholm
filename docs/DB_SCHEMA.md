@@ -1438,3 +1438,4 @@ erDiagram
 | 2026-12-02 | V3.1: `kr_disclosure`. 9장 정의에 `corp_name`을 더함(공시 제목 표시용, 고유번호 표 없이도 읽히게). `document_id`는 상장 종목 공시만 채움(물리 FK 없음) |
 | 2026-12-02 | V3.2: `pension_dataset`(`amendment` 열 추가)·`pension_holdings_snapshot`·`pension_holding`·`pension_holdings_change`(`prev_dataset_id`로 앞선 자료를 가리킴). `pension_holding.raw_json`과 `pension_symbol_alias`는 아직 만들지 않음 |
 | 2026-12-02 | `kr_disclosure.category`에 `OWNERSHIP`(지분) 추가 |
+| 2026-12-04 | V3.3: `kr_dividend_decision`(배당 결정 공시 원문에서 읽은 내용, 접수번호 PK, 읽지 못한 공시는 `record_date`가 NULL). 9장의 `dividend_payment`·`dividend_yield_weekly`·`dividend_upcoming`은 만들지 않음 — 내역·수익률·다음 배당은 이 표와 KRX 일별 종가로 그때 계산함 |

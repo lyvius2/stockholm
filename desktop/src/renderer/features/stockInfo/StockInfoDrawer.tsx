@@ -6,18 +6,19 @@ import { useStockStore } from '@renderer/data/store/stock'
 import type { StreamSymbol } from '@renderer/data/stream/MarketStream'
 import { DrawerFrame } from '@renderer/layout/DrawerFrame'
 import { DisclosureList } from './DisclosureList'
+import { DividendsTab } from './DividendsTab'
 import { FinancialsTab } from './FinancialsTab'
 
 /** 공시 감시는 10분마다 돌므로 화면은 1분마다 저장된 목록을 다시 읽음. */
 export const DISCLOSURES_REFRESH_MS = 60_000
 
-type Tab = 'financials' | 'disclosures'
+type Tab = 'financials' | 'dividends' | 'disclosures'
 
 /** 아직 만들지 않은 탭. 자리만 보이고 누를 수 없음. */
-const UPCOMING_TABS = ['배당', '산업군', '관련 종목'] as const
+const UPCOMING_TABS = ['산업군', '관련 종목'] as const
 
 /**
- * 종목 정보 서랍(F15). 재무제표와 공시 탭이 동작함.
+ * 종목 정보 서랍(F15). 재무제표·배당·공시 탭이 동작함.
  * 국내 공시는 데몬이 모아 둔 것을, 미국 서류는 데몬이 그때 SEC에서 받은 것을 읽고, 재무제표는 데몬이 하루에 한 번 받아 둔 것을 읽음.
  * 정보 표시일 뿐 자동 주문의 입력이 아님.
  */
@@ -71,6 +72,15 @@ function StockInfoOf({ symbol, name }: { readonly symbol: StreamSymbol; readonly
         >
           재무제표
         </button>
+        <button
+          type="button"
+          role="tab"
+          className="chip"
+          aria-selected={tab === 'dividends'}
+          onClick={() => setTab('dividends')}
+        >
+          배당
+        </button>
         {UPCOMING_TABS.map((upcoming) => (
           <button
             key={upcoming}
@@ -95,6 +105,7 @@ function StockInfoOf({ symbol, name }: { readonly symbol: StreamSymbol; readonly
         </button>
       </div>
       {tab === 'financials' && <FinancialsTab symbol={symbol} />}
+      {tab === 'dividends' && <DividendsTab symbol={symbol} />}
       {tab === 'disclosures' && (
         <>
           {disclosures.isError && (

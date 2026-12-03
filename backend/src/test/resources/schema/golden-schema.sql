@@ -42,6 +42,8 @@ CREATE INDEX idx_kr_disclosure_category ON kr_disclosure (category, first_seen_a
 CREATE INDEX idx_kr_disclosure_corp ON kr_disclosure (corp_code, rcept_no);
 -- index idx_kr_disclosure_stock
 CREATE INDEX idx_kr_disclosure_stock ON kr_disclosure (stock_code, rcept_dt);
+-- index idx_kr_dividend_decision_corp
+CREATE INDEX idx_kr_dividend_decision_corp ON kr_dividend_decision (corp_code, record_date);
 -- index idx_krx_daily_price_date
 CREATE INDEX idx_krx_daily_price_date ON krx_daily_price (bas_dd);
 -- index idx_lot_disposal_lot
@@ -134,6 +136,8 @@ CREATE TABLE knowledge_document ( document_id TEXT NOT NULL PRIMARY KEY, scope T
 CREATE TABLE knowledge_symbol ( document_id TEXT NOT NULL REFERENCES knowledge_document (document_id) ON DELETE CASCADE, market TEXT NOT NULL, code TEXT NOT NULL, basis TEXT NOT NULL, PRIMARY KEY (document_id, market, code) );
 -- table kr_disclosure
 CREATE TABLE kr_disclosure ( rcept_no TEXT NOT NULL PRIMARY KEY, corp_code TEXT NOT NULL, corp_name TEXT NOT NULL, stock_code TEXT, report_nm TEXT NOT NULL, flr_nm TEXT NOT NULL, rcept_dt TEXT NOT NULL, rm TEXT NOT NULL DEFAULT '', category TEXT NOT NULL, supersedes_rcept_no TEXT, first_seen_at TEXT NOT NULL, document_id TEXT, action_json TEXT );
+-- table kr_dividend_decision
+CREATE TABLE kr_dividend_decision ( rcept_no TEXT NOT NULL PRIMARY KEY, corp_code TEXT NOT NULL, rcept_dt TEXT NOT NULL, kind TEXT NOT NULL, record_date TEXT, payment_date TEXT, common_per_share TEXT, preferred_per_share TEXT, currency TEXT NOT NULL, first_seen_at TEXT NOT NULL );
 -- table krx_daily_price
 CREATE TABLE krx_daily_price ( code TEXT NOT NULL, bas_dd TEXT NOT NULL, open TEXT, high TEXT, low TEXT, close TEXT, volume TEXT, value TEXT, mktcap TEXT, list_shrs TEXT, fetched_at TEXT NOT NULL, PRIMARY KEY (code, bas_dd) );
 -- table krx_etf_daily

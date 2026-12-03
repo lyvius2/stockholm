@@ -9,6 +9,8 @@ import banghak.stock.shared.config.RuntimeProfiles
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
+import java.util.NavigableMap
+import java.util.TreeMap
 import org.jooq.DSLContext
 import org.jooq.Field
 import org.jooq.Table
@@ -73,6 +75,20 @@ class JooqKrxDailyStore(private val dsl: DSLContext) : KrxDailyStorePort {
             .map(LocalDate::parse)
             .toSet()
 
+    @Transactional(readOnly = true)
+    override fun stockCloses(
+        code: String,
+        from: LocalDate,
+        to: LocalDate,
+    ): NavigableMap<LocalDate, BigDecimal> =
+        dsl.select(BAS_DD, CLOSE)
+            .from(STOCK_TABLE)
+            .where(CODE.eq(code))
+            .and(BAS_DD.between(from.toString(), to.toString()))
+            .and(CLOSE.isNotNull)
+            .fetch()
+            .associateTo(TreeMap()) { LocalDate.parse(it.value1()) to BigDecimal(it.value2()) }
+
     private fun <T> upsert(
         table: Table<*>,
         keys: List<Field<String>>,
@@ -104,7 +120,9 @@ class JooqKrxDailyStore(private val dsl: DSLContext) : KrxDailyStorePort {
         private val INDEX_TABLE = DSL.table("krx_index_daily")
         private val BAS_DD = column("bas_dd")
         private val FETCHED_AT = column("fetched_at")
-        private val STOCK_KEYS = listOf(column("code"), BAS_DD)
+        private val CODE = column("code")
+        private val CLOSE = column("close")
+        private val STOCK_KEYS = listOf(CODE, BAS_DD)
         private val STOCK_VALUES =
             listOf("open", "high", "low", "close", "volume", "value", "mktcap", "list_shrs")
                 .map(::column)

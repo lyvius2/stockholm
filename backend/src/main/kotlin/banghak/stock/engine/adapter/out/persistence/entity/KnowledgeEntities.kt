@@ -7,6 +7,7 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import java.io.Serializable
+import java.math.BigDecimal
 import java.time.Instant
 
 @Entity
@@ -65,4 +66,19 @@ class KrDisclosureEntity(
     @Column(name = "supersedes_rcept_no") val supersedes: String?,
     @Column(name = "first_seen_at", nullable = false) val firstSeenAt: Instant,
     @Column(name = "document_id") val documentId: String?,
+)
+
+@Entity
+@Table(name = "kr_dividend_decision")
+class KrDividendDecisionEntity(
+    @Id @Column(name = "rcept_no") val receiptNo: String,
+    @Column(name = "corp_code", nullable = false) val corpCode: String,
+    @Column(name = "rcept_dt", nullable = false) val receivedOn: String,
+    @Column(nullable = false) val kind: String,
+    @Column(name = "record_date") val recordDate: String?,
+    @Column(name = "payment_date") val payableOn: String?,
+    @Column(name = "common_per_share") val commonPerShare: BigDecimal?,
+    @Column(name = "preferred_per_share") val preferredPerShare: BigDecimal?,
+    @Column(nullable = false) val currency: String,
+    @Column(name = "first_seen_at", nullable = false) val firstSeenAt: Instant,
 )

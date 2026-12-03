@@ -1,6 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { vi } from 'vitest'
 import { useDrawersStore } from '@renderer/data/store/drawers'
 import { useStockStore } from '@renderer/data/store/stock'
 import { StockInfoDrawer } from '@renderer/features/stockInfo/StockInfoDrawer'
@@ -97,11 +96,10 @@ describe('StockInfoDrawer', () => {
     expect(rows[2]?.textContent).toContain('정정됨 → 2026-12-02')
     expect(rows[2]?.className).toContain('replaced')
     expect(screen.getByRole('tab', { name: '공시 3' })).toHaveProperty('ariaSelected', 'true')
-    expect(screen.getByRole('tab', { name: '배당' })).toHaveProperty('disabled', true)
+    expect(screen.getByRole('tab', { name: '산업군' })).toHaveProperty('disabled', true)
   })
 
-  it('행을 누르면 DART 원문을 외부 브라우저로 엶', async () => {
-    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+  it('행을 누르면 DART 원문을 읽기 창에 띄움', async () => {
     useStockStore.getState().select({ market: 'KR', code: '005930' })
     renderDrawer()
     await openDisclosures()
@@ -110,8 +108,7 @@ describe('StockInfoDrawer', () => {
         name: '임원ㆍ주요주주특정증권등소유상황보고서 원문 열기',
       }),
     )
-    expect(open).toHaveBeenCalledWith(ownership.url, '_blank', 'noopener')
-    open.mockRestore()
+    expect(window.stockholm.reader.open).toHaveBeenCalledWith(ownership.url)
   })
 
   it('공시가 없으면 없다고 알리고, 불러오지 못하면 오류 문구를 보임', async () => {

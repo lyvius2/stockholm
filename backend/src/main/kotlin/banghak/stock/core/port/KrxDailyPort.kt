@@ -5,8 +5,10 @@ import banghak.stock.core.domain.market.KrxEtfDaily
 import banghak.stock.core.domain.market.KrxIndexDaily
 import banghak.stock.core.domain.market.KrxIndexFamily
 import banghak.stock.core.domain.market.KrxStockDaily
+import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
+import java.util.NavigableMap
 
 /**
  * 한국거래소 일별 확정치의 출처.
@@ -34,4 +36,11 @@ interface KrxDailyStorePort {
 
     /** [from]부터 [to]까지 중 주식 시세를 이미 저장한 날. */
     fun collectedDays(from: LocalDate, to: LocalDate): Set<LocalDate>
+
+    /** [code] 종목의 [from]부터 [to]까지 거래일별 종가(수정주가 아님). */
+    fun stockCloses(
+        code: String,
+        from: LocalDate,
+        to: LocalDate,
+    ): NavigableMap<LocalDate, BigDecimal>
 }

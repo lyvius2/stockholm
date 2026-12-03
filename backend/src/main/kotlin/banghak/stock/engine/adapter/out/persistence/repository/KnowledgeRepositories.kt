@@ -5,6 +5,7 @@ import banghak.stock.engine.adapter.out.persistence.entity.KnowledgeDocumentEnti
 import banghak.stock.engine.adapter.out.persistence.entity.KnowledgeSymbolEntity
 import banghak.stock.engine.adapter.out.persistence.entity.KnowledgeSymbolKey
 import banghak.stock.engine.adapter.out.persistence.entity.KrDisclosureEntity
+import banghak.stock.engine.adapter.out.persistence.entity.KrDividendDecisionEntity
 import java.time.Instant
 import org.springframework.data.domain.Limit
 import org.springframework.data.jpa.repository.JpaRepository
@@ -85,4 +86,11 @@ interface KrDisclosureRepository : JpaRepository<KrDisclosureEntity, String> {
         @Param("receiptNos") receiptNos: Collection<String>,
         @Param("category") category: String,
     ): Int
+}
+
+interface KrDividendDecisionRepository : JpaRepository<KrDividendDecisionEntity, String> {
+    @Query(
+        "select d from KrDividendDecisionEntity d where d.corpCode = :corpCode order by d.receiptNo"
+    )
+    fun findByCorp(@Param("corpCode") corpCode: String): List<KrDividendDecisionEntity>
 }
