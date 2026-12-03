@@ -8,17 +8,15 @@ import { DrawerFrame } from '@renderer/layout/DrawerFrame'
 import { DisclosureList } from './DisclosureList'
 import { DividendsTab } from './DividendsTab'
 import { FinancialsTab } from './FinancialsTab'
+import { IndustryTab, PeersTab } from './IndustryTabs'
 
 /** 공시 감시는 10분마다 돌므로 화면은 1분마다 저장된 목록을 다시 읽음. */
 export const DISCLOSURES_REFRESH_MS = 60_000
 
-type Tab = 'financials' | 'dividends' | 'disclosures'
-
-/** 아직 만들지 않은 탭. 자리만 보이고 누를 수 없음. */
-const UPCOMING_TABS = ['산업군', '관련 종목'] as const
+type Tab = 'financials' | 'dividends' | 'industry' | 'peers' | 'disclosures'
 
 /**
- * 종목 정보 서랍(F15). 재무제표·배당·공시 탭이 동작함.
+ * 종목 정보 서랍(F15). 재무제표·배당·산업군·관련 종목·공시 탭이 동작함.
  * 국내 공시는 데몬이 모아 둔 것을, 미국 서류는 데몬이 그때 SEC에서 받은 것을 읽고, 재무제표는 데몬이 하루에 한 번 받아 둔 것을 읽음.
  * 정보 표시일 뿐 자동 주문의 입력이 아님.
  */
@@ -81,19 +79,24 @@ function StockInfoOf({ symbol, name }: { readonly symbol: StreamSymbol; readonly
         >
           배당
         </button>
-        {UPCOMING_TABS.map((upcoming) => (
-          <button
-            key={upcoming}
-            type="button"
-            role="tab"
-            className="chip"
-            aria-selected={false}
-            disabled
-            title="준비 중입니다"
-          >
-            {upcoming}
-          </button>
-        ))}
+        <button
+          type="button"
+          role="tab"
+          className="chip"
+          aria-selected={tab === 'industry'}
+          onClick={() => setTab('industry')}
+        >
+          산업군
+        </button>
+        <button
+          type="button"
+          role="tab"
+          className="chip"
+          aria-selected={tab === 'peers'}
+          onClick={() => setTab('peers')}
+        >
+          관련 종목
+        </button>
         <button
           type="button"
           role="tab"
@@ -106,6 +109,8 @@ function StockInfoOf({ symbol, name }: { readonly symbol: StreamSymbol; readonly
       </div>
       {tab === 'financials' && <FinancialsTab symbol={symbol} />}
       {tab === 'dividends' && <DividendsTab symbol={symbol} />}
+      {tab === 'industry' && <IndustryTab symbol={symbol} />}
+      {tab === 'peers' && <PeersTab symbol={symbol} />}
       {tab === 'disclosures' && (
         <>
           {disclosures.isError && (

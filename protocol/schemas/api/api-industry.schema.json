@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockholm.banghak/protocol/api/api-industry.schema.json",
+  "title": "ApiIndustry",
+  "description": "GET /fundamentals/industry?market&code 응답. 종목의 산업군(한국표준산업분류 중분류) 안 자리와 같은 산업군의 시가총액 상위 종목. 값은 한국거래소 일별 확정치(asOf 기준). 산업 분류나 일별 시세를 아직 받지 못했으면 404. 비율은 데몬이 계산한 값(0.0123 = 1.23%).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "symbol",
+    "industryCode",
+    "industryName",
+    "asOf",
+    "rank",
+    "memberCount",
+    "stockReturn",
+    "industryReturn",
+    "excessReturn",
+    "peers"
+  ],
+  "properties": {
+    "symbol": {
+      "$ref": "../common/_values.schema.json#/$defs/symbol"
+    },
+    "industryCode": {
+      "type": "string",
+      "description": "한국표준산업분류 중분류 코드(두 자리)"
+    },
+    "industryName": {
+      "type": "string"
+    },
+    "asOf": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "값의 기준일(일별 시세가 있는 가장 최근 거래일)"
+    },
+    "rank": {
+      "type": "integer",
+      "description": "산업군 안의 시가총액 순위(1부터)"
+    },
+    "memberCount": {
+      "type": "integer",
+      "description": "산업군의 상장 종목 수"
+    },
+    "stockReturn": {
+      "oneOf": [
+        {
+          "$ref": "../common/_values.schema.json#/$defs/decimal"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "종목의 최근 20거래일 수익률(시가총액 기준). 20거래일 전 값이 없으면 null"
+    },
+    "industryReturn": {
+      "oneOf": [
+        {
+          "$ref": "../common/_values.schema.json#/$defs/decimal"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "산업군의 최근 20거래일 수익률(두 날 모두 값이 있는 종목의 시가총액 합 기준)"
+    },
+    "excessReturn": {
+      "oneOf": [
+        {
+          "$ref": "../common/_values.schema.json#/$defs/decimal"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "종목 수익률 − 산업군 수익률"
+    },
+    "peers": {
+      "type": "array",
+      "description": "같은 산업군의 종목(더 가까운 분류를 먼저, 시가총액이 큰 순서, 최대 10개)",
+      "items": {
+        "title": "ApiIndustryPeer",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "symbol",
+          "name",
+          "marketCap",
+          "close",
+          "dayChange"
+        ],
+        "properties": {
+          "symbol": {
+            "$ref": "../common/_values.schema.json#/$defs/symbol"
+          },
+          "name": {
+            "type": "string"
+          },
+          "marketCap": {
+            "$ref": "../common/_values.schema.json#/$defs/money"
+          },
+          "close": {
+            "$ref": "../common/_values.schema.json#/$defs/money"
+          },
+          "dayChange": {
+            "oneOf": [
+              {
+                "$ref": "../common/_values.schema.json#/$defs/decimal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "직전 거래일 종가 대비 등락률"
+          }
+        }
+      }
+    }
+  }
+}

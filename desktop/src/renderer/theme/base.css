@@ -1803,6 +1803,20 @@ button.chip[aria-selected='true'] {
   color: var(--ink3);
 }
 
+/* 종목 정보 서랍의 산업군·관련 종목 탭 */
+.financial-cells dd.up {
+  color: var(--up);
+}
+.financial-cells dd.down {
+  color: var(--down);
+}
+.peers-table td.up {
+  color: var(--up);
+}
+.peers-table td.down {
+  color: var(--down);
+}
+
 /* 종목 정보 서랍의 배당 탭 */
 .dividend-trend {
   margin: 10px 0 0;

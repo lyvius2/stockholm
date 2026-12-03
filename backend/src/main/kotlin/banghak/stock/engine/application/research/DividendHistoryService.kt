@@ -3,6 +3,7 @@ package banghak.stock.engine.application.research
 import banghak.stock.core.domain.error.DomainException
 import banghak.stock.core.domain.market.DividendDecision
 import banghak.stock.core.domain.market.DividendLedger
+import banghak.stock.core.domain.market.KrShareCodes
 import banghak.stock.core.domain.market.Market
 import banghak.stock.core.domain.market.ShareClass
 import banghak.stock.core.domain.market.StockDividends
@@ -112,11 +113,11 @@ class DividendHistoryService(
     private fun shareClassOf(symbol: Symbol): ShareClass =
         if (master.find(symbol)?.isPreferred == true) ShareClass.PREFERRED else ShareClass.COMMON
 
-    // 우선주는 공시를 내는 법인이 보통주와 같고, 종목코드는 보통주 코드의 끝자리만 다름
+    // 우선주는 공시를 내는 법인이 보통주와 같음
     private fun issuerOf(symbol: Symbol, shareClass: ShareClass): Symbol =
         when (shareClass) {
             ShareClass.COMMON -> symbol
-            ShareClass.PREFERRED -> Symbol(Market.KR, symbol.code.dropLast(1) + COMMON_SUFFIX)
+            ShareClass.PREFERRED -> KrShareCodes.commonShareOf(symbol)
         }
 
     // 다섯 해 평균과 첫 해의 12개월 합을 계산하려면 여섯 해 전 1월부터 필요함
@@ -130,6 +131,5 @@ class DividendHistoryService(
         private const val HISTORY_YEARS = 6
         // 공시가 많은 회사도 여섯 해의 거래소 공시가 이천 건을 넘지 않음(삼성전자 12년에 671건, 한 쪽 100건)
         private const val MAX_PAGES = 20
-        private const val COMMON_SUFFIX = "0"
     }
 }

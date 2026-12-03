@@ -96,7 +96,13 @@ describe('StockInfoDrawer', () => {
     expect(rows[2]?.textContent).toContain('정정됨 → 2026-12-02')
     expect(rows[2]?.className).toContain('replaced')
     expect(screen.getByRole('tab', { name: '공시 3' })).toHaveProperty('ariaSelected', 'true')
-    expect(screen.getByRole('tab', { name: '산업군' })).toHaveProperty('disabled', true)
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+      '재무제표',
+      '배당',
+      '산업군',
+      '관련 종목',
+      '공시 3',
+    ])
   })
 
   it('행을 누르면 DART 원문을 읽기 창에 띄움', async () => {

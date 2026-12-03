@@ -1,6 +1,7 @@
 import type { ApiDisclosures } from '@renderer/generated/api-disclosures'
 import type { ApiDividends } from '@renderer/generated/api-dividends'
 import type { ApiFinancials } from '@renderer/generated/api-financials'
+import type { ApiIndustry } from '@renderer/generated/api-industry'
 import type { ApiSymbolNews } from '@renderer/generated/api-symbol-news'
 import type { Client } from '../client/Client'
 import type { StreamSymbol } from '../stream/MarketStream'
@@ -23,6 +24,11 @@ export function knowledgeApi(client: Client) {
       client.request<ApiDividends>(
         'GET',
         `/fundamentals/dividends?${query({ market: symbol.market, code: symbol.code })}`,
+      ),
+    industry: (symbol: StreamSymbol) =>
+      client.request<ApiIndustry>(
+        'GET',
+        `/fundamentals/industry?${query({ market: symbol.market, code: symbol.code })}`,
       ),
     disclosures: (symbol: StreamSymbol, limit?: number) =>
       client.request<ApiDisclosures>(

@@ -2,6 +2,7 @@ package banghak.stock.core.usecase
 
 import banghak.stock.core.domain.market.StockDividends
 import banghak.stock.core.domain.market.StockFinancials
+import banghak.stock.core.domain.market.StockIndustry
 import banghak.stock.core.domain.market.Symbol
 
 /** 종목 정보 서랍의 재무제표. */
@@ -28,4 +29,22 @@ interface BrowseDividendsUseCase {
      * @throws banghak.stock.core.domain.error.DisclosureUnavailableException 받지 못했고 저장된 결정도 없으면 발생함
      */
     fun history(symbol: Symbol): StockDividends?
+}
+
+/** 종목 정보 서랍의 산업군과 관련 종목. */
+interface BrowseIndustryUseCase {
+    /**
+     * 종목의 산업군 안 자리(시가총액 순위, 최근 20거래일 수익률)와 같은 산업군의 시가총액 상위 종목을 돌려줌.
+     * 산업 분류를 모으지 않는 시장의 종목이거나, 업종 코드나 일별 시세를 아직 받지 못했으면 null.
+     */
+    fun industry(symbol: Symbol): StockIndustry?
+}
+
+/** 법인 업종 코드의 수집. */
+interface SyncCorpIndustryUseCase {
+    /**
+     * 업종 코드를 아직 받지 않은 법인을 한 묶음 받아 저장함.
+     * 키가 없거나 받지 못하면 멈추고 다음 실행에서 이어 감.
+     */
+    fun syncMissing()
 }
