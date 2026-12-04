@@ -43,6 +43,19 @@ class KnowledgeLibraryServiceTest {
     }
 
     @Test
+    @DisplayName("색인된 문서의 본문을 바꾸면 다음 색인 실행이 새 본문으로 다시 색인함")
+    fun reindexesAfterTextReplaced() {
+        service.register(news("d1"))
+        service.indexPending()
+
+        service.replaceText(DocumentId("d1"), "원문에서 읽은 새 본문")
+        service.indexPending()
+
+        assertThat(index.indexed.last().text).isEqualTo("원문에서 읽은 새 본문")
+        assertThat(store.pending(10)).isEmpty()
+    }
+
+    @Test
     @DisplayName("대기 문서가 한 묶음(50건)을 넘으면 묶음을 이어 가며 모두 색인함")
     fun indexesInBatches() {
         (1..120).forEach { service.register(news("d${it.toString().padStart(3, '0')}")) }

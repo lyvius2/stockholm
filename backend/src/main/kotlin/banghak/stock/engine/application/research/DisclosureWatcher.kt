@@ -28,7 +28,7 @@ import org.springframework.stereotype.Service
 
 /**
  * 어제·오늘 접수된 전체 회사의 공시를 살펴 처음 보는 것을 분류해 저장함.
- * 상장 종목의 공시는 제목만으로 지식 저장소에 등록해 종목별 최근 공시를 바로 찾을 수 있게 함(원문 수집은 별도).
+ * 상장 종목의 공시는 제목만으로 지식 저장소에 등록해 종목별 최근 공시를 바로 찾을 수 있게 함(원문은 DisclosureBodyCollector가 뒤에 채움).
  * 자정을 넘긴 직후에도 전날 늦게 접수된 공시를 놓치지 않게 어제까지 함께 봄.
  */
 @Service
@@ -141,7 +141,7 @@ class DisclosureWatcher(
             grade = SourceGrade.S,
             source = SOURCE,
             title = "${entry.corpName} ${entry.reportName.replace(WHITESPACE, " ").trim()}",
-            text = "공시 접수일 ${entry.receivedOn}, 제출인 ${entry.filerName}",
+            text = KrDisclosure.summaryLineOf(entry),
             // DART는 접수 날짜만 주므로 발행 시각은 그날의 시작으로 둠
             publishedAt = entry.receivedOn.atStartOfDay(SEOUL).toInstant(),
             firstSeenAt = disclosure.firstSeenAt,

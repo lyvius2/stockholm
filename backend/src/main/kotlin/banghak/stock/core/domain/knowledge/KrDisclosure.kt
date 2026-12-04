@@ -61,7 +61,15 @@ data class KrDisclosureEntry(
     val baseName: String
         get() = normalizedName.replace(LEADING_TAGS, "")
 
+    /**
+     * 사업보고서·반기보고서·분기보고서면 true.
+     * 수백 쪽짜리 문서라 원문을 색인할 때 필요한 절만 고름.
+     */
+    val isPeriodicReport: Boolean
+        get() = PERIODIC_REPORTS.any { baseName.startsWith(it) }
+
     companion object {
+        private val PERIODIC_REPORTS = listOf("사업보고서", "반기보고서", "분기보고서")
         private val RECEIPT_NO = Regex("\\d{14}")
         private val WHITESPACE = Regex("\\s+")
         private val LEADING_TAGS = Regex("^(\\[[^\\]]*])+")
@@ -86,6 +94,13 @@ data class KrDisclosure(
          * 접수번호에서 정해지므로 다시 등록해도 같음.
          */
         fun documentIdOf(receiptNo: String): DocumentId = DocumentId("dart_$receiptNo")
+
+        /**
+         * 지식 문서 본문의 첫 줄.
+         * 원문을 받기 전에는 이 줄이 본문의 전부임.
+         */
+        fun summaryLineOf(entry: KrDisclosureEntry): String =
+            "공시 접수일 ${entry.receivedOn}, 제출인 ${entry.filerName}"
 
         /** DART 공시 뷰어에서 원문을 여는 주소. */
         fun viewerUrlOf(receiptNo: String): String = VIEWER_URL + receiptNo

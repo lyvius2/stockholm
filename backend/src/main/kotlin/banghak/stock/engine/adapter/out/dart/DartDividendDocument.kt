@@ -6,10 +6,6 @@ import banghak.stock.core.domain.market.DividendKind
 import banghak.stock.core.domain.money.Currency
 import banghak.stock.core.port.DividendReceipt
 import java.math.BigDecimal
-import java.nio.ByteBuffer
-import java.nio.charset.CharacterCodingException
-import java.nio.charset.Charset
-import java.nio.charset.CodingErrorAction
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 
@@ -21,7 +17,7 @@ import java.time.format.DateTimeParseException
  */
 internal object DartDividendDocument {
     fun decisionOf(receipt: DividendReceipt, document: ByteArray): DividendDecision {
-        val rows = rowsOf(textOf(document))
+        val rows = rowsOf(DartDocumentText.decode(document))
         val amountRow = rows.indexOfLast { it.isAmountOf(COMMON_SHARE) }
         return DividendDecision(
             receiptNo = receipt.receiptNo,
@@ -45,17 +41,6 @@ internal object DartDividendDocument {
             null,
             null,
         )
-
-    private fun textOf(document: ByteArray): String =
-        try {
-            Charsets.UTF_8.newDecoder()
-                .onMalformedInput(CodingErrorAction.REPORT)
-                .onUnmappableCharacter(CodingErrorAction.REPORT)
-                .decode(ByteBuffer.wrap(document))
-                .toString()
-        } catch (e: CharacterCodingException) {
-            String(document, LEGACY_CHARSET)
-        }
 
     private fun rowsOf(html: String): List<List<String>> =
         ROW.findAll(html)
@@ -103,7 +88,6 @@ internal object DartDividendDocument {
         return DividendAmount(BigDecimal(digits), Currency.KRW)
     }
 
-    private val LEGACY_CHARSET: Charset = Charset.forName("EUC-KR")
     private val ROW_OPTIONS = setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)
     private val ROW = Regex("<tr[^>]*>(.*?)</tr>", ROW_OPTIONS)
     private val CELL = Regex("<t[dh][^>]*>(.*?)</t[dh]>", ROW_OPTIONS)

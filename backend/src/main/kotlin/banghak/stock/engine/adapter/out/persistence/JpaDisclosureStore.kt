@@ -1,14 +1,18 @@
 package banghak.stock.engine.adapter.out.persistence
 
+import banghak.stock.core.domain.knowledge.BodyStatus
+import banghak.stock.core.domain.knowledge.DisclosureBodyRule
 import banghak.stock.core.domain.knowledge.DisclosureCategory
 import banghak.stock.core.domain.knowledge.KrDisclosure
 import banghak.stock.core.domain.knowledge.KrDisclosureEntry
 import banghak.stock.core.domain.market.Market
 import banghak.stock.core.domain.market.Symbol
+import banghak.stock.core.port.BodyBacklogQuery
 import banghak.stock.core.port.DisclosureStorePort
 import banghak.stock.engine.adapter.out.persistence.entity.KrDisclosureEntity
 import banghak.stock.engine.adapter.out.persistence.repository.KrDisclosureRepository
 import banghak.stock.shared.config.RuntimeProfiles
+import java.time.Instant
 import java.time.LocalDate
 import org.springframework.context.annotation.Profile
 import org.springframework.data.domain.Limit
@@ -50,6 +54,22 @@ class JpaDisclosureStore(private val disclosures: KrDisclosureRepository) : Disc
     @Transactional
     override fun recategorize(receiptNos: Collection<String>, category: DisclosureCategory) {
         receiptNos.chunked(IN_CHUNK).forEach { disclosures.recategorize(it, category.name) }
+    }
+
+    @Transactional(readOnly = true)
+    override fun awaitingBody(query: BodyBacklogQuery): List<KrDisclosure> =
+        disclosures
+            .findAwaitingBody(
+                query.categories.map { it.name },
+                DisclosureBodyRule.MAX_ATTEMPTS,
+                query.retryBefore,
+                Limit.of(query.limit),
+            )
+            .map(::toDomain)
+
+    @Transactional
+    override fun recordBody(receiptNo: String, status: BodyStatus, at: Instant) {
+        disclosures.recordBody(receiptNo, status.name, at)
     }
 
     private fun toEntity(disclosure: KrDisclosure) =

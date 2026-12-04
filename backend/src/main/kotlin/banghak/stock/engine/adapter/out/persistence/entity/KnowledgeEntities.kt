@@ -66,6 +66,9 @@ class KrDisclosureEntity(
     @Column(name = "supersedes_rcept_no") val supersedes: String?,
     @Column(name = "first_seen_at", nullable = false) val firstSeenAt: Instant,
     @Column(name = "document_id") val documentId: String?,
+    @Column(name = "body_status") val bodyStatus: String? = null,
+    @Column(name = "body_attempts", nullable = false) val bodyAttempts: Int = 0,
+    @Column(name = "body_tried_at") val bodyTriedAt: Instant? = null,
 )
 
 @Entity

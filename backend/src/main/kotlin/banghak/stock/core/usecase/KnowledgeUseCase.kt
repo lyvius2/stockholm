@@ -3,6 +3,7 @@ package banghak.stock.core.usecase
 import banghak.stock.core.domain.identity.UserId
 import banghak.stock.core.domain.knowledge.DisclosureItem
 import banghak.stock.core.domain.knowledge.DocType
+import banghak.stock.core.domain.knowledge.DocumentId
 import banghak.stock.core.domain.knowledge.KnowledgeDocument
 import banghak.stock.core.domain.knowledge.KnowledgeHit
 import banghak.stock.core.domain.knowledge.KnowledgeQuery
@@ -71,6 +72,24 @@ interface BrowseKnowledgeUseCase {
 
     /** 공용·가족 자료와 [reader] 본인의 개인 자료에서 질의와 맞는 것을 찾음. */
     fun find(reader: UserId, text: String, docTypes: Set<DocType>, limit: Int): List<KnowledgeHit>
+}
+
+/** 이미 등록한 지식 문서의 본문 보강. */
+interface ReviseKnowledgeUseCase {
+    /**
+     * 공용 문서의 본문을 바꾸고 다시 색인하게 함.
+     * 처음 수집한 시각과 종목 연결은 그대로 두며, 개인·가족 문서는 바꾸지 않음.
+     */
+    fun replaceText(id: DocumentId, text: String)
+}
+
+/** 공시 원문 수집. */
+interface CollectDisclosureBodiesUseCase {
+    /**
+     * 원문을 받을 차례인 공시를 한 묶음 받아 지식 문서의 본문을 채움.
+     * 키가 없거나 출처가 응답하지 않으면 남은 것은 다음 실행으로 미룸.
+     */
+    fun collect()
 }
 
 /** 국내 법인 고유번호 대응의 갱신. */

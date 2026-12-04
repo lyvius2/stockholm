@@ -1,7 +1,9 @@
 package banghak.stock.support.fakes
 
 import banghak.stock.core.domain.identity.UserId
+import banghak.stock.core.domain.knowledge.BodyStatus
 import banghak.stock.core.domain.knowledge.Corpus
+import banghak.stock.core.domain.knowledge.DisclosureBodyRule
 import banghak.stock.core.domain.knowledge.DisclosureCategory
 import banghak.stock.core.domain.knowledge.DocType
 import banghak.stock.core.domain.knowledge.DocumentId
@@ -12,6 +14,7 @@ import banghak.stock.core.domain.knowledge.SymbolLink
 import banghak.stock.core.domain.knowledge.SymbolLinkBasis
 import banghak.stock.core.domain.market.Market
 import banghak.stock.core.domain.market.Symbol
+import banghak.stock.core.port.BodyBacklogQuery
 import banghak.stock.core.port.DisclosureStorePort
 import banghak.stock.core.port.KnowledgeDocumentStorePort
 import java.time.Instant
@@ -64,6 +67,12 @@ class MemoryKnowledgeDocumentStore : KnowledgeDocumentStorePort {
     }
 
     override fun find(id: DocumentId): KnowledgeDocument? = documents[id]
+
+    override fun replaceText(id: DocumentId, text: String) {
+        val old = documents[id]?.takeIf { it.corpus == Corpus.Public } ?: return
+        documents[id] = old.copy(text = text)
+        indexedAt.remove(id)
+    }
 
     override fun pending(limit: Int): List<KnowledgeDocument> =
         documents.values.filter { it.id !in indexedAt }.sortedBy { it.id.value }.take(limit)
@@ -119,4 +128,27 @@ class MemoryDisclosureStore : DisclosureStorePort {
             saved.computeIfPresent(it) { _, old -> old.copy(category = category) }
         }
     }
+
+    /**
+     * 원문을 받아 본 기록.
+     * 접수번호마다 시도한 순서대로 쌓임.
+     */
+    val bodyRecords = mutableMapOf<String, MutableList<Pair<BodyStatus, Instant>>>()
+
+    override fun awaitingBody(query: BodyBacklogQuery): List<KrDisclosure> =
+        saved.values
+            .filter { it.entry.symbol != null && it.category in query.categories }
+            .filter { isAwaiting(bodyRecords[it.entry.receiptNo].orEmpty(), query.retryBefore) }
+            .reversed()
+            .take(query.limit)
+
+    override fun recordBody(receiptNo: String, status: BodyStatus, at: Instant) {
+        bodyRecords.getOrPut(receiptNo) { mutableListOf() } += status to at
+    }
+
+    private fun isAwaiting(records: List<Pair<BodyStatus, Instant>>, retryBefore: Instant) =
+        records.isEmpty() ||
+            (records.last().first == BodyStatus.FAILED &&
+                records.size < DisclosureBodyRule.MAX_ATTEMPTS &&
+                records.last().second < retryBefore)
 }

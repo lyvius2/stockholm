@@ -47,6 +47,13 @@ interface KnowledgeDocumentStorePort {
 
     fun find(id: DocumentId): KnowledgeDocument?
 
+    /**
+     * 이미 있는 공용 문서의 본문을 바꾸고 다시 색인 대기로 표시함.
+     * 제목만 먼저 등록한 공시에 원문을 채울 때 사용함.
+     * 없는 문서와 개인·가족 문서는 바꾸지 않음.
+     */
+    fun replaceText(id: DocumentId, text: String)
+
     /** 아직 색인하지 않은 문서를 오래된 것부터 돌려줌. */
     fun pending(limit: Int): List<KnowledgeDocument>
 

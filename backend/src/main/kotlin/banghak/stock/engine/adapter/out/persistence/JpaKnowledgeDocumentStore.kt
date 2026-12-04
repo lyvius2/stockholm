@@ -49,6 +49,13 @@ class JpaKnowledgeDocumentStore(
     override fun find(id: DocumentId): KnowledgeDocument? =
         documents.findById(id.value).orElse(null)?.let { toDomain(listOf(it)).single() }
 
+    @Transactional
+    override fun replaceText(id: DocumentId, text: String) {
+        val document = documents.findById(id.value).orElse(null) ?: return
+        val replaced = documents.replaceText(id.value, text, hashOf(document.title, text))
+        if (replaced > 0) statuses.requeue(id.value)
+    }
+
     @Transactional(readOnly = true)
     override fun pending(limit: Int): List<KnowledgeDocument> {
         val ids = statuses.findPending(Limit.of(limit))
@@ -120,7 +127,7 @@ class JpaKnowledgeDocumentStore(
             publishedAt = document.publishedAt,
             firstSeenAt = document.firstSeenAt,
             backfilled = document.isBackfilled,
-            contentHash = hashOf(document),
+            contentHash = hashOf(document.title, document.text),
             supersedesId = document.supersedes?.value,
             rawText = document.text,
             createdAt = clock.instant(),
@@ -132,10 +139,7 @@ class JpaKnowledgeDocumentStore(
             link.basis.name,
         )
 
-    private fun hashOf(document: KnowledgeDocument): String =
+    private fun hashOf(title: String, text: String): String =
         HexFormat.of()
-            .formatHex(
-                MessageDigest.getInstance("SHA-256")
-                    .digest("${document.title}\n${document.text}".toByteArray())
-            )
+            .formatHex(MessageDigest.getInstance("SHA-256").digest("$title\n$text".toByteArray()))
 }

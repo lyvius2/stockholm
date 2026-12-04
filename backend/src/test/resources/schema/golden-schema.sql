@@ -36,6 +36,8 @@ CREATE INDEX idx_knowledge_document_source ON knowledge_document (source);
 CREATE INDEX idx_knowledge_document_type ON knowledge_document (doc_type, first_seen_at);
 -- index idx_knowledge_symbol_stock
 CREATE INDEX idx_knowledge_symbol_stock ON knowledge_symbol (market, code);
+-- index idx_kr_disclosure_body
+CREATE INDEX idx_kr_disclosure_body ON kr_disclosure (body_status, rcept_no);
 -- index idx_kr_disclosure_category
 CREATE INDEX idx_kr_disclosure_category ON kr_disclosure (category, first_seen_at);
 -- index idx_kr_disclosure_corp
@@ -135,7 +137,7 @@ CREATE TABLE knowledge_document ( document_id TEXT NOT NULL PRIMARY KEY, scope T
 -- table knowledge_symbol
 CREATE TABLE knowledge_symbol ( document_id TEXT NOT NULL REFERENCES knowledge_document (document_id) ON DELETE CASCADE, market TEXT NOT NULL, code TEXT NOT NULL, basis TEXT NOT NULL, PRIMARY KEY (document_id, market, code) );
 -- table kr_disclosure
-CREATE TABLE kr_disclosure ( rcept_no TEXT NOT NULL PRIMARY KEY, corp_code TEXT NOT NULL, corp_name TEXT NOT NULL, stock_code TEXT, report_nm TEXT NOT NULL, flr_nm TEXT NOT NULL, rcept_dt TEXT NOT NULL, rm TEXT NOT NULL DEFAULT '', category TEXT NOT NULL, supersedes_rcept_no TEXT, first_seen_at TEXT NOT NULL, document_id TEXT, action_json TEXT );
+CREATE TABLE kr_disclosure ( rcept_no TEXT NOT NULL PRIMARY KEY, corp_code TEXT NOT NULL, corp_name TEXT NOT NULL, stock_code TEXT, report_nm TEXT NOT NULL, flr_nm TEXT NOT NULL, rcept_dt TEXT NOT NULL, rm TEXT NOT NULL DEFAULT '', category TEXT NOT NULL, supersedes_rcept_no TEXT, first_seen_at TEXT NOT NULL, document_id TEXT, action_json TEXT , body_status TEXT, body_attempts INTEGER NOT NULL DEFAULT 0, body_tried_at TEXT);
 -- table kr_dividend_decision
 CREATE TABLE kr_dividend_decision ( rcept_no TEXT NOT NULL PRIMARY KEY, corp_code TEXT NOT NULL, rcept_dt TEXT NOT NULL, kind TEXT NOT NULL, record_date TEXT, payment_date TEXT, common_per_share TEXT, preferred_per_share TEXT, currency TEXT NOT NULL, first_seen_at TEXT NOT NULL );
 -- table krx_daily_price

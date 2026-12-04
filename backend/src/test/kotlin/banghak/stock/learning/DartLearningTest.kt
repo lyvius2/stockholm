@@ -4,6 +4,7 @@ import banghak.stock.core.domain.account.SecretKey
 import banghak.stock.core.domain.account.SecretValue
 import banghak.stock.core.domain.guardrail.DisclosureClassifier
 import banghak.stock.core.domain.knowledge.DisclosureCategory
+import banghak.stock.core.domain.knowledge.KrDisclosureEntry
 import banghak.stock.core.port.DividendReceiptQuery
 import banghak.stock.engine.adapter.out.dart.DartCorpCodeAdapter
 import banghak.stock.engine.adapter.out.dart.DartCorpCodeClient
@@ -11,6 +12,8 @@ import banghak.stock.engine.adapter.out.dart.DartDisclosureAdapter
 import banghak.stock.engine.adapter.out.dart.DartDisclosureClient
 import banghak.stock.engine.adapter.out.dart.DartDividendAdapter
 import banghak.stock.engine.adapter.out.dart.DartDividendClient
+import banghak.stock.engine.adapter.out.dart.DartDocumentAdapter
+import banghak.stock.engine.adapter.out.dart.DartDocumentClient
 import banghak.stock.engine.adapter.out.keychain.SecretReader
 import banghak.stock.shared.config.HttpProperties
 import banghak.stock.shared.config.OkHttpConfig
@@ -479,6 +482,111 @@ class DartLearningTest : LearningTestSupport() {
             }
             assertThat(decisions).isNotEmpty()
             assertThat(decisions).allMatch { it.recordDate != null && it.commonPerShare != null }
+        }
+    }
+
+    @Test
+    @Order(24)
+    @DisplayName("제품의 원문 어댑터가 유형별 실제 공시를 글로 풀어, 절 제목·글자 수와 앞부분을 기록하고 build 폴더에 남김")
+    fun productionAdapterReadsDocumentBodies() {
+        val retrofit =
+            RetrofitFactory(OkHttpConfig().okHttpClient(HttpProperties()))
+                .create("https://opendart.fss.or.kr/".toHttpUrl())
+        val adapter =
+            DartDocumentAdapter(
+                retrofit.create(DartDocumentClient::class.java),
+                object : SecretReader {
+                    override fun read(key: SecretKey) = SecretValue.of(apiKey)
+                },
+            )
+        val folder = Path.of("build/learning/dart/bodies")
+        Files.createDirectories(folder)
+        val samples =
+            listOf(
+                "20261204000597" to "주요사항보고서(유상증자결정)",
+                "20261201000346" to "주요사항보고서(회사합병결정)",
+                "20261204900605" to "소송등의제기ㆍ신청(일정금액이상의청구)",
+                "20261204800873" to "풍문또는보도에대한해명(미확정)",
+                "20261202800363" to "연결재무제표기준영업(잠정)실적(공정공시)",
+                "20261204000462" to "분기보고서 (2026.09)",
+            )
+        samples.forEach { (receiptNo, reportName) ->
+            val entry =
+                KrDisclosureEntry(
+                    receiptNo,
+                    "00000000",
+                    "표본",
+                    null,
+                    reportName,
+                    "표본",
+                    LocalDate.now(SEOUL),
+                    "",
+                )
+            val whole = adapter.body(entry)
+            val focused = whole?.focusedOn(entry)
+            val text = focused?.plainText().orEmpty()
+            Files.writeString(folder.resolve("$receiptNo.txt"), text)
+            finding(
+                "제품 원문 어댑터[$reportName]: 절 ${whole?.sections?.size} → ${focused?.sections?.size}, 글자 ${text.length}"
+            )
+            finding("  절 제목: ${focused?.sections?.map { it.title }?.take(8)}")
+            finding("  앞부분: ${text.take(240).replace("\n", " ⏎ ")}")
+            assertThat(text).isNotBlank()
+        }
+    }
+
+    @Test
+    @Order(12)
+    @DisplayName("유형별 공시 원문: zip 안 파일 수·크기·인코딩·꼬리표 종류·글자 수를 기록하고 표본을 build 폴더에 남김")
+    fun documentShapesByKind() {
+        val samples =
+            listOf(
+                "20261204000597" to "주요사항보고서(유상증자결정)",
+                "20261201000346" to "주요사항보고서(회사합병결정)",
+                "20261204800564" to "기재정정 주요사항보고서(자회사)",
+                "20261204900605" to "소송등의제기",
+                "20261204900753" to "타인에대한채무보증결정",
+                "20261204900421" to "주식소각결정",
+                "20261204800873" to "풍문또는보도에대한해명",
+                "20261202800363" to "영업(잠정)실적(공정공시)",
+                "20261204900872" to "기재정정 감사보고서제출",
+                "20261204000462" to "분기보고서",
+            )
+        val folder = Path.of("build/learning/dart/documents")
+        Files.createDirectories(folder)
+        samples.forEach { (receiptNo, kind) ->
+            val entries = runCatching {
+                zip("document.xml", "rcept_no" to receiptNo)
+            }
+                .getOrElse {
+                    finding("원문 $kind($receiptNo): 받지 못함 ${it.message?.take(120)}")
+                    return@forEach
+                }
+            entries.forEach { (name, bytes) ->
+                Files.write(folder.resolve(name.replace('/', '_')), bytes)
+                val decoder =
+                    Charsets.UTF_8.newDecoder()
+                        .onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
+                val (charset, text) =
+                    runCatching {
+                        "UTF-8" to decoder.decode(java.nio.ByteBuffer.wrap(bytes)).toString()
+                    }
+                        .getOrElse { "EUC-KR" to String(bytes, charset("EUC-KR")) }
+                val tags =
+                    Regex("<([A-Za-z][A-Za-z0-9-]*)")
+                        .findAll(text)
+                        .groupingBy { it.groupValues[1].uppercase() }
+                        .eachCount()
+                        .entries
+                        .sortedByDescending { it.value }
+                        .take(14)
+                        .joinToString(" ") { "${it.key}:${it.value}" }
+                val plain = text.replace(Regex("<[^>]+>"), " ").replace(Regex("\\s+"), " ")
+                finding(
+                    "원문 $kind($receiptNo) $name: ${bytes.size}바이트, $charset, 글자 ${plain.length}, 꼬리표 $tags"
+                )
+                finding("  머리: ${text.take(300).replace(Regex("\\s+"), " ")}")
+            }
         }
     }
 

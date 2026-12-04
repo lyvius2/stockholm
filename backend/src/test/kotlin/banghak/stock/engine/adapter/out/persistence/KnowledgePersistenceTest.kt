@@ -1,6 +1,8 @@
 package banghak.stock.engine.adapter.out.persistence
 
+import banghak.stock.core.domain.knowledge.BodyStatus
 import banghak.stock.core.domain.knowledge.Corpus
+import banghak.stock.core.domain.knowledge.DisclosureBodyRule
 import banghak.stock.core.domain.knowledge.DisclosureCategory
 import banghak.stock.core.domain.knowledge.DocumentId
 import banghak.stock.core.domain.knowledge.KrCorp
@@ -9,6 +11,7 @@ import banghak.stock.core.domain.knowledge.KrDisclosureEntry
 import banghak.stock.core.domain.knowledge.UsCompany
 import banghak.stock.core.domain.market.Market
 import banghak.stock.core.domain.market.Symbol
+import banghak.stock.core.port.BodyBacklogQuery
 import banghak.stock.core.port.CorpDirectoryStorePort
 import banghak.stock.core.port.DisclosureStorePort
 import banghak.stock.core.port.KnowledgeDocumentStorePort
@@ -101,6 +104,68 @@ class KnowledgePersistenceTest : EngineDatabaseTest() {
                 )
             }
             .isInstanceOf(org.springframework.dao.DataAccessException::class.java)
+    }
+
+    @Test
+    @DisplayName("공용 문서의 본문을 바꾸면 처음 수집한 시각·종목 연결은 그대로 두고 다시 색인 대기가 되며, 개인 문서와 없는 문서는 건드리지 않음")
+    fun replaceTextRequeues() {
+        val original = news("d1")
+        val mine = news("mine", corpus = Corpus.Personal(walter))
+        store.save(original)
+        store.save(mine)
+        store.markIndexed(listOf(DocumentId("d1"), DocumentId("mine")), seenAt)
+
+        store.replaceText(DocumentId("d1"), "새 본문")
+        store.replaceText(DocumentId("mine"), "남이 바꾼 본문")
+        store.replaceText(DocumentId("none"), "없는 문서")
+
+        assertThat(store.find(DocumentId("d1"))).isEqualTo(original.copy(text = "새 본문"))
+        assertThat(store.find(DocumentId("mine"))).isEqualTo(mine)
+        assertThat(store.pending(10).map { it.id.value }).containsExactly("d1")
+        assertThat(count("knowledge_document")).isEqualTo(2)
+    }
+
+    @Test
+    @DisplayName("원문을 받을 공시는 상장 종목의 해당 분류 중 받아 보지 않은 것과 다시 받을 때가 된 실패분이며, 최근 접수순임")
+    fun bodyBacklog() {
+        write.update("delete from kr_disclosure")
+        val base =
+            KrDisclosure(
+                KrDisclosureEntry(
+                    "20261201000001",
+                    "00126380",
+                    "삼성전자",
+                    Symbol(Market.KR, "005930"),
+                    "주식소각결정",
+                    "삼성전자",
+                    LocalDate.of(2026, 12, 1),
+                    "",
+                ),
+                DisclosureCategory.GOOD,
+                seenAt,
+            )
+        fun numbered(n: Int) = base.copy(entry = base.entry.copy(receiptNo = "2026120100000$n"))
+        (1..5).forEach { disclosures.save(numbered(it)) }
+        disclosures.save(numbered(6).copy(category = DisclosureCategory.NOTICE))
+        disclosures.save(numbered(7).let { it.copy(entry = it.entry.copy(symbol = null)) })
+        val query = BodyBacklogQuery(setOf(DisclosureCategory.GOOD), seenAt, 10)
+
+        disclosures.recordBody("20261201000005", BodyStatus.DONE, seenAt)
+        disclosures.recordBody("20261201000004", BodyStatus.MISSING, seenAt)
+        // 정확히 다시 받을 시각에 실패한 것은 아직 고르지 않고, 그보다 1초 앞서 실패한 것은 고름
+        disclosures.recordBody("20261201000003", BodyStatus.FAILED, seenAt)
+        disclosures.recordBody("20261201000002", BodyStatus.FAILED, seenAt.minusSeconds(1))
+
+        assertThat(disclosures.awaitingBody(query).map { it.entry.receiptNo })
+            .containsExactly("20261201000002", "20261201000001")
+        assertThat(disclosures.awaitingBody(query.copy(limit = 1)).map { it.entry.receiptNo })
+            .containsExactly("20261201000002")
+
+        repeat(DisclosureBodyRule.MAX_ATTEMPTS - 1) {
+            disclosures.recordBody("20261201000002", BodyStatus.FAILED, seenAt.minusSeconds(1))
+        }
+        assertThat(disclosures.awaitingBody(query).map { it.entry.receiptNo })
+            .containsExactly("20261201000001")
     }
 
     @Test

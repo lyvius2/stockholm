@@ -3,6 +3,7 @@ package banghak.stock.engine.application.research
 import banghak.stock.core.domain.error.KnowledgeIndexFailureException
 import banghak.stock.core.domain.identity.UserId
 import banghak.stock.core.domain.knowledge.DocType
+import banghak.stock.core.domain.knowledge.DocumentId
 import banghak.stock.core.domain.knowledge.KnowledgeDocument
 import banghak.stock.core.domain.knowledge.KnowledgeHit
 import banghak.stock.core.domain.knowledge.KnowledgeQuery
@@ -13,6 +14,7 @@ import banghak.stock.core.port.KnowledgePort
 import banghak.stock.core.usecase.BrowseKnowledgeUseCase
 import banghak.stock.core.usecase.MaintainKnowledgeIndexUseCase
 import banghak.stock.core.usecase.RegisterKnowledgeUseCase
+import banghak.stock.core.usecase.ReviseKnowledgeUseCase
 import banghak.stock.core.usecase.SearchKnowledgeUseCase
 import banghak.stock.shared.config.RuntimeProfiles
 import java.time.Clock
@@ -35,6 +37,7 @@ class KnowledgeLibraryService(
     SearchKnowledgeUseCase,
     BrowseKnowledgeUseCase,
     RegisterKnowledgeUseCase,
+    ReviseKnowledgeUseCase,
     MaintainKnowledgeIndexUseCase {
     // 색인 실행이 겹치면 같은 문서를 두 번 색인하고, 출처 삭제와 겹치면 지운 문서가 되살아나므로 한 번에 하나만 실행함
     private val indexing = ReentrantLock()
@@ -76,6 +79,16 @@ class KnowledgeLibraryService(
         )
 
     override fun register(document: KnowledgeDocument) = store.save(document)
+
+    override fun replaceText(id: DocumentId, text: String) {
+        // 색인 실행이 옛 본문을 읽은 뒤 색인했다고 적으면 새 본문이 색인되지 않으므로, 색인 실행과 같은 잠금 안에서 바꿈
+        indexing.lock()
+        try {
+            store.replaceText(id, text)
+        } finally {
+            indexing.unlock()
+        }
+    }
 
     override fun purgeSource(source: String) {
         // 색인 실행이 방금 읽어 둔 묶음을 삭제 뒤에 다시 색인하지 못하게, 색인 실행과 같은 잠금 안에서 지움
