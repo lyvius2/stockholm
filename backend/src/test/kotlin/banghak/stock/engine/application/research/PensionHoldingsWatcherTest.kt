@@ -13,6 +13,7 @@ import banghak.stock.core.port.PensionHoldingsChange
 import banghak.stock.core.port.PensionHoldingsPort
 import banghak.stock.core.port.PensionHoldingsStorePort
 import banghak.stock.support.MutableClock
+import banghak.stock.support.fakes.RecordingAnnouncer
 import java.math.BigDecimal
 import java.time.Duration
 import java.time.Instant
@@ -27,7 +28,8 @@ class PensionHoldingsWatcherTest {
     private val september = dataset("q3", LocalDate.of(2026, 9, 30), LocalDate.of(2026, 11, 12))
     private val source = ScriptedPension()
     private val store = MemoryPensionStore()
-    private val watcher = PensionHoldingsWatcher(listOf(source), store, clock)
+    private val announcer = RecordingAnnouncer()
+    private val watcher = PensionHoldingsWatcher(listOf(source), store, announcer, clock)
 
     @Test
     @DisplayName("처음에는 지난 자료를 기준일 순으로 모두 저장하되 변화로 기록하지 않음")
@@ -41,7 +43,7 @@ class PensionHoldingsWatcherTest {
     }
 
     @Test
-    @DisplayName("그 뒤에 나온 새 보고서는 앞선 자료와의 차이를 붙여 변화로 기록하고, 정정 보고서는 정정으로 기록함")
+    @DisplayName("그 뒤에 나온 새 보고서는 앞선 자료와의 차이를 붙여 변화로 기록하고 알리며, 정정 보고서는 정정으로 기록하고 알림")
     fun newFilingAndAmendment() {
         source.datasets = listOf(june)
         watcher.checkIfStale()
@@ -61,6 +63,8 @@ class PensionHoldingsWatcherTest {
             listOf(june, september, september.copy(datasetId = "q3a", isAmendment = true))
         watcher.checkIfStale()
         assertThat(store.changes.last().kind).isEqualTo(PensionChangeKind.AMENDED)
+        // 처음 적재한 지난 자료는 알리지 않고, 그 뒤의 새 보고서와 정정 보고서만 알림
+        assertThat(announcer.pensionDatasets.map { it.datasetId }).containsExactly("q3", "q3a")
     }
 
     @Test

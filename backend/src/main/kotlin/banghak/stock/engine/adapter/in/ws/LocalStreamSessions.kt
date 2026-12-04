@@ -1,7 +1,9 @@
 package banghak.stock.engine.adapter.`in`.ws
 
+import banghak.stock.core.domain.notification.NotificationDelivery
 import banghak.stock.core.domain.trading.StreamMessage
 import banghak.stock.core.domain.trading.StreamViewerId
+import banghak.stock.core.port.NotificationPushPort
 import banghak.stock.core.port.StreamPushPort
 import banghak.stock.shared.config.RuntimeProfiles
 import java.io.IOException
@@ -25,7 +27,7 @@ import tools.jackson.databind.json.JsonMapper
  */
 @Component
 @Profile(RuntimeProfiles.ENGINE)
-class LocalStreamSessions(private val mapper: JsonMapper) : StreamPushPort {
+class LocalStreamSessions(private val mapper: JsonMapper) : StreamPushPort, NotificationPushPort {
     private class Outbox(val session: WebSocketSession) {
         val sender: ExecutorService =
             Executors.newSingleThreadExecutor(Thread.ofVirtual().name("ws-send-", 0).factory())
@@ -44,7 +46,19 @@ class LocalStreamSessions(private val mapper: JsonMapper) : StreamPushPort {
 
     override fun push(viewer: StreamViewerId, messages: List<StreamMessage>) {
         val outbox = outboxes[viewer.value] ?: return
-        val text = mapper.writeValueAsString(messages.map(StreamServerMessage::of))
+        send(outbox, mapper.writeValueAsString(messages.map(StreamServerMessage::of)))
+    }
+
+    // 연결을 맺을 때 세션에 적어 둔 사용자와 알림의 주인이 같은 연결에만 보냄
+    override fun push(delivery: NotificationDelivery) {
+        val owner = delivery.notification.draft.userId.value
+        val text = mapper.writeValueAsString(listOf(StreamServerMessage.of(delivery)))
+        outboxes.values
+            .filter { it.session.attributes[LocalStreamHandshake.USER_ID] == owner }
+            .forEach { send(it, text) }
+    }
+
+    private fun send(outbox: Outbox, text: String) {
         if (outbox.pending.incrementAndGet() > MAX_PENDING) {
             outbox.pending.decrementAndGet()
             dropSlow(outbox)

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockholm.banghak/protocol/common/_notification.schema.json",
+  "title": "NotificationValues",
+  "description": "알림 센터의 알림 한 건. REST(/notifications)와 로컬 WebSocket 이 함께 씀.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {},
+  "$defs": {
+    "notification": {
+      "title": "ApiNotification",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "title", "body", "link", "createdAt", "isRead"],
+      "properties": {
+        "id": { "type": "string" },
+        "kind": {
+          "type": "string",
+          "enum": ["FILL", "GUARDRAIL", "APPROVAL", "KILL_SWITCH", "DEBATE_DONE", "DATA_UPDATE", "DISCLOSURE", "REPORT", "KEY_ISSUE", "LLM_BUDGET"]
+        },
+        "title": { "type": "string" },
+        "body": { "oneOf": [{ "type": "null" }, { "type": "string" }] },
+        "link": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "title": "ApiNotificationLink",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["target", "symbol"],
+              "description": "알림을 눌렀을 때 여는 곳. STOCK_DISCLOSURES·STOCK_ORDERS 는 symbol 이 있음",
+              "properties": {
+                "target": { "type": "string", "enum": ["STOCK_DISCLOSURES", "PENSION_HOLDINGS", "STOCK_ORDERS"] },
+                "symbol": { "oneOf": [{ "type": "null" }, { "$ref": "_values.schema.json#/$defs/symbol" }] }
+              }
+            }
+          ]
+        },
+        "createdAt": { "$ref": "_values.schema.json#/$defs/instant" },
+        "isRead": { "type": "boolean" }
+      }
+    }
+  }
+}

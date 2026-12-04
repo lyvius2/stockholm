@@ -103,10 +103,12 @@ class DartDocumentAdapterTest {
     }
 
     @Test
-    @DisplayName("원문 파일이 없다는 상태(014)면 본문 없음으로 돌려주고, 다른 상태나 HTTP 오류면 받지 못했다고 알림")
+    @DisplayName("원문 파일이 없거나(014) 조회된 자료가 없다는(013) 상태면 본문 없음으로 돌려주고, 다른 상태나 HTTP 오류면 받지 못했다고 알림")
     fun missingFileAndFailures() {
-        stubDocument(status("014").toByteArray())
-        assertThat(adapter.body(entry("주식소각결정"))).isNull()
+        listOf("014", "013").forEach {
+            stubDocument(status(it).toByteArray())
+            assertThat(adapter.body(entry("주식소각결정"))).isNull()
+        }
 
         stubDocument(status("020").toByteArray())
         assertThatThrownBy { adapter.body(entry("주식소각결정")) }

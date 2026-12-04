@@ -16,6 +16,7 @@ import banghak.stock.core.domain.market.Symbol
 import banghak.stock.core.port.DisclosurePage
 import banghak.stock.core.port.DisclosurePort
 import banghak.stock.core.port.DisclosureStorePort
+import banghak.stock.core.usecase.AnnounceUseCase
 import banghak.stock.core.usecase.RegisterKnowledgeUseCase
 import banghak.stock.core.usecase.WatchDisclosuresUseCase
 import banghak.stock.shared.config.RuntimeProfiles
@@ -37,6 +38,7 @@ class DisclosureWatcher(
     private val source: DisclosurePort,
     private val store: DisclosureStorePort,
     private val library: RegisterKnowledgeUseCase,
+    private val announcer: AnnounceUseCase,
     private val clock: Clock,
 ) : WatchDisclosuresUseCase {
     @Volatile private var lastSeen: Seen? = null
@@ -113,6 +115,7 @@ class DisclosureWatcher(
         // 문서 등록을 먼저 하면 중간에 멈춰도 다음 감시에서 둘 다 다시 기록됨(문서 식별자가 접수번호에서 정해져 겹치지 않음)
         entry.symbol?.let { library.register(documentOf(disclosure, it)) }
         store.save(disclosure)
+        announcer.disclosed(disclosure)
     }
 
     /**

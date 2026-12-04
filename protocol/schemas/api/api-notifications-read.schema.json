@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockholm.banghak/protocol/api/api-notifications-read.schema.json",
+  "title": "ApiNotificationsRead",
+  "description": "POST /notifications/read 요청. ids 의 알림을 읽음으로 표시하고, ids 가 비어 있으면 본인의 알림을 모두 읽음으로 표시함.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ids"],
+  "properties": {
+    "ids": { "type": "array", "items": { "type": "string" } }
+  }
+}

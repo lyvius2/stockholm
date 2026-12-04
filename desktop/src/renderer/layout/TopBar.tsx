@@ -6,6 +6,7 @@ import { useDrawersStore } from '@renderer/data/store/drawers'
 import { usePanelsStore } from '@renderer/data/store/panels'
 import { useStockStore } from '@renderer/data/store/stock'
 import { BrokerAccessBanner } from '@renderer/features/brokerAccess/BrokerAccessBanner'
+import { NotificationBell } from '@renderer/features/notifications/NotificationBell'
 import { MarketSessionChips } from '@renderer/features/session/MarketSessionChips'
 import { IndexTicker } from '@renderer/features/ticker/IndexTicker'
 import { RESTRICTED_BANNER_TEXT, isRestricted } from '@renderer/features/restricted/restrictedMode'
@@ -113,6 +114,7 @@ export function TopBar({ user, onLogout, onSearch }: TopBarProps) {
         <span className="spacer" />
         <MarketSessionChips isActive={user !== null} />
         <span className="chip">자동화 꺼짐</span>
+        {user !== null && <NotificationBell />}
         {user !== null && (
           <div className="user-menu">
             <button

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockholm.banghak/protocol/api/api-notifications.schema.json",
+  "title": "ApiNotifications",
+  "description": "GET /notifications 응답. 세션 사용자 본인의 알림을 최근 것부터, 읽지 않은 수와 함께 돌려줌.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["items", "unreadCount"],
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": { "$ref": "../common/_notification.schema.json#/$defs/notification" }
+    },
+    "unreadCount": { "type": "integer", "minimum": 0 }
+  }
+}

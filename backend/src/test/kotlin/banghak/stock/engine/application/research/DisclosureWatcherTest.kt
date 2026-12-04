@@ -17,6 +17,7 @@ import banghak.stock.core.port.DisclosurePort
 import banghak.stock.core.usecase.RegisterKnowledgeUseCase
 import banghak.stock.support.MutableClock
 import banghak.stock.support.fakes.MemoryDisclosureStore
+import banghak.stock.support.fakes.RecordingAnnouncer
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -40,7 +41,8 @@ class DisclosureWatcherTest {
 
             override fun purgeSource(source: String) = Unit
         }
-    private val watcher = DisclosureWatcher(source, store, library, clock)
+    private val announcer = RecordingAnnouncer()
+    private val watcher = DisclosureWatcher(source, store, library, announcer, clock)
 
     @Test
     @DisplayName("어제부터 오늘까지를 묻고, 처음 보는 공시를 분류해 저장하며 처음 본 시각을 지금으로 적음")
@@ -100,6 +102,18 @@ class DisclosureWatcherTest {
         assertThat(document.url).endsWith("rcpNo=20261201000001")
         assertThat(document.publishedAt).isEqualTo(Instant.parse("2026-11-30T15:00:00Z"))
         assertThat(store.saved).hasSize(2)
+    }
+
+    @Test
+    @DisplayName("새로 기록한 공시마다 한 번씩 알리고, 이미 기록한 공시는 다시 알리지 않음")
+    fun announcesEachNewDisclosureOnce() {
+        source.entries = listOf(entry("20261201000001", "유상증자결정"))
+        watcher.watch()
+        source.entries = source.entries + entry("20261201000002", "주식소각결정")
+        watcher.watch()
+
+        assertThat(announcer.disclosures.map { it.entry.receiptNo })
+            .containsExactly("20261201000001", "20261201000002")
     }
 
     @Test

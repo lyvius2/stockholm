@@ -6,7 +6,7 @@
   "type": "object",
   "additionalProperties": false,
   "$defs": {
-    "kind": { "type": "string", "enum": ["FILL", "GUARDRAIL", "APPROVAL", "KILL_SWITCH", "DEBATE_DONE", "DATA_UPDATE", "REPORT", "KEY_ISSUE", "LLM_BUDGET"] },
+    "kind": { "type": "string", "enum": ["FILL", "GUARDRAIL", "APPROVAL", "KILL_SWITCH", "DEBATE_DONE", "DATA_UPDATE", "DISCLOSURE", "REPORT", "KEY_ISSUE", "LLM_BUDGET"] },
     "channel": { "type": "string", "enum": ["APP", "MACOS", "SLACK"] }
   },
   "required": ["channels", "urgent", "quietHours", "slackIncludesAmounts"],

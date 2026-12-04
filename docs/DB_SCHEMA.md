@@ -1443,3 +1443,4 @@ erDiagram
 | 2026-12-02 | `kr_disclosure.category`에 `OWNERSHIP`(지분) 추가 |
 | 2026-12-04 | V3.3: `kr_dividend_decision`(배당 결정 공시 원문에서 읽은 내용, 접수번호 PK, 읽지 못한 공시는 `record_date`가 NULL). 9장의 `dividend_payment`·`dividend_yield_weekly`·`dividend_upcoming`은 만들지 않음 — 내역·수익률·다음 배당은 이 표와 KRX 일별 종가로 그때 계산함 |
 | 2026-12-04 | V3.4: `kr_disclosure`에 원문 수집 상태 세 열(`body_status`·`body_attempts`·`body_tried_at`)과 인덱스 `idx_kr_disclosure_body`. 본문은 `knowledge_document.raw_text`에 둠 |
+| 2026-12-05 | `notification` 사용 시작(V2의 표 그대로). `kind`는 알림 설정의 종류 이름(`FILL`·`DISCLOSURE`·`DATA_UPDATE` 등), `link_json`은 `{target, market, code}`. `acked_at`·`slack_sent_at`은 아직 쓰지 않음 |

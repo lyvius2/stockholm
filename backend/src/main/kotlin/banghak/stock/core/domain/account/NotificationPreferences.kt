@@ -38,6 +38,13 @@ enum class NotificationKind(
         defaultSlack = false,
         defaultUrgent = false,
     ),
+    /** 보유·관심 종목의 새 공시. */
+    DISCLOSURE(
+        isAppFixed = false,
+        defaultMacos = true,
+        defaultSlack = false,
+        defaultUrgent = false,
+    ),
     REPORT(isAppFixed = false, defaultMacos = false, defaultSlack = true, defaultUrgent = false),
     KEY_ISSUE(isAppFixed = false, defaultMacos = true, defaultSlack = true, defaultUrgent = true),
     LLM_BUDGET(
@@ -66,6 +73,18 @@ enum class NotificationChannel(val code: Char) {
  * 켜져 있으면 [from]~[to](한국 시간) 사이에는 긴급 알림만 통과함.
  */
 data class QuietHours(val isEnabled: Boolean, val from: LocalTime, val to: LocalTime) {
+    /**
+     * [time]이 방해 금지 시간 안이면 true.
+     * 시작 시각은 포함하고 끝 시각은 포함하지 않으며, 끝이 시작보다 이르면 자정을 넘는 구간임.
+     * 시작과 끝이 같으면 하루 종일임.
+     */
+    fun covers(time: LocalTime): Boolean =
+        when {
+            !isEnabled -> false
+            from < to -> time >= from && time < to
+            else -> time >= from || time < to
+        }
+
     companion object {
         val DEFAULT = QuietHours(false, LocalTime.of(23, 0), LocalTime.of(7, 0))
     }

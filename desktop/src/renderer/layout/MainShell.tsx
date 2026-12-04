@@ -22,6 +22,7 @@ import {
 import { usePanelViewStore } from '@renderer/data/store/panelView'
 import { useIsPanelOpen, usePanelsStore } from '@renderer/data/store/panels'
 import { useStockStore, type StartReason } from '@renderer/data/store/stock'
+import { useStockInfoViewStore } from '@renderer/data/store/stockInfoView'
 import { ChartArea } from '@renderer/features/chart/ChartArea'
 import { PriceArea } from '@renderer/features/price/PriceArea'
 import { PollingFallbackAgent } from '@renderer/features/price/PollingFallbackAgent'
@@ -36,6 +37,7 @@ import { NotificationsModal } from '@renderer/features/account/NotificationsModa
 import { ProfileModal } from '@renderer/features/account/ProfileModal'
 import { AdminModal } from '@renderer/features/admin/AdminModal'
 import { AssetModal } from '@renderer/features/asset/AssetModal'
+import { NotificationToasts } from '@renderer/features/notifications/NotificationToasts'
 import { RestrictedNotice } from '@renderer/features/restricted/RestrictedNotice'
 import { TossKeyModal } from '@renderer/features/restricted/TossKeyModal'
 import { isRestricted } from '@renderer/features/restricted/restrictedMode'
@@ -152,6 +154,7 @@ export function MainShell({ user }: { readonly user: ApiUser | null }) {
       useCommunityStore.getState().reset()
       usePanelsStore.getState().reset()
       useAppModalsStore.getState().reset()
+      useStockInfoViewStore.getState().reset()
     }
   }, [user])
   const activeAppModal = useAppModalsStore((s) => s.active)
@@ -249,6 +252,7 @@ export function MainShell({ user }: { readonly user: ApiUser | null }) {
       </div>
       {/* 조회 제한 모드에서는 시세 REST 폴링도 돌리지 않음 */}
       {user !== null && !restricted && <PollingFallbackAgent />}
+      {user !== null && <NotificationToasts />}
       {user === null && <LoginModal />}
       {user !== null && isSearchOpen && <SearchPopover onClose={closeSearch} />}
       {user !== null && activeAppModal === 'tossKey' && <TossKeyModal user={user} />}

@@ -54,7 +54,14 @@ const KINDS: ReadonlyArray<{
   },
   {
     id: 'DATA_UPDATE',
-    label: '데이터 갱신(연기금·공시)',
+    label: '데이터 갱신(연기금)',
+    isAppFixed: false,
+    isUrgentFixed: false,
+    isAdminOnly: false,
+  },
+  {
+    id: 'DISCLOSURE',
+    label: '보유·관심 종목 공시',
     isAppFixed: false,
     isUrgentFixed: false,
     isAdminOnly: false,

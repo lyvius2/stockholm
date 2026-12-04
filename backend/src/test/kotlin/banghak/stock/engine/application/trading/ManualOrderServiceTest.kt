@@ -34,6 +34,7 @@ import banghak.stock.support.fakes.MemoryEventStore
 import banghak.stock.support.fakes.MemoryFillQueue
 import banghak.stock.support.fakes.MemorySubmissionStore
 import banghak.stock.support.fakes.MemoryUserAccountPort
+import banghak.stock.support.fakes.RecordingAnnouncer
 import banghak.stock.support.fakes.ScriptedGuardrail
 import java.time.Duration
 import org.assertj.core.api.Assertions.assertThat
@@ -52,7 +53,8 @@ class ManualOrderServiceTest {
     private val orders = MemoryBrokerOrderStore()
     private val users = MemoryUserAccountPort()
     private val fills = MemoryFillQueue()
-    private val journal = OrderJournal(events, submissions, orders, fills, clock)
+    private val journal =
+        OrderJournal(events, submissions, orders, fills, RecordingAnnouncer(), clock)
     private val service =
         ManualOrderService(guardrail, trading, SubmissionDispatcher(journal, submissions, clock))
     private val resolver = PendingSubmissionResolver(trading, journal, submissions, users, clock)

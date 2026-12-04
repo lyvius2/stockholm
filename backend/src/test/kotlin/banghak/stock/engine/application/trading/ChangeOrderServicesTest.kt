@@ -27,6 +27,7 @@ import banghak.stock.support.fakes.MemoryEventStore
 import banghak.stock.support.fakes.MemoryFillQueue
 import banghak.stock.support.fakes.MemorySubmissionStore
 import banghak.stock.support.fakes.MemoryUserAccountPort
+import banghak.stock.support.fakes.RecordingAnnouncer
 import banghak.stock.support.fakes.ScriptedGuardrail
 import java.time.Duration
 import org.assertj.core.api.Assertions.assertThat
@@ -46,7 +47,8 @@ class ChangeOrderServicesTest {
     private val orders = MemoryBrokerOrderStore()
     private val users = MemoryUserAccountPort()
     private val fills = MemoryFillQueue()
-    private val journal = OrderJournal(events, submissions, orders, fills, clock)
+    private val journal =
+        OrderJournal(events, submissions, orders, fills, RecordingAnnouncer(), clock)
     private val amendService =
         AmendOrderService(
             guardrail,

@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { useDrawersStore } from '@renderer/data/store/drawers'
 import { useStockStore } from '@renderer/data/store/stock'
+import { useStockInfoViewStore } from '@renderer/data/store/stockInfoView'
 import { StockInfoDrawer } from '@renderer/features/stockInfo/StockInfoDrawer'
 import { installBridge, ok, status } from '../support/bridge'
 
@@ -41,6 +42,7 @@ describe('StockInfoDrawer', () => {
     useDrawersStore.getState().reset()
     useDrawersStore.getState().openDrawer('stockInfo')
     useStockStore.getState().reset()
+    useStockInfoViewStore.getState().reset()
     installBridge(({ path }) => {
       requests.push(path)
       if (path === '/disclosures?market=KR&code=005930')

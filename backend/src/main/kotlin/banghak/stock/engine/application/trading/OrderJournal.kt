@@ -26,6 +26,7 @@ import banghak.stock.core.port.BrokerOrderStorePort
 import banghak.stock.core.port.EventStore
 import banghak.stock.core.port.FillQueuePort
 import banghak.stock.core.port.SubmissionStorePort
+import banghak.stock.core.usecase.AnnounceUseCase
 import banghak.stock.shared.config.RuntimeProfiles
 import java.time.Clock
 import java.time.Instant
@@ -46,6 +47,7 @@ class OrderJournal(
     private val submissions: SubmissionStorePort,
     private val orders: BrokerOrderStorePort,
     private val fills: FillQueuePort,
+    private val announcer: AnnounceUseCase,
     private val clock: Clock,
 ) {
     @Transactional
@@ -178,6 +180,7 @@ class OrderJournal(
         }
         fills.enqueue(increment, now)
         orders.markFillQueued(userId, record.brokerOrderId, queued.plus(increment))
+        announcer.filled(increment)
     }
 
     /** 요청 기록이 없는 조작(취소)의 흔적을 남김. */

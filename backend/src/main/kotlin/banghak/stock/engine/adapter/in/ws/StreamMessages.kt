@@ -1,5 +1,6 @@
 package banghak.stock.engine.adapter.`in`.ws
 
+import banghak.stock.core.domain.notification.NotificationDelivery
 import banghak.stock.core.domain.trading.Candle
 import banghak.stock.core.domain.trading.OrderBook
 import banghak.stock.core.domain.trading.PriceChange
@@ -8,6 +9,7 @@ import banghak.stock.core.domain.trading.StreamMessage
 import banghak.stock.engine.adapter.`in`.web.common.IndexTickerDto
 import banghak.stock.engine.adapter.`in`.web.common.MoneyDto
 import banghak.stock.engine.adapter.`in`.web.common.SymbolDto
+import banghak.stock.engine.adapter.`in`.web.notification.NotificationDto
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.annotation.JsonProperty
 import java.time.Instant
@@ -49,6 +51,14 @@ data class FeedStateDto(
     val unavailableSymbols: List<SymbolDto>,
 )
 
+/** 이 연결의 사용자에게 온 새 알림과 보이는 방법. */
+data class NotificationArrivalDto(
+    val item: NotificationDto,
+    @get:JsonProperty("isRecorded") val isRecorded: Boolean,
+    val showsToast: Boolean,
+    val showsSystem: Boolean,
+)
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
 data class StreamServerMessage(
     val type: String,
@@ -58,8 +68,21 @@ data class StreamServerMessage(
     val liveCandle: CandleDto? = null,
     val feedState: FeedStateDto? = null,
     val indexTicker: IndexTickerDto? = null,
+    val notification: NotificationArrivalDto? = null,
 ) {
     companion object {
+        fun of(delivery: NotificationDelivery) =
+            StreamServerMessage(
+                "notification",
+                notification =
+                    NotificationArrivalDto(
+                        NotificationDto.of(delivery.notification),
+                        delivery.route.isRecorded,
+                        delivery.route.showsToast,
+                        delivery.route.showsSystem,
+                    ),
+            )
+
         fun of(message: StreamMessage): StreamServerMessage =
             when (message) {
                 is StreamMessage.QuoteUpdate -> quote(message.quote, message.change)

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://stockholm.banghak/protocol/stream/stream-server-message.schema.json",
   "title": "StreamServerMessage",
-  "description": "로컬 WebSocket(/ws)으로 데몬이 화면에 보내는 메시지. 시세는 종목별 최신값만 250ms 마다 묶어 보내고, feedState·indexTicker 는 바로 보냄. 금액은 문자열(decimal), 시각은 ISO-8601 UTC.",
+  "description": "로컬 WebSocket(/ws)으로 데몬이 화면에 보내는 메시지. 시세는 종목별 최신값만 250ms 마다 묶어 보내고, feedState·indexTicker 는 바로 보냄. notification 은 그 사용자의 연결에만 보냄. 금액은 문자열(decimal), 시각은 ISO-8601 UTC.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -16,7 +16,8 @@
         "orderBook",
         "liveCandle",
         "feedState",
-        "indexTicker"
+        "indexTicker",
+        "notification"
       ]
     },
     "symbol": {
@@ -36,6 +37,9 @@
     },
     "indexTicker": {
       "$ref": "#/$defs/indexTicker"
+    },
+    "notification": {
+      "$ref": "#/$defs/notificationArrival"
     }
   },
   "$defs": {
@@ -319,6 +323,32 @@
               "type": "null"
             }
           ]
+        }
+      }
+    },
+    "notificationArrival": {
+      "title": "StreamNotificationArrival",
+      "type": "object",
+      "additionalProperties": false,
+      "description": "이 연결의 사용자에게 온 새 알림. showsToast 면 화면에 토스트를, showsSystem 이면 창이 닫혀 있을 때 macOS 알림을 띄움. isRecorded 가 false 면 알림 센터에 남지 않는 알림임.",
+      "required": [
+        "item",
+        "isRecorded",
+        "showsToast",
+        "showsSystem"
+      ],
+      "properties": {
+        "item": {
+          "$ref": "../common/_notification.schema.json#/$defs/notification"
+        },
+        "isRecorded": {
+          "type": "boolean"
+        },
+        "showsToast": {
+          "type": "boolean"
+        },
+        "showsSystem": {
+          "type": "boolean"
         }
       }
     }

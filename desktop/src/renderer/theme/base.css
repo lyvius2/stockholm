@@ -681,6 +681,121 @@ select {
   z-index: 60;
 }
 
+/* 알림 센터: 상단 바의 종 버튼과 아래로 펼쳐지는 목록, 오른쪽 아래 토스트 */
+.notice-bell {
+  position: relative;
+  -webkit-app-region: no-drag;
+}
+.notice-bell > button {
+  position: relative;
+}
+.notice-badge {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--up);
+  color: #fff;
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+}
+.notice-list {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  margin-top: 4px;
+  width: 340px;
+  max-height: 60vh;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.15);
+  z-index: 30;
+}
+.notice-list header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.notice-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.notice-list p {
+  margin: 0;
+  padding: 16px 12px;
+  text-align: center;
+}
+.topbar button.notice-item,
+button.notice-item {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  height: auto;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+  white-space: normal;
+}
+button.notice-item:hover {
+  background: var(--panel2);
+}
+.notice-item.unread .notice-title {
+  font-weight: 700;
+}
+.notice-item.unread .notice-title::before {
+  content: '●';
+  margin-right: 6px;
+  color: var(--accent);
+  font-size: 8px;
+  vertical-align: middle;
+}
+.notice-title {
+  font-size: 12px;
+  color: var(--ink);
+}
+.notice-body {
+  font-size: 12px;
+  color: var(--ink2);
+}
+.notice-time {
+  font-size: 11px;
+  color: var(--ink3);
+}
+.notice-toasts {
+  position: fixed;
+  right: 16px;
+  bottom: 40px;
+  display: grid;
+  gap: 8px;
+  width: 320px;
+  z-index: 60;
+}
+.notice-toast {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+}
+.notice-toast > .link {
+  padding: 8px 10px;
+  color: var(--ink3);
+}
+
 /* 종목 검색 팝오버(⌘K): 바깥을 흐리지 않고 클릭만 받음 */
 .popover-backdrop {
   position: fixed;

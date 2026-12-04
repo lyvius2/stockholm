@@ -9,6 +9,7 @@ import banghak.stock.core.domain.pension.PensionHoldingsSnapshot
 import banghak.stock.core.port.PensionHoldingsChange
 import banghak.stock.core.port.PensionHoldingsPort
 import banghak.stock.core.port.PensionHoldingsStorePort
+import banghak.stock.core.usecase.AnnounceUseCase
 import banghak.stock.core.usecase.CheckPensionHoldingsUseCase
 import banghak.stock.shared.config.RuntimeProfiles
 import java.time.Clock
@@ -28,6 +29,7 @@ import org.springframework.stereotype.Service
 class PensionHoldingsWatcher(
     private val sources: List<PensionHoldingsPort>,
     private val store: PensionHoldingsStorePort,
+    private val announcer: AnnounceUseCase,
     private val clock: Clock,
 ) : CheckPensionHoldingsUseCase {
     @Volatile private var lastCheckedAt: Instant? = null
@@ -69,6 +71,7 @@ class PensionHoldingsWatcher(
         val snapshot = source.fetch(dataset, clock.instant())
         store.save(snapshot, changeOf(snapshot, store.previousFor(dataset)))
         log.info("국민연금의 새 보유 자료를 저장했다({} 기준 {}종목)", dataset.asOf, snapshot.holdings.size)
+        announcer.pensionUpdated(dataset)
     }
 
     private fun changeOf(snapshot: PensionHoldingsSnapshot, previous: PensionHoldingsSnapshot?) =

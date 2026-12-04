@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { localMarketStream, type MarketStream, type StreamSymbol } from './MarketStream'
+import { useNotificationsStore } from '../store/notifications'
 import { symbolKey, useStreamStore } from './store'
 
 /**
@@ -8,7 +9,13 @@ import { symbolKey, useStreamStore } from './store'
  */
 export function attachMarketStream(stream: MarketStream): () => void {
   const store = useStreamStore
-  const offMessages = stream.onMessages((messages) => store.getState().applyMessages(messages))
+  const offMessages = stream.onMessages((messages) => {
+    store.getState().applyMessages(messages)
+    // 알림은 시세와 달리 종목 구독과 무관하게 이 사용자에게 오므로 알림 저장소로 따로 넘김
+    for (const message of messages)
+      if (message.type === 'notification' && message.notification !== undefined)
+        useNotificationsStore.getState().arrive(message.notification)
+  })
   const offState = stream.onState((state) => store.getState().setConnection(state))
   const offWatched = store.subscribe((state, previous) => {
     if (state.watched !== previous.watched) void stream.subscribe(state.watched)

@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
 import { knowledgeApi } from '@renderer/data/api/knowledge'
 import { localClient } from '@renderer/data/client/LocalClient'
 import { useStockStore } from '@renderer/data/store/stock'
+import { useStockInfoViewStore } from '@renderer/data/store/stockInfoView'
 import type { StreamSymbol } from '@renderer/data/stream/MarketStream'
 import { DrawerFrame } from '@renderer/layout/DrawerFrame'
 import { DisclosureList } from './DisclosureList'
@@ -12,8 +12,6 @@ import { IndustryTab, PeersTab } from './IndustryTabs'
 
 /** 공시 감시는 10분마다 돌므로 화면은 1분마다 저장된 목록을 다시 읽음. */
 export const DISCLOSURES_REFRESH_MS = 60_000
-
-type Tab = 'financials' | 'dividends' | 'industry' | 'peers' | 'disclosures'
 
 /**
  * 종목 정보 서랍(F15). 재무제표·배당·산업군·관련 종목·공시 탭이 동작함.
@@ -34,7 +32,8 @@ export function StockInfoDrawer() {
 
 function StockInfoOf({ symbol, name }: { readonly symbol: StreamSymbol; readonly name: string }) {
   // 종목을 바꿔도 보던 탭은 그대로 둠
-  const [tab, setTab] = useState<Tab>('financials')
+  const tab = useStockInfoViewStore((s) => s.tab)
+  const setTab = useStockInfoViewStore((s) => s.show)
   const isDomestic = symbol.market === 'KR'
   const disclosures = useQuery({
     queryKey: ['disclosures', symbol.market, symbol.code] as const,

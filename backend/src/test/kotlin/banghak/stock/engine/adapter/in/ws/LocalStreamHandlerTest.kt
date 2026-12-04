@@ -1,5 +1,6 @@
 package banghak.stock.engine.adapter.`in`.ws
 
+import banghak.stock.core.domain.account.NotificationKind
 import banghak.stock.core.domain.market.IndexCode
 import banghak.stock.core.domain.market.IndexEntry
 import banghak.stock.core.domain.market.IndexQuote
@@ -10,6 +11,12 @@ import banghak.stock.core.domain.market.IndexTicker
 import banghak.stock.core.domain.market.Market
 import banghak.stock.core.domain.money.Currency
 import banghak.stock.core.domain.money.Money
+import banghak.stock.core.domain.notification.Notification
+import banghak.stock.core.domain.notification.NotificationDelivery
+import banghak.stock.core.domain.notification.NotificationDraft
+import banghak.stock.core.domain.notification.NotificationLink
+import banghak.stock.core.domain.notification.NotificationRoute
+import banghak.stock.core.domain.notification.NotificationTarget
 import banghak.stock.core.domain.trading.Candle
 import banghak.stock.core.domain.trading.CandleInterval
 import banghak.stock.core.domain.trading.OrderBook
@@ -191,6 +198,57 @@ class LocalStreamHandlerTest {
         assertThat(items[2].path("liveCandle").path("volume").asText()).isEqualTo("7")
         val schema = schema()
         items.forEach { assertThat(schema.validate(it)).describedAs(it.toString()).isEmpty() }
+    }
+
+    @Test
+    @DisplayName("알림은 그 사용자가 연 연결에만 보내고 notification 메시지가 스키마를 통과함")
+    fun pushesNotificationOnlyToOwner() {
+        val owner = TradingFixtures.user
+        `when`(session.attributes)
+            .thenReturn(mutableMapOf<String, Any>(LocalStreamHandshake.USER_ID to owner.value))
+        val others: WebSocketSession =
+            mock(WebSocketSession::class.java).also {
+                `when`(it.id).thenReturn("ws-2")
+                `when`(it.isOpen).thenReturn(true)
+                `when`(it.attributes)
+                    .thenReturn(
+                        mutableMapOf<String, Any>(LocalStreamHandshake.USER_ID to "u_other")
+                    )
+            }
+        handler.afterConnectionEstablished(session)
+        handler.afterConnectionEstablished(others)
+
+        sessions.push(
+            NotificationDelivery(
+                Notification(
+                    "n_1",
+                    NotificationDraft(
+                        owner,
+                        NotificationKind.DISCLOSURE,
+                        "20261204000001",
+                        "악재 공시 · 삼성전자",
+                        "유상증자결정",
+                        NotificationLink(
+                            NotificationTarget.STOCK_DISCLOSURES,
+                            TradingFixtures.samsung,
+                        ),
+                    ),
+                    Instant.parse("2026-12-04T03:00:00Z"),
+                ),
+                NotificationRoute(isRecorded = true, showsToast = true, showsSystem = false),
+            )
+        )
+
+        val sent = ArgumentCaptor.forClass(TextMessage::class.java)
+        verify(session, timeout(2000)).sendMessage(sent.capture())
+        val item = ObjectMapper().readTree(sent.value.payload).single()
+        assertThat(item.path("type").asText()).isEqualTo("notification")
+        assertThat(item.path("notification").path("item").path("title").asText())
+            .isEqualTo("악재 공시 · 삼성전자")
+        assertThat(item.path("notification").path("showsToast").asBoolean()).isTrue()
+        assertThat(item.path("notification").path("isRecorded").asBoolean()).isTrue()
+        assertThat(schema().validate(item)).describedAs(item.toString()).isEmpty()
+        verify(others, never()).sendMessage(any())
     }
 
     @Test

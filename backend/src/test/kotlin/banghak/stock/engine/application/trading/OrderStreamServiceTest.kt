@@ -31,6 +31,7 @@ import banghak.stock.support.fakes.MemoryFillQueue
 import banghak.stock.support.fakes.MemoryInstallationPort
 import banghak.stock.support.fakes.MemorySubmissionStore
 import banghak.stock.support.fakes.MemoryUserAccountPort
+import banghak.stock.support.fakes.RecordingAnnouncer
 import java.time.LocalDate
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
@@ -51,12 +52,13 @@ class OrderStreamServiceTest {
     private val credentials = MemoryCredentialMetaPort()
     private val devices = MemoryDevicePort()
     private val fills = MemoryFillQueue()
+    private val announcer = RecordingAnnouncer()
     private val service =
         OrderStreamService(
             feed,
             FeedSubscriptionService(feed),
             trading,
-            OrderJournal(events, MemorySubmissionStore(), orders, fills, clock),
+            OrderJournal(events, MemorySubmissionStore(), orders, fills, announcer, clock),
             orders,
             installations,
             users,
@@ -117,7 +119,7 @@ class OrderStreamServiceTest {
         }
 
         @Test
-        @DisplayName("체결 수량이 늘면 늘어난 몫을 우리 주문의 출처와 함께 체결 대기열에 넣음")
+        @DisplayName("체결 수량이 늘면 늘어난 몫을 우리 주문의 출처와 함께 체결 대기열에 넣고 체결을 알림")
         fun enqueuesFillIncrement() {
             orders.recordAccepted(TradingFixtures.brokerOrder(brokerOrderId = "B-1"), false)
             val partial =
@@ -135,6 +137,8 @@ class OrderStreamServiceTest {
             assertThat(fills.items.last().fill.amount).isEqualTo(TradingFixtures.krw("420000"))
             assertThat(fills.items.map { it.fill.orderOrigin }.distinct())
                 .containsExactly(OrderOrigin.MANUAL)
+            // 대기열에 넣은 몫마다 한 번씩 체결을 알림
+            assertThat(announcer.fills).isEqualTo(fills.items.map { it.fill })
         }
 
         @Test

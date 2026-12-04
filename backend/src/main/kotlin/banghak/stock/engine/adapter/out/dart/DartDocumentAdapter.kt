@@ -71,7 +71,7 @@ class DartDocumentAdapter(
             response.body()?.use { it.bytes() }
                 ?: throw DisclosureUnavailableException("DART 응답이 비어 있습니다")
         if (!isZip(bytes)) {
-            if (statusOf(bytes) == NO_FILE) return null
+            if (statusOf(bytes) in NO_DOCUMENT) return null
             throw DisclosureUnavailableException("DART가 공시 원문을 주지 않았습니다: ${statusOf(bytes)}")
         }
         val tables = if (entry.isPeriodicReport) TablePolicy.DROP_NUMERIC else TablePolicy.KEEP_ALL
@@ -102,7 +102,9 @@ class DartDocumentAdapter(
         }
 
     companion object {
-        private const val NO_FILE = "014"
+        // 014는 원문 파일이 없음, 013은 조회된 자료가 없음(실제 수집에서 받음).
+        // 둘 다 다시 물어도 같은 답임
+        private val NO_DOCUMENT = setOf("013", "014")
         private const val MAX_FILES = 4
         private const val MAX_FILE_BYTES = 24 * 1024 * 1024
         private val MIN_INTERVAL: Duration = Duration.ofMillis(500)

@@ -1,10 +1,11 @@
 import { join } from 'node:path'
-import { BrowserWindow, app, ipcMain, nativeTheme, shell } from 'electron'
+import { BrowserWindow, Notification, app, ipcMain, nativeTheme, shell } from 'electron'
 import type { ApiRequest, StreamSymbol } from '../preload/bridge'
 import { DaemonApi } from './api'
 import { DaemonProcess, probeDaemon } from './daemon'
 import { ReaderWindow } from './reader'
 import { DaemonStream } from './stream'
+import { systemNoticesOf, type SystemNotice } from './systemNotice'
 
 // 마법사·로그인은 폭 1100으로 시작하고, 메인이 열리면 넓힘
 const WIZARD_SIZE = { width: 1100, height: 760 }
@@ -21,7 +22,10 @@ const readerWindow = new ReaderWindow()
 const daemonProcess = new DaemonProcess(join(process.resourcesPath, 'daemon'), dataDir)
 // 실시간 스트림은 세션 토큰을 가진 main이 맺고, 받은 묶음은 열린 창 전부에 전달함
 const daemonStream = new DaemonStream(() => daemonApi.authHeaders(), {
-  messages: (messages) => broadcast('stream:messages', messages),
+  messages: (messages) => {
+    broadcast('stream:messages', messages)
+    systemNoticesOf(messages, BrowserWindow.getFocusedWindow() !== null).forEach(showSystemNotice)
+  },
   state: (state) => broadcast('stream:state', state),
 })
 // 로그아웃·만료·401로 세션이 끝나면 스트림을 닫고 창에 알려 로그인 모달로 돌아가게 함
@@ -32,6 +36,19 @@ daemonApi.onSessionEnded(() => {
 
 function broadcast(channel: string, payload: unknown): void {
   for (const window of BrowserWindow.getAllWindows()) window.webContents.send(channel, payload)
+}
+
+// 창이 앞에 없을 때의 새 알림을 macOS 알림으로 띄움. 누르면 창을 앞으로 가져오고, 창이 없으면 새로 엶
+function showSystemNotice(notice: SystemNotice): void {
+  if (!Notification.isSupported()) return
+  const shown = new Notification({ title: notice.title, body: notice.body })
+  shown.on('click', () => {
+    const window = BrowserWindow.getAllWindows()[0] ?? createMainWindow()
+    if (window.isMinimized()) window.restore()
+    window.show()
+    window.focus()
+  })
+  shown.show()
 }
 
 function createMainWindow(): BrowserWindow {
