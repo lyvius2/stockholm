@@ -1,6 +1,7 @@
 package banghak.stock.engine.adapter.`in`.web.order
 
 import banghak.stock.core.domain.account.Principal
+import banghak.stock.core.domain.money.Money
 import banghak.stock.core.usecase.AmendOrderRequest
 import banghak.stock.core.usecase.AmendOrderUseCase
 import banghak.stock.core.usecase.CancelOrderRequest
@@ -10,6 +11,7 @@ import banghak.stock.core.usecase.LookupOrderTicketUseCase
 import banghak.stock.core.usecase.ManualOrderRequest
 import banghak.stock.core.usecase.PlaceManualOrderUseCase
 import banghak.stock.engine.adapter.`in`.web.common.SymbolDto
+import banghak.stock.engine.adapter.`in`.web.common.decimalOf
 import banghak.stock.shared.config.RuntimeProfiles
 import java.time.Clock
 import org.springframework.context.annotation.Profile
@@ -51,6 +53,20 @@ class OrderController(
         @RequestParam code: String,
     ): OrderTicketResponse =
         OrderTicketResponse.of(tickets.ticket(principal.userId, SymbolDto(market, code).toSymbol()))
+
+    @GetMapping("/ticket/buyable")
+    fun buyableQuantity(
+        principal: Principal,
+        @RequestParam market: String,
+        @RequestParam code: String,
+        @RequestParam price: String,
+    ): BuyableQuantityResponse {
+        val symbol = SymbolDto(market, code).toSymbol()
+        val limitPrice = Money.of(decimalOf(price, "가격"), symbol.market.currency)
+        return BuyableQuantityResponse(
+            tickets.buyableQuantity(principal.userId, symbol, limitPrice).toString()
+        )
+    }
 
     @PostMapping
     fun place(principal: Principal, @RequestBody request: PlaceOrderRequest): PlacementResponse =

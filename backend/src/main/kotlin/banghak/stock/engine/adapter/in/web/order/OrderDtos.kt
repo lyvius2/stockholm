@@ -45,6 +45,9 @@ data class OrderTicketResponse(
     }
 }
 
+/** 입력한 지정가로 살 수 있는 가장 많은 정수 주수. */
+data class BuyableQuantityResponse(val quantity: String)
+
 data class PriceLimitsDto(val upper: MoneyDto?, val lower: MoneyDto?, val asOf: Instant) {
     companion object {
         fun of(limits: PriceLimits) =

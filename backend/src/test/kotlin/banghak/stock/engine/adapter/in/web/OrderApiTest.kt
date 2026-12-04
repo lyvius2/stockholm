@@ -6,6 +6,7 @@ import banghak.stock.core.domain.error.GuardrailViolationException
 import banghak.stock.core.domain.error.OrderRejectedException
 import banghak.stock.core.domain.identity.UserId
 import banghak.stock.core.domain.market.Symbol
+import banghak.stock.core.domain.money.Money
 import banghak.stock.core.domain.money.Percent
 import banghak.stock.core.domain.trading.ClientOrderId
 import banghak.stock.core.domain.trading.ManualTrigger
@@ -69,6 +70,9 @@ class OrderApiTest {
                     PriceLimits(symbol, krw("91000"), krw("49000"), now),
                     Percent.ofRatio("0.00015"),
                 )
+
+            override fun buyableQuantity(userId: UserId, symbol: Symbol, price: Money) =
+                ticket(userId, symbol).buyableQuantity(price)
         }
     private val placeOrder =
         object : PlaceManualOrderUseCase {
@@ -190,6 +194,32 @@ class OrderApiTest {
                 .response
                 .contentAsString
         assertConforms(body, "api-order-ticket")
+    }
+
+    @Test
+    @DisplayName("최대 매수 수량은 입력한 가격을 종목 시장의 통화로 읽어 계산하고, 숫자가 아닌 가격은 400임")
+    fun buyableQuantity() {
+        val body =
+            mvc.perform(
+                    get("/orders/ticket/buyable")
+                        .param("market", "KR")
+                        .param("code", "005930")
+                        .param("price", "70000")
+                )
+                .andExpect(status().isOk)
+                .andExpect(jsonPath("$.quantity").value("14"))
+                .andReturn()
+                .response
+                .contentAsString
+        assertConforms(body, "api-buyable-quantity")
+
+        mvc.perform(
+                get("/orders/ticket/buyable")
+                    .param("market", "KR")
+                    .param("code", "005930")
+                    .param("price", "abc")
+            )
+            .andExpect(status().isBadRequest)
     }
 
     @Test

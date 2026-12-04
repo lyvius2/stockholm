@@ -767,6 +767,39 @@ select {
   display: flex;
   gap: 8px;
 }
+/* 매수·매도 버튼 아래의 본인 계좌 요약 */
+.account-brief {
+  display: grid;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.account-brief header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+/* 항목 넷을 두 열로 놓고, 칸마다 이름 아래에 값을 둠 */
+.account-brief-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+  margin: 0;
+}
+.account-brief-grid dt {
+  color: var(--ink2);
+  font-size: 11px;
+}
+.account-brief-grid dd {
+  margin: 0;
+  font-size: 12px;
+}
+.account-brief .up {
+  color: var(--up);
+}
+.account-brief .down {
+  color: var(--down);
+}
 button.buy {
   background: var(--up);
   color: #fff;
@@ -874,6 +907,12 @@ button.outline {
   text-align: left;
   border-bottom: 1px solid var(--line);
   white-space: nowrap;
+}
+/* 줄이 하나도 없을 때의 안내는 표 가운데에 둠 */
+.order-table td.placeholder {
+  padding: 28px 6px;
+  text-align: center;
+  border-bottom: none;
 }
 .order-table th {
   color: var(--ink2);
@@ -1509,8 +1548,9 @@ button.chip[aria-selected='true'] {
   padding: 8px 0;
 }
 .user-menu li button.link {
+  display: block;
   width: 100%;
-  justify-content: flex-start;
+  text-align: left;
   height: auto;
   padding: 2px 0;
 }

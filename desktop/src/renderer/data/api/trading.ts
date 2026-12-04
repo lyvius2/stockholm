@@ -7,6 +7,7 @@ import type { ApiOrderAmendment } from '@renderer/generated/api-order-amendment'
 import type { ApiOrderListing } from '@renderer/generated/api-order-listing'
 import type { ApiOrderPlacement } from '@renderer/generated/api-order-placement'
 import type { ApiOrderRequest } from '@renderer/generated/api-order-request'
+import type { ApiBuyableQuantity } from '@renderer/generated/api-buyable-quantity'
 import type { ApiOrderTicket } from '@renderer/generated/api-order-ticket'
 import type { Client } from '../client/Client'
 import type { StreamSymbol } from '../stream/MarketStream'
@@ -24,6 +25,12 @@ export function tradingApi(client: Client) {
       client.request<ApiOrderTicket>(
         'GET',
         `/orders/ticket?${query({ market: symbol.market, code: symbol.code })}`,
+      ),
+    /** 본인 계좌의 매수 가능 금액으로 [price]에 살 수 있는 가장 많은 주수. 계산은 데몬이 함. */
+    buyableQuantity: (symbol: StreamSymbol, price: string) =>
+      client.request<ApiBuyableQuantity>(
+        'GET',
+        `/orders/ticket/buyable?${query({ market: symbol.market, code: symbol.code, price })}`,
       ),
     place: (request: ApiOrderRequest) =>
       client.request<ApiOrderPlacement>('POST', '/orders', request),

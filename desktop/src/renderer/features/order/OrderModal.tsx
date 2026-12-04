@@ -16,6 +16,7 @@ import {
 } from '@renderer/data/store/orderUi'
 import { formatDecimal, formatMoney } from '@renderer/shared/format/decimal'
 import { newUlid } from '@renderer/shared/id/ulid'
+import { BuyableHint } from './BuyableHint'
 import { ConditionalOrderPanel } from './ConditionalOrderPanel'
 
 export type { OrderSide }
@@ -281,28 +282,38 @@ export function OrderModal({
               }}
             />
           </label>
-          <label className="field">
-            <span className="field-label">수량 (주)</span>
-            <input
-              inputMode="numeric"
-              value={quantity}
-              disabled={isInputLocked}
-              onChange={(e) => {
-                setQuantity(e.target.value)
-                onInputChanged()
-              }}
-            />
-            {ticket !== null && side === 'SELL' && (
-              <span className="field-hint">
-                매도 가능 {formatDecimal(ticket.sellableQuantity)}주
-              </span>
-            )}
+          {/* 최대 수량 버튼이 입력 칸의 이름에 섞이지 않게 라벨 밖에 둠 */}
+          <div className="field">
+            <label className="field">
+              <span className="field-label">수량 (주)</span>
+              <input
+                inputMode="numeric"
+                value={quantity}
+                disabled={isInputLocked}
+                onChange={(e) => {
+                  setQuantity(e.target.value)
+                  onInputChanged()
+                }}
+              />
+              {ticket !== null && side === 'SELL' && (
+                <span className="field-hint">
+                  매도 가능 {formatDecimal(ticket.sellableQuantity)}주
+                </span>
+              )}
+            </label>
             {ticket !== null && side === 'BUY' && (
-              <span className="field-hint">
-                매수 가능 {formatMoney(ticket.buyingPower.amount, currency)}
-              </span>
+              <BuyableHint
+                ticket={ticket}
+                price={price}
+                currentPrice={currentPrice}
+                disabled={isInputLocked}
+                onFill={(buyable) => {
+                  setQuantity(buyable)
+                  onInputChanged()
+                }}
+              />
             )}
-          </label>
+          </div>
           <label className="field">
             <span className="field-label">유효 조건</span>
             <select

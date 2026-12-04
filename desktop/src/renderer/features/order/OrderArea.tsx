@@ -19,13 +19,14 @@ import { useLiveQuote } from '@renderer/data/stream/useLivePrices'
 import { RestrictedNotice } from '@renderer/features/restricted/RestrictedNotice'
 import { useIsRestricted } from '@renderer/features/restricted/restrictedMode'
 import { formatDecimal, formatMoney } from '@renderer/shared/format/decimal'
+import { AccountBrief } from './AccountBrief'
 import { ActiveOrderModal, TICKET_REFRESH_MS } from './ActiveOrderModal'
 import { ORDER_QUERY_KEYS, OrderTabs } from './OrderTabs'
 
 const SIDE_LABEL: Record<OrderSide, string> = { BUY: '매수', SELL: '매도' }
 
 /**
- * 3번 영역: 왼쪽은 현재가·매수 가능 금액·보유 요약과 매수/매도 버튼, 오른쪽은 세 탭 표.
+ * 3번 영역: 왼쪽은 현재가·매수 가능 금액·보유 요약과 매수/매도 버튼, 그 아래 본인 계좌 요약이고 오른쪽은 세 탭 표.
  * 주문·정정·취소 모달은 한 번에 하나만 열리며 store의 열린 모달을 ActiveOrderModal이 그림.
  * 종목이 바뀌면 열려 있던 모달은 닫히지만, 보내는 중·결과 모름 요청은 store에 남음.
  */
@@ -140,6 +141,7 @@ function OrderOf({ symbol }: { readonly symbol: StreamSymbol }) {
           매도
         </button>
       </div>
+      <AccountBrief />
     </div>
   )
 }

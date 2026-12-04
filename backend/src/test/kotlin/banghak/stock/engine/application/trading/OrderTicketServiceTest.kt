@@ -2,6 +2,8 @@ package banghak.stock.engine.application.trading
 
 import banghak.stock.core.domain.error.BrokerAccessDeniedException
 import banghak.stock.core.domain.error.BrokerUnavailableException
+import banghak.stock.core.domain.identity.Ulid
+import banghak.stock.core.domain.identity.UserId
 import banghak.stock.core.domain.market.Market
 import banghak.stock.core.domain.money.Currency
 import banghak.stock.core.domain.money.Percent
@@ -13,6 +15,7 @@ import banghak.stock.core.domain.trading.TradingFixtures.krw
 import banghak.stock.support.MutableClock
 import banghak.stock.support.fakes.FakeMarketData
 import banghak.stock.support.fakes.FakeTradingPort
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import org.assertj.core.api.Assertions.assertThat
@@ -49,6 +52,30 @@ class OrderTicketServiceTest {
         assertThat(ticket.sellableQuantity).isEqualTo(Quantity.of(7))
         assertThat(ticket.priceLimits).isEqualTo(limits)
         assertThat(ticket.commissionRate).isEqualTo(Percent.ofRatio("0.00015"))
+    }
+
+    @Test
+    @DisplayName("최대 매수 수량은 방금 받은 주문 가능 정보로 계산하고, 1분이 지나면 계좌를 새로 조회함")
+    fun buyableQuantityReusesRecentTicket() {
+        trading.buyingPower[Currency.KRW] = krw("1000000")
+        service.ticket(user, samsung)
+        trading.buyingPower[Currency.KRW] = krw("500000")
+
+        clock.advance(Duration.ofSeconds(59))
+        assertThat(service.buyableQuantity(user, samsung, krw("100000"))).isEqualTo(Quantity.of(10))
+
+        clock.advance(Duration.ofSeconds(1))
+        assertThat(service.buyableQuantity(user, samsung, krw("100000"))).isEqualTo(Quantity.of(5))
+    }
+
+    @Test
+    @DisplayName("주문 가능 정보를 받은 적이 없으면 계좌를 조회해 계산하고, 다른 사용자의 정보는 쓰지 않음")
+    fun buyableQuantityIsPerUser() {
+        trading.buyingPower[Currency.KRW] = krw("1000000")
+        service.ticket(UserId.from(Ulid.of(clock.instant(), ByteArray(10) { 1 })), samsung)
+        trading.buyingPower[Currency.KRW] = krw("300000")
+
+        assertThat(service.buyableQuantity(user, samsung, krw("100000"))).isEqualTo(Quantity.of(3))
     }
 
     @Test

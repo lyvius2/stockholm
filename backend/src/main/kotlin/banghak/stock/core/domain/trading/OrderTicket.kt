@@ -5,6 +5,8 @@ import banghak.stock.core.domain.market.Market
 import banghak.stock.core.domain.market.Symbol
 import banghak.stock.core.domain.money.Money
 import banghak.stock.core.domain.money.Percent
+import java.math.BigDecimal
+import java.math.RoundingMode
 import java.time.Instant
 import java.time.LocalDate
 
@@ -59,4 +61,22 @@ data class OrderTicket(
     val sellableQuantity: Quantity,
     val priceLimits: PriceLimits?,
     val commissionRate: Percent?,
-)
+) {
+    /**
+     * 매수 가능 금액으로 [price]에 살 수 있는 가장 많은 정수 주수를 계산함.
+     * 한 주 값에 수수료를 더해 나누고 소수점 아래는 버림.
+     * 수수료율을 모르면 수수료 없이 계산하므로 실제보다 한 주 많을 수 있음.
+     *
+     * @param price 한 주의 지정가. 종목 시장의 통화여야 함
+     * @return 살 수 있는 가장 많은 주수. 한 주도 못 사면 0
+     * @throws InvalidValueException 가격이 0 이하이거나 통화가 매수 가능 금액과 다르면 발생함
+     */
+    fun buyableQuantity(price: Money): Quantity {
+        if (price.currency != buyingPower.currency)
+            throw InvalidValueException("가격의 통화가 매수 가능 금액의 통화와 다릅니다: ${price.currency}")
+        if (price.amount.signum() <= 0) throw InvalidValueException("가격은 0보다 커야 합니다")
+        val costPerShare =
+            price.amount * (BigDecimal.ONE + (commissionRate?.ratio ?: BigDecimal.ZERO))
+        return Quantity.of(buyingPower.amount.divide(costPerShare, 0, RoundingMode.DOWN))
+    }
+}

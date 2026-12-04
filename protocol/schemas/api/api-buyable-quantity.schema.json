@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockholm.banghak/protocol/api/api-buyable-quantity.schema.json",
+  "title": "ApiBuyableQuantity",
+  "description": "GET /orders/ticket/buyable 응답. 본인 계좌의 매수 가능 금액으로 입력한 지정가에 살 수 있는 가장 많은 정수 주수(수수료 포함).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "quantity"
+  ],
+  "properties": {
+    "quantity": {
+      "$ref": "../common/_values.schema.json#/$defs/decimal"
+    }
+  }
+}

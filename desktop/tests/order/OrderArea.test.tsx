@@ -23,6 +23,7 @@ describe('OrderArea', () => {
     useOrderUiStore.getState().reset()
     onPlace = () => ok({ clientOrderId: 'x', state: 'ACCEPTED', brokerOrderId: 'B-1' })
     installBridge((request) => {
+      if (request.path.startsWith('/orders/ticket/buyable')) return ok({ quantity: '13' })
       if (request.path.startsWith('/orders/ticket'))
         return ok({
           symbol: samsung,
