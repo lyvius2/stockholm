@@ -130,10 +130,9 @@ describe('StockInfoDrawer', () => {
     expect(await screen.findByText(/공시 목록을 불러오지 못했습니다/)).toBeDefined()
   })
 
-  it('미국 종목은 SEC 서류를 접수 시각과 함께 보이고 출처를 SEC로 밝히며, 재무제표는 준비 중이라고 알림', async () => {
+  it('미국 종목은 SEC 서류를 접수 시각과 함께 보이고 출처를 SEC로 밝힘', async () => {
     useStockStore.getState().select({ market: 'US', code: 'NVDA' })
     renderDrawer()
-    expect(screen.getByText('미국 종목의 재무제표는 준비 중입니다')).toBeDefined()
     await openDisclosures()
     const list = await screen.findByRole('list', { name: '공시 목록' })
     expect(list.textContent).toContain('8-K 수시 보고(실적 발표)')
@@ -142,6 +141,9 @@ describe('StockInfoDrawer', () => {
     expect(list.textContent).toContain('접수 시각 12. 03. 06:05')
     expect(list.textContent).not.toContain('감지')
     expect(screen.getByText('출처 SEC EDGAR')).toBeDefined()
-    expect(requests.filter((path) => path.startsWith('/fundamentals'))).toHaveLength(0)
+    // 미국 종목도 재무제표를 물음(SEC의 연간 보고서)
+    expect(requests.filter((path) => path.startsWith('/fundamentals'))).toEqual([
+      '/fundamentals/financials?market=US&code=NVDA',
+    ])
   })
 })

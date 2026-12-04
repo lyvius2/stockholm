@@ -1,9 +1,9 @@
 package banghak.stock.engine.adapter.out.dart
 
+import banghak.stock.core.domain.market.DividendAmount
 import banghak.stock.core.domain.market.DividendDecision
 import banghak.stock.core.domain.market.DividendKind
 import banghak.stock.core.domain.money.Currency
-import banghak.stock.core.domain.money.Money
 import banghak.stock.core.port.DividendReceipt
 import java.math.BigDecimal
 import java.nio.ByteBuffer
@@ -97,10 +97,10 @@ internal object DartDividendDocument {
         }
 
     // 금액 단위는 서식에 "(원)"으로 고정되어 있음
-    private fun moneyOf(text: String?): Money? {
+    private fun moneyOf(text: String?): DividendAmount? {
         val digits = text?.replace(",", "") ?: return null
         if (!NUMBER.matches(digits)) return null
-        return Money(BigDecimal(digits), Currency.KRW)
+        return DividendAmount(BigDecimal(digits), Currency.KRW)
     }
 
     private val LEGACY_CHARSET: Charset = Charset.forName("EUC-KR")

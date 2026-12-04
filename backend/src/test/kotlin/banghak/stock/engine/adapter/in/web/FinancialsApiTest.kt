@@ -1,5 +1,6 @@
 package banghak.stock.engine.adapter.`in`.web
 
+import banghak.stock.core.domain.market.DividendAmount
 import banghak.stock.core.domain.market.DividendHistory
 import banghak.stock.core.domain.market.DividendKind
 import banghak.stock.core.domain.market.DividendPayment
@@ -10,6 +11,7 @@ import banghak.stock.core.domain.market.StatementBasis
 import banghak.stock.core.domain.market.StockDividends
 import banghak.stock.core.domain.market.StockFinancials
 import banghak.stock.core.domain.market.Symbol
+import banghak.stock.core.domain.money.Currency
 import banghak.stock.core.domain.money.Percent
 import banghak.stock.core.domain.trading.TradingFixtures
 import banghak.stock.core.domain.trading.TradingFixtures.krw
@@ -18,6 +20,7 @@ import banghak.stock.core.usecase.BrowseFinancialsUseCase
 import banghak.stock.engine.adapter.`in`.web.knowledge.FinancialsController
 import banghak.stock.support.web.ApiTestSupport
 import banghak.stock.support.web.ApiTestSupport.assertConforms
+import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
 import org.junit.jupiter.api.DisplayName
@@ -41,6 +44,7 @@ class FinancialsApiTest {
                             listOf(year(2025, "1000"), year(2024, "800").copy(grossProfit = null)),
                         ),
                         Instant.parse("2026-12-03T00:00:00Z"),
+                        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260311000001",
                     )
         }
     private val dividends =
@@ -119,7 +123,7 @@ class FinancialsApiTest {
             DividendPayment(
                 recordDate = LocalDate.of(2026, 9, 30),
                 payableOn = LocalDate.of(2026, 11, 27),
-                perShare = krw("361"),
+                perShare = DividendAmount(BigDecimal("361"), Currency.KRW),
                 kind = DividendKind.QUARTERLY,
                 receiptNo = "20261029800001",
                 trailingYield = Percent.ofRatio("0.0123"),

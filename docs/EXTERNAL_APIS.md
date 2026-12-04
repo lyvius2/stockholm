@@ -381,3 +381,4 @@ https://www.data.go.kr (주식시세정보 15094808, KRX상장종목정보 15094
 | 2026-12-01 | 2.1 KIS: 종목 마스터 파일 실측(주소·형식·열 자리·값), 코스닥 관리종목 열을 KRX와 대조. 유가증권 관리종목 출처로 제안 |
 | 2026-12-02 | 2.1 KIS 마스터 파일을 관리종목 출처로 확정, 어댑터 구현 반영 |
 | 2026-12-02 | 학습 테스트 결과 반영: 2.7 네이버(블로그·카페 미활성 401)·RSS 네 피드, 2.8 공공데이터포털(데이터셋 9개·perPage·Infuser 접두·연도별 열 이름), 2.9 Massive(배당·분할 새 경로, 429 동작) |
+| 2026-12-04 | 2.9 Massive 배당: 문서로 파라미터 확인(`sort=열.asc\|desc`, `limit` 기본 100·최대 5000, `frequency` 0·1·2·4·12 등, `distribution_type` recurring·special·supplemental·irregular·unknown). 제품 어댑터로 AAPL·O·GOOGL 실측, 무료 등급에서도 2012년부터 옴 |

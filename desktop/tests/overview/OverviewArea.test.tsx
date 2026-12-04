@@ -121,12 +121,14 @@ describe('OverviewArea', () => {
     expect(useCommunityStore.getState().target).toEqual(samsung)
   })
 
-  it('미국 종목은 재무제표를 묻지 않고 재무 한눈에를 숨기며, 공시와 뉴스는 보임', async () => {
+  it('미국 종목도 재무제표를 묻고, 재무제표가 없으면 재무 한눈에를 숨기며 공시와 뉴스는 보임', async () => {
     useStockStore.getState().select({ market: 'US', code: 'NVDA' })
     renderArea()
     await screen.findByRole('list', { name: '공시 목록' })
     expect(await screen.findByText('찾은 기사가 없습니다')).toBeDefined()
     expect(screen.queryByLabelText('재무 한눈에')).toBeNull()
-    expect(requests.filter((path) => path.startsWith('/fundamentals'))).toHaveLength(0)
+    expect(requests.filter((path) => path.startsWith('/fundamentals'))).toEqual([
+      '/fundamentals/financials?market=US&code=NVDA',
+    ])
   })
 })

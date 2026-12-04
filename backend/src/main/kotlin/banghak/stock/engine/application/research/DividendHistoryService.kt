@@ -30,6 +30,7 @@ import org.springframework.stereotype.Service
 
 /**
  * 종목의 배당 이력을 서랍이 열릴 때 만들어 줌.
+ * 아래는 국내 종목의 방식이고, 미국 종목은 [UsDividendHistory]가 만듦.
  * 배당 결정 공시를 법인마다 하루 한 번 찾아 처음 보는 공시의 원문만 읽어 저장하고, 이력은 저장된 결정과 일별 종가로 계산함.
  * 출처를 받지 못해도 저장된 결정이 있으면 그것으로 답하고, 받지 못한 것은 기억하지 않아 다음에 다시 시도함.
  */
@@ -41,14 +42,15 @@ class DividendHistoryService(
     private val corps: CorpDirectoryStorePort,
     private val master: StockMasterPort,
     private val closes: KrxDailyStorePort,
+    private val american: UsDividendHistory,
     private val clock: Clock,
 ) : BrowseDividendsUseCase {
     private val checkedAt = ConcurrentHashMap<String, Instant>()
     private val locks = ConcurrentHashMap<String, ReentrantLock>()
 
     override fun history(symbol: Symbol): StockDividends? {
-        // 배당 결정 공시는 국내(DART)만 받음
-        if (symbol.market != Market.KR) return null
+        // 미국 종목은 배당 자료의 출처와 종가가 달라 따로 만듦
+        if (symbol.market == Market.US) return american.history(symbol)
         val shareClass = shareClassOf(symbol)
         val corpCode = corps.corpCodeOf(issuerOf(symbol, shareClass)) ?: return null
         val decisions = decisionsOf(corpCode)

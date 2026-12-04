@@ -8,7 +8,11 @@ import type { StreamSymbol } from '@renderer/data/stream/MarketStream'
 import { NEWS_REFRESH_MS, NewsList } from '@renderer/features/community/CommunityDrawer'
 import { DisclosureList } from '@renderer/features/stockInfo/DisclosureList'
 import { DISCLOSURES_REFRESH_MS } from '@renderer/features/stockInfo/StockInfoDrawer'
-import { formatHundredMillions, formatPercentFromRatio } from '@renderer/shared/format/decimal'
+import {
+  formatLargeAmount,
+  formatPercentFromRatio,
+  largeUnitOf,
+} from '@renderer/shared/format/decimal'
 
 /** 개요에는 최근 몇 건만 보이고 나머지는 서랍에서 봄. */
 const PREVIEW_COUNT = 5
@@ -34,7 +38,6 @@ function OverviewOf({ symbol }: { readonly symbol: StreamSymbol }) {
   const financials = useQuery({
     queryKey: ['fundamentals', 'financials', symbol.market, symbol.code] as const,
     queryFn: () => knowledgeApi(localClient).financials(symbol),
-    enabled: isDomestic,
     retry: false,
     staleTime: 60 * 60_000,
   })
@@ -51,6 +54,7 @@ function OverviewOf({ symbol }: { readonly symbol: StreamSymbol }) {
     retry: false,
   })
   const latest = financials.data?.years[0]
+  const unit = largeUnitOf(isDomestic ? 'KRW' : 'USD')
   return (
     <div className="overview-area">
       <div className="chips" role="tablist" aria-label="토론 영역 탭">
@@ -82,17 +86,15 @@ function OverviewOf({ symbol }: { readonly symbol: StreamSymbol }) {
           </h4>
           <dl className="summary-cells financial-cells">
             <div className="summary-cell">
-              <dt>매출액(억원)</dt>
+              <dt>매출액({unit})</dt>
               <dd className="num">
-                {latest.revenue === null ? '—' : formatHundredMillions(latest.revenue.amount)}
+                {latest.revenue === null ? '—' : formatLargeAmount(latest.revenue)}
               </dd>
             </div>
             <div className="summary-cell">
-              <dt>영업이익(억원)</dt>
+              <dt>영업이익({unit})</dt>
               <dd className="num">
-                {latest.operatingIncome === null
-                  ? '—'
-                  : formatHundredMillions(latest.operatingIncome.amount)}
+                {latest.operatingIncome === null ? '—' : formatLargeAmount(latest.operatingIncome)}
               </dd>
             </div>
             <div className="summary-cell">

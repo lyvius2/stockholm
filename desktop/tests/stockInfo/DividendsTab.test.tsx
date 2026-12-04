@@ -8,6 +8,7 @@ const samsung = { market: 'KR', code: '005930' } as const
 function payment(recordDate: string, overrides: Record<string, unknown> = {}) {
   return {
     recordDate,
+    exDate: null,
     payableOn: null,
     perShare: { amount: '1444', currency: 'KRW' },
     kind: 'YEAR_END',
@@ -99,20 +100,54 @@ describe('DividendsTab', () => {
     expect(await screen.findByText('최근 여섯 해에 배당 결정 공시가 없습니다')).toBeDefined()
   })
 
-  it('법인을 찾지 못하면(404) 안내하고, 받지 못하면 다시 열라고 알리며, 미국 종목은 준비 중임', async () => {
+  it('법인을 찾지 못하면(404) 안내하고, 받지 못하면 다시 열라고 알림', async () => {
     response = () => status(404)
     const { unmount } = renderTab()
-    expect(await screen.findByText('배당 공시를 찾을 수 없는 종목입니다')).toBeDefined()
+    expect(await screen.findByText('배당 내역을 찾을 수 없는 종목입니다')).toBeDefined()
     unmount()
 
     response = () => status(503)
     const second = renderTab()
     expect(
-      await screen.findByText('배당 공시를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요'),
+      await screen.findByText('배당 내역을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요'),
     ).toBeDefined()
     second.unmount()
+  })
 
-    renderTab({ market: 'US', code: 'AAPL' })
-    expect(screen.getByText('미국 종목의 배당은 준비 중입니다')).toBeDefined()
+  it('미국 종목은 달러 금액을 받은 자릿수 그대로 적고, 원문 주소가 없어 날짜만 보이며 다음 배당에 배당락일을 알림', async () => {
+    const apple = { market: 'US', code: 'AAPL' } as const
+    const monthly = {
+      recordDate: '2026-11-30',
+      exDate: '2026-11-28',
+      payableOn: '2026-12-15',
+      perShare: { amount: '0.2740', currency: 'USD' },
+      kind: 'MONTHLY',
+      trailingYield: '0.0551',
+      url: null,
+    }
+    installBridge(({ path }) =>
+      path === '/fundamentals/dividends?market=US&code=AAPL'
+        ? ok(
+            dividends({
+              symbol: apple,
+              paymentsPerYear: 12,
+              latest: monthly,
+              upcoming: monthly,
+              payments: [monthly],
+            }),
+          )
+        : status(404),
+    )
+    renderTab(apple)
+    const table = await screen.findByRole('table', { name: '배당 내역' })
+    expect(within(table).getAllByRole('row')[1]?.textContent).toBe(
+      '2026-11-30 월2026-12-15US$ 0.27405.51%',
+    )
+    expect(within(table).queryByRole('button')).toBeNull()
+    expect(screen.getByLabelText('배당 요약').textContent).toContain('월')
+    expect(screen.getByLabelText('다음 배당').textContent).toContain(
+      '배당락일은 2026-11-28입니다. 그 전날까지 사야 이번 배당을 받습니다.',
+    )
+    expect(screen.getByText(/출처는 Massive이며/)).toBeDefined()
   })
 })

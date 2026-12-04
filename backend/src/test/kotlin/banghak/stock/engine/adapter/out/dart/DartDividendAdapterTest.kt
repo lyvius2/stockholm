@@ -5,9 +5,9 @@ import banghak.stock.core.domain.account.SecretKey
 import banghak.stock.core.domain.account.SecretValue
 import banghak.stock.core.domain.error.DisclosureUnavailableException
 import banghak.stock.core.domain.error.SecretMissingException
+import banghak.stock.core.domain.market.DividendAmount
 import banghak.stock.core.domain.market.DividendKind
 import banghak.stock.core.domain.money.Currency
-import banghak.stock.core.domain.money.Money
 import banghak.stock.core.port.DividendReceipt
 import banghak.stock.core.port.DividendReceiptPage
 import banghak.stock.core.port.DividendReceiptQuery
@@ -26,6 +26,7 @@ import com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor
 import com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig
 import java.io.ByteArrayOutputStream
+import java.math.BigDecimal
 import java.nio.charset.Charset
 import java.time.LocalDate
 import java.util.zip.ZipEntry
@@ -220,7 +221,7 @@ class DartDividendAdapterTest {
     private fun fixture(receiptNo: String): ByteArray =
         javaClass.getResource("/wiremock/dart/document-dividend-$receiptNo.xml")!!.readBytes()
 
-    private fun krw(amount: String) = Money.of(amount, Currency.KRW)
+    private fun krw(amount: String) = DividendAmount(BigDecimal(amount), Currency.KRW)
 
     companion object {
         private val QUARTERLY_DOCUMENT =

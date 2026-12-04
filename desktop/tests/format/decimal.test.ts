@@ -1,8 +1,11 @@
 import {
   formatDecimal,
   formatHundredMillions,
+  formatLargeAmount,
+  formatMillions,
   formatMoney,
   formatPercentFromRatio,
+  largeUnitOf,
   signOf,
 } from '@renderer/shared/format/decimal'
 
@@ -37,5 +40,15 @@ describe('decimal 표기', () => {
     expect(formatHundredMillions('-150000000000')).toBe('-1,500')
     expect(formatHundredMillions('99999999')).toBe('0')
     expect(formatHundredMillions('abc')).toBe('abc')
+  })
+
+  it('달러 금액을 백만 달러로 줄여 적고, 통화에 맞는 단위를 고름', () => {
+    expect(formatMillions('478834000000.00')).toBe('478,834')
+    expect(formatMillions('-1500000')).toBe('-1')
+    expect(formatMillions('999999.99')).toBe('0')
+    expect(formatLargeAmount({ amount: '478834000000.00', currency: 'USD' })).toBe('478,834')
+    expect(formatLargeAmount({ amount: '333605938000000', currency: 'KRW' })).toBe('3,336,059')
+    expect(largeUnitOf('USD')).toBe('백만 달러')
+    expect(largeUnitOf('KRW')).toBe('억원')
   })
 })

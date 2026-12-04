@@ -15,37 +15,51 @@ const KIND_LABELS: Record<ApiDividendPayment['kind'], string> = {
   YEAR_END: '결산',
   QUARTERLY: '분기',
   INTERIM: '중간',
+  MONTHLY: '월',
+  SEMIANNUAL: '반기',
+  ANNUAL: '연',
+  SPECIAL: '특별',
   OTHER: '기타',
 }
 
 const FREQUENCY_LABELS: Record<number, string> = { 1: '연 1회', 2: '반기', 4: '분기', 12: '월' }
 
 const percent = (ratio: string | null) => (ratio === null ? '—' : formatPercentFromRatio(ratio))
-const won = (payment: ApiDividendPayment) => `${formatDecimal(payment.perShare.amount)}원`
+/** 1주당 배당금. 원화는 1,444원, 달러는 US$ 0.2625처럼 받은 자릿수 그대로 적음. */
+function perShare(payment: ApiDividendPayment): string {
+  const amount = formatDecimal(payment.perShare.amount)
+  return payment.perShare.currency === 'USD' ? 'US' + DOLLAR_SIGN + ' ' + amount : amount + '원'
+}
+
+const DOLLAR_SIGN = '\u0024'
 
 /**
  * 종목 정보 서랍의 배당 탭: 주기·직전 배당·평균 수익률, 수익률 추이, 다음 배당, 배당 내역.
  * 날짜는 모두 배당기준일 기준이며 수익률은 데몬이 계산한 값을 적기만 함.
+ * 국내는 DART의 배당 결정 공시, 미국은 Massive의 배당 내역이 원천임.
  */
 export function DividendsTab({ symbol }: { readonly symbol: StreamSymbol }) {
   const dividends = useQuery({
     queryKey: ['fundamentals', 'dividends', symbol.market, symbol.code] as const,
     queryFn: () => knowledgeApi(localClient).dividends(symbol),
-    enabled: symbol.market === 'KR',
     retry: false,
     staleTime: 60 * 60_000,
   })
-  if (symbol.market !== 'KR')
-    return <p className="placeholder small">미국 종목의 배당은 준비 중입니다</p>
   if (dividends.isPending)
     return (
       <p className="placeholder small">
-        배당 공시를 읽고 있습니다. 처음 여는 종목은 십여 초가 걸릴 수 있습니다
+        배당 내역을 읽고 있습니다. 처음 여는 종목은 십여 초가 걸릴 수 있습니다
       </p>
     )
   if (dividends.isError) return <LoadFailure error={dividends.error} />
   if (dividends.data.payments.length === 0)
-    return <p className="placeholder small">최근 여섯 해에 배당 결정 공시가 없습니다</p>
+    return (
+      <p className="placeholder small">
+        {symbol.market === 'KR'
+          ? '최근 여섯 해에 배당 결정 공시가 없습니다'
+          : '배당 내역이 없는 종목입니다'}
+      </p>
+    )
   return <History dividends={dividends.data} />
 }
 
@@ -54,8 +68,8 @@ function LoadFailure({ error }: { readonly error: unknown }) {
   return (
     <p className={isMissing ? 'placeholder small' : 'warn small'}>
       {isMissing
-        ? '배당 공시를 찾을 수 없는 종목입니다'
-        : '배당 공시를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요'}
+        ? '배당 내역을 찾을 수 없는 종목입니다'
+        : '배당 내역을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요'}
     </p>
   )
 }
@@ -72,7 +86,7 @@ function History({ dividends }: { readonly dividends: ApiDividends }) {
         </div>
         <div className="summary-cell">
           <dt>직전 1주당 배당금</dt>
-          <dd className="num">{latest === null ? '—' : won(latest)}</dd>
+          <dd className="num">{latest === null ? '—' : perShare(latest)}</dd>
           <dd className="small num">
             {latest === null ? '—' : `${latest.recordDate} · ${KIND_LABELS[latest.kind]}`}
           </dd>
@@ -98,23 +112,33 @@ function History({ dividends }: { readonly dividends: ApiDividends }) {
           {dividends.payments.map((payment) => (
             <tr key={`${payment.recordDate}-${payment.kind}`}>
               <th scope="row">
-                <button type="button" className="link" onClick={() => openExternal(payment.url)}>
-                  {payment.recordDate}
-                </button>{' '}
+                <RecordDate payment={payment} />{' '}
                 <span className="small">{KIND_LABELS[payment.kind]}</span>
               </th>
               <td>{payment.payableOn ?? '미정'}</td>
-              <td className="num">{won(payment)}</td>
+              <td className="num">{perShare(payment)}</td>
               <td className="num">{percent(payment.trailingYield)}</td>
             </tr>
           ))}
         </tbody>
       </table>
       <p className="small financial-note">
-        배당 결정 공시 기준이며 날짜는 배당기준일입니다. 배당수익률은 그날까지 최근 12개월 배당 합을
-        그날 종가로 나눈 값입니다. 결산배당의 지급일은 주주총회 뒤에 정해져 공시에 없습니다.
+        {dividends.symbol.market === 'KR'
+          ? '배당 결정 공시 기준이며 날짜는 배당기준일입니다. 배당수익률은 그날까지 최근 12개월 배당 합을 그날 종가로 나눈 값입니다. 결산배당의 지급일은 주주총회 뒤에 정해져 공시에 없습니다.'
+          : '출처는 Massive이며 날짜는 배당기준일입니다. 금액은 뒤에 있은 주식 분할을 반영한 값이고, 배당수익률은 그날까지 최근 12개월 배당 합을 그날 종가(수정주가)로 나눈 값입니다.'}
       </p>
     </>
+  )
+}
+
+/** 국내 배당은 기준일을 누르면 결정 공시 원문을 열고, 원문이 없는 미국 배당은 날짜만 적음. */
+function RecordDate({ payment }: { readonly payment: ApiDividendPayment }) {
+  const url = payment.url
+  if (url === null) return <span className="num">{payment.recordDate}</span>
+  return (
+    <button type="button" className="link" onClick={() => openExternal(url)}>
+      {payment.recordDate}
+    </button>
   )
 }
 
@@ -134,10 +158,12 @@ function Upcoming({ payment }: { readonly payment: ApiDividendPayment }) {
       <dd>
         기준일 <span className="num">{payment.recordDate}</span> · 지급{' '}
         <span className="num">{payment.payableOn ?? '미정'}</span> · 1주당{' '}
-        <span className="num">{won(payment)}</span>
+        <span className="num">{perShare(payment)}</span>
       </dd>
       <dd className="small">
-        배당기준일에 주주여야 받습니다. 결제에 2영업일이 걸리므로 기준일 2영업일 전까지 사야 합니다.
+        {payment.exDate === null
+          ? '배당기준일에 주주여야 받습니다. 결제에 2영업일이 걸리므로 기준일 2영업일 전까지 사야 합니다.'
+          : '배당락일은 ' + payment.exDate + '입니다. 그 전날까지 사야 이번 배당을 받습니다.'}
       </dd>
     </dl>
   )

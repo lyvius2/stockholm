@@ -55,7 +55,7 @@ describe('FinancialsTab', () => {
     expect(rows[0]?.textContent).toBe('연결 · 억원20252024')
     expect(rows[1]?.textContent).toBe('매출액3,336,0593,008,709')
     expect(rows[4]?.textContent).toBe('영업이익률13.07%13.07%')
-    expect(rows[6]?.textContent).toBe('EPS(원)6,6056,605')
+    expect(rows[6]?.textContent).toBe('EPS6,6056,605')
     expect(rows[8]?.textContent).toBe('ROE10.36%10.36%')
     const summary = screen.getByLabelText('재무 요약')
     expect(summary.textContent).toContain('매출액 · 2025')
@@ -82,18 +82,53 @@ describe('FinancialsTab', () => {
     expect(screen.getByLabelText('재무 요약').textContent).toContain('전년 대비 —')
   })
 
-  it('사업보고서가 없으면 없다고 알리고, 다른 실패는 다시 열어 보라고 알리며, 미국 종목은 묻지 않음', async () => {
+  it('연간 보고서가 없으면 없다고 알리고, 다른 실패는 다시 열어 보라고 알림', async () => {
     response = () => status(404, { code: 'NotFoundException', message: '없음' })
     const first = renderTab()
-    expect(await screen.findByText(/아직 사업보고서가 없거나/)).toBeDefined()
+    expect(await screen.findByText(/아직 연간 보고서가 없거나/)).toBeDefined()
     first.unmount()
 
     response = () => status(503, { code: 'X', message: '실패' })
     const second = renderTab()
     expect(await screen.findByText(/재무제표를 불러오지 못했습니다/)).toBeDefined()
     second.unmount()
+  })
 
-    renderTab({ market: 'US', code: 'NVDA' })
-    expect(screen.getByText('미국 종목의 재무제표는 준비 중입니다')).toBeDefined()
+  it('미국 종목은 금액을 백만 달러로, 주당이익을 달러 그대로 적고 연간 보고서 기준임을 알림', async () => {
+    const usd = (amount: string) => ({ amount, currency: 'USD' as const })
+    const apple = { market: 'US', code: 'AAPL' } as const
+    installBridge(({ path }) =>
+      path === '/fundamentals/financials?market=US&code=AAPL'
+        ? ok({
+            symbol: apple,
+            basis: 'CONSOLIDATED',
+            receiptNo: '0000320193-26-000026',
+            url: 'https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/',
+            fetchedAt: '2026-12-03T00:00:00Z',
+            years: [
+              {
+                year: 2026,
+                revenue: usd('478834000000.00'),
+                revenueGrowth: '0.150598',
+                grossProfit: usd('233602000000.00'),
+                operatingIncome: usd('158063000000.00'),
+                operatingMargin: '0.330099',
+                netIncome: usd('132175000000.00'),
+                earningsPerShare: usd('8.98'),
+                debtRatio: '2.609039',
+                returnOnEquity: '1.179155',
+              },
+            ],
+          })
+        : status(404),
+    )
+    renderTab(apple)
+    const table = await screen.findByRole('table', { name: '재무제표' })
+    const rows = within(table).getAllByRole('row')
+    expect(rows[0]?.textContent).toBe('연결 · 백만 달러2026')
+    expect(rows[1]?.textContent).toBe('매출액478,834')
+    expect(rows[6]?.textContent).toBe('EPS8.98')
+    expect(screen.getByText(/연간 보고서\(10-K\) 기준이며/)).toBeDefined()
+    expect(screen.getByRole('button', { name: '연간 보고서 원문 ↗' })).toBeDefined()
   })
 })

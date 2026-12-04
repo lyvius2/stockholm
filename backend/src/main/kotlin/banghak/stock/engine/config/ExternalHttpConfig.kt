@@ -6,6 +6,7 @@ import banghak.stock.engine.adapter.out.dart.DartDisclosureClient
 import banghak.stock.engine.adapter.out.dart.DartDividendClient
 import banghak.stock.engine.adapter.out.dart.DartFinancialsClient
 import banghak.stock.engine.adapter.out.edgar.EdgarArchiveClient
+import banghak.stock.engine.adapter.out.edgar.EdgarFactsClient
 import banghak.stock.engine.adapter.out.edgar.EdgarSubmissionsClient
 import banghak.stock.engine.adapter.out.edgar.EdgarTickerClient
 import banghak.stock.engine.adapter.out.fred.FredObservationsClient
@@ -18,6 +19,7 @@ import banghak.stock.engine.adapter.out.llm.AnthropicModelsClient
 import banghak.stock.engine.adapter.out.llm.DeepSeekModelsClient
 import banghak.stock.engine.adapter.out.llm.OllamaTagsClient
 import banghak.stock.engine.adapter.out.llm.OpenAiModelsClient
+import banghak.stock.engine.adapter.out.massive.MassiveDividendClient
 import banghak.stock.engine.adapter.out.massive.MassiveReferenceClient
 import banghak.stock.engine.adapter.out.naver.NaverSearchClient
 import banghak.stock.engine.adapter.out.odcloud.OdcloudNpsCatalogClient
@@ -81,9 +83,13 @@ class ExternalHttpConfig(
 
     @Bean fun edgarSubmissionsClient(): EdgarSubmissionsClient = create(endpoints.secDataBaseUrl)
 
+    @Bean fun edgarFactsClient(): EdgarFactsClient = create(endpoints.secDataBaseUrl)
+
     @Bean fun fredObservationsClient(): FredObservationsClient = create(endpoints.fredBaseUrl)
 
     @Bean fun massiveReferenceClient(): MassiveReferenceClient = create(endpoints.massiveBaseUrl)
+
+    @Bean fun massiveDividendClient(): MassiveDividendClient = create(endpoints.massiveBaseUrl)
 
     @Bean fun naverSearchClient(): NaverSearchClient = create(endpoints.naverBaseUrl)
 

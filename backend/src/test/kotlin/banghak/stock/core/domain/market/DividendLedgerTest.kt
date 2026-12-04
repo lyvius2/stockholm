@@ -1,7 +1,6 @@
 package banghak.stock.core.domain.market
 
 import banghak.stock.core.domain.money.Currency
-import banghak.stock.core.domain.money.Money
 import banghak.stock.core.domain.money.Percent
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -212,5 +211,5 @@ class DividendLedgerTest {
             preferredPerShare = null,
         )
 
-    private fun krw(amount: String) = Money.of(amount, Currency.KRW)
+    private fun krw(amount: String) = DividendAmount(BigDecimal(amount), Currency.KRW)
 }

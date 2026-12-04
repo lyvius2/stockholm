@@ -3,6 +3,7 @@ package banghak.stock.core.port
 import banghak.stock.core.domain.market.DividendDecision
 import banghak.stock.core.domain.market.FinancialStatements
 import banghak.stock.core.domain.market.StatementBasis
+import banghak.stock.core.domain.market.Symbol
 import java.time.Instant
 import java.time.LocalDate
 
@@ -69,4 +70,30 @@ interface DividendStorePort {
     fun decisionsOf(corpCode: String): List<DividendDecision>
 
     fun save(corpCode: String, decision: DividendDecision, at: Instant)
+}
+
+/** 미국 종목 재무제표의 출처. */
+interface UsFundamentalsPort {
+    /**
+     * 한 회사의 최근 연간 보고서들에 실린 재무제표(최근 회계연도부터 세 해까지).
+     * 연간 보고서가 없거나 표준 항목으로 적지 않은 회사면 null.
+     *
+     * @param cik 출처에서의 회사 식별자(SEC CIK)
+     * @throws banghak.stock.core.domain.error.SecretMissingException 출처에 밝힐 연락처가 설정되지 않았으면 발생함
+     * @throws banghak.stock.core.domain.error.DisclosureUnavailableException 받지 못했으면 발생함
+     */
+    fun annual(cik: String): FinancialStatements?
+}
+
+/** 미국 종목 배당 내역의 출처. */
+interface UsDividendPort {
+    /**
+     * 종목의 배당 내역을 배당락일이 늦은 것부터 돌려줌.
+     * 배당기준일이 없는 줄은 배당락일을 기준일로 삼고, 달러가 아닌 배당은 넣지 않음.
+     *
+     * @throws banghak.stock.core.domain.error.SecretMissingException 출처의 키가 등록되지 않았으면 발생함
+     * @throws banghak.stock.core.domain.error.MarketDataUnavailableException 받지 못했거나 호출 한도를 넘었으면
+     * 발생함
+     */
+    fun decisions(symbol: Symbol): List<DividendDecision>
 }

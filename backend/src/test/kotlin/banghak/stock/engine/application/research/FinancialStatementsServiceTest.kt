@@ -2,6 +2,7 @@ package banghak.stock.engine.application.research
 
 import banghak.stock.core.domain.error.DisclosureUnavailableException
 import banghak.stock.core.domain.knowledge.KrCorp
+import banghak.stock.core.domain.knowledge.UsCompany
 import banghak.stock.core.domain.market.FinancialStatements
 import banghak.stock.core.domain.market.FinancialYear
 import banghak.stock.core.domain.market.Market
@@ -11,6 +12,8 @@ import banghak.stock.core.domain.money.Currency
 import banghak.stock.core.domain.money.Money
 import banghak.stock.core.port.CorpDirectoryStorePort
 import banghak.stock.core.port.FundamentalsPort
+import banghak.stock.core.port.UsCompanyDirectoryStorePort
+import banghak.stock.core.port.UsFundamentalsPort
 import banghak.stock.support.MutableClock
 import java.time.Duration
 import java.time.Instant
@@ -47,7 +50,26 @@ class FinancialStatementsServiceTest {
 
             override fun lastSyncedAt(): Instant? = null
         }
-    private val service = FinancialStatementsService(source, corps, clock)
+    private val apple = Symbol(Market.US, "AAPL")
+    private val usRequests = mutableListOf<String>()
+    private var usStatements: FinancialStatements? = null
+    private val usSource =
+        object : UsFundamentalsPort {
+            override fun annual(cik: String): FinancialStatements? {
+                usRequests += cik
+                failure?.let { throw it }
+                return usStatements
+            }
+        }
+    private val usCompanies =
+        object : UsCompanyDirectoryStorePort {
+            override fun replace(companies: List<UsCompany>, at: Instant) = Unit
+
+            override fun cikOf(symbol: Symbol): String? = "0000320193".takeIf { symbol == apple }
+
+            override fun lastSyncedAt(): Instant? = null
+        }
+    private val service = FinancialStatementsService(source, corps, usSource, usCompanies, clock)
 
     @Test
     @DisplayName("지난해 사업보고서의 연결 재무제표를 먼저 묻고, 하루 동안은 다시 묻지 않음")
@@ -86,7 +108,7 @@ class FinancialStatementsServiceTest {
     }
 
     @Test
-    @DisplayName("보고서가 없는 종목은 없다고 기억해 하루 동안 다시 묻지 않고, 미국 종목과 고유번호를 모르는 종목은 묻지 않음")
+    @DisplayName("보고서가 없는 종목은 없다고 기억해 하루 동안 다시 묻지 않고, 식별자를 모르는 종목은 묻지 않으며 국내 원문 주소는 DART 뷰어임")
     fun remembersAbsenceAndSkipsUnknown() {
         assertThat(service.annual(samsung)).isNull()
         assertThat(service.annual(samsung)).isNull()
@@ -95,6 +117,29 @@ class FinancialStatementsServiceTest {
         assertThat(service.annual(Symbol(Market.US, "NVDA"))).isNull()
         assertThat(service.annual(Symbol(Market.KR, "000660"))).isNull()
         assertThat(requests).hasSize(4)
+        assertThat(usRequests).isEmpty()
+
+        clock.advance(Duration.ofHours(24))
+        available[2025 to StatementBasis.CONSOLIDATED] =
+            statements(StatementBasis.CONSOLIDATED, 2025)
+        assertThat(service.annual(samsung)?.sourceUrl)
+            .isEqualTo("https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260311000001")
+    }
+
+    @Test
+    @DisplayName("미국 종목은 CIK로 SEC의 연간 보고서 재무제표를 받아 하루 동안 기억하고, 원문 주소는 그 보고서의 SEC 폴더임")
+    fun americanStatementsFromSec() {
+        usStatements =
+            statements(StatementBasis.CONSOLIDATED, 2025).copy(receiptNo = "0000320193-25-000079")
+
+        val financials = service.annual(apple)
+        service.annual(apple)
+
+        assertThat(financials?.statements?.years?.single()?.year).isEqualTo(2025)
+        assertThat(financials?.sourceUrl)
+            .isEqualTo("https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/")
+        assertThat(usRequests).containsExactly("0000320193")
+        assertThat(requests).isEmpty()
     }
 
     @Test

@@ -51,7 +51,7 @@ data class FinancialYear(
 /**
  * 한 회사의 최근 사업연도들의 재무제표.
  *
- * @param receiptNo 근거가 된 사업보고서의 접수번호
+ * @param receiptNo 근거가 된 연간 보고서의 접수번호(국내는 DART 접수번호, 미국은 SEC 접수번호)
  * @param years 최근 연도부터. 한 사업보고서에 실린 당기·전기·전전기임
  */
 data class FinancialStatements(
@@ -71,9 +71,14 @@ data class FinancialStatements(
     }
 }
 
-/** 화면에 보일 종목의 재무제표와 읽은 시각. */
+/**
+ * 화면에 보일 종목의 재무제표와 읽은 시각.
+ *
+ * @param sourceUrl 근거가 된 보고서를 여는 주소
+ */
 data class StockFinancials(
     val symbol: Symbol,
     val statements: FinancialStatements,
     val fetchedAt: Instant,
+    val sourceUrl: String,
 )

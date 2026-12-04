@@ -5,6 +5,7 @@ import banghak.stock.core.domain.knowledge.KrDisclosure
 import banghak.stock.core.domain.market.DividendPayment
 import banghak.stock.core.domain.market.FinancialStatements
 import banghak.stock.core.domain.market.FinancialYear
+import banghak.stock.core.domain.market.Market
 import banghak.stock.core.domain.market.StockDividends
 import banghak.stock.core.domain.market.StockFinancials
 import banghak.stock.core.usecase.BrowseDividendsUseCase
@@ -62,7 +63,7 @@ data class FinancialsResponse(
                 symbol = SymbolDto.of(financials.symbol),
                 basis = financials.statements.basis.name,
                 receiptNo = financials.statements.receiptNo,
-                url = KrDisclosure.viewerUrlOf(financials.statements.receiptNo),
+                url = financials.sourceUrl,
                 fetchedAt = financials.fetchedAt,
                 years =
                     financials.statements.years.map {
@@ -74,21 +75,29 @@ data class FinancialsResponse(
 
 data class DividendPaymentDto(
     val recordDate: String,
+    val exDate: String?,
     val payableOn: String?,
     val perShare: MoneyDto,
     val kind: String,
     val trailingYield: String?,
-    val url: String,
+    val url: String?,
 ) {
     companion object {
-        fun of(payment: DividendPayment) =
+        fun of(payment: DividendPayment, market: Market) =
             DividendPaymentDto(
                 recordDate = payment.recordDate.toString(),
+                exDate = payment.exDate?.toString(),
                 payableOn = payment.payableOn?.toString(),
-                perShare = MoneyDto.of(payment.perShare),
+                perShare =
+                    MoneyDto(
+                        payment.perShare.amount.toPlainString(),
+                        payment.perShare.currency.name,
+                    ),
                 kind = payment.kind.name,
                 trailingYield = payment.trailingYield?.ratio?.toPlainString(),
-                url = KrDisclosure.viewerUrlOf(payment.receiptNo),
+                // 국내 배당은 결정 공시의 원문으로 이어지고, 미국 배당 자료에는 원문이 없음
+                url =
+                    if (market == Market.KR) KrDisclosure.viewerUrlOf(payment.receiptNo) else null,
             )
     }
 }
@@ -109,12 +118,13 @@ data class DividendsResponse(
     companion object {
         fun of(dividends: StockDividends): DividendsResponse {
             val history = dividends.history
+            val market = dividends.symbol.market
             return DividendsResponse(
                 symbol = SymbolDto.of(dividends.symbol),
                 checkedAt = dividends.checkedAt,
                 paymentsPerYear = history.paymentsPerYear,
                 recordMonths = history.recordMonths,
-                latest = history.latest?.let(DividendPaymentDto::of),
+                latest = history.latest?.let { DividendPaymentDto.of(it, market) },
                 averageAnnualYield = history.averageAnnualYield?.ratio?.toPlainString(),
                 yieldTrend =
                     history.yieldTrend.map {
@@ -123,8 +133,8 @@ data class DividendsResponse(
                             it.trailingYield.ratio.toPlainString(),
                         )
                     },
-                upcoming = history.upcoming?.let(DividendPaymentDto::of),
-                payments = history.payments.map(DividendPaymentDto::of),
+                upcoming = history.upcoming?.let { DividendPaymentDto.of(it, market) },
+                payments = history.payments.map { DividendPaymentDto.of(it, market) },
             )
         }
     }

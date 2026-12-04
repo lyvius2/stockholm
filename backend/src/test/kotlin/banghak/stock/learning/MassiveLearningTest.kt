@@ -1,8 +1,19 @@
 package banghak.stock.learning
 
+import banghak.stock.core.domain.account.SecretKey
+import banghak.stock.core.domain.account.SecretValue
+import banghak.stock.core.domain.market.Market
+import banghak.stock.core.domain.market.Symbol
+import banghak.stock.engine.adapter.out.keychain.SecretReader
+import banghak.stock.engine.adapter.out.massive.MassiveDividendAdapter
+import banghak.stock.engine.adapter.out.massive.MassiveDividendClient
+import banghak.stock.shared.config.HttpProperties
+import banghak.stock.shared.config.OkHttpConfig
+import banghak.stock.shared.config.RetrofitFactory
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.databind.node.ObjectNode
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.assertj.core.api.Assertions.assertThat
@@ -78,6 +89,37 @@ class MassiveLearningTest : LearningTestSupport() {
         notes.finding("연속 ${BURST}회 호출의 상태 코드: $statuses")
 
         assertThat(statuses.first()).isEqualTo(200)
+    }
+
+    @Test
+    @Order(3)
+    @DisplayName("제품의 배당 어댑터가 실제 배당 내역을 배당락일이 늦은 것부터 읽고, 분기배당과 월배당 종목의 구분을 기록함")
+    fun productionAdapterReadsDividends() {
+        Thread.sleep(WINDOW_MILLIS)
+        val massiveKey = apiKey
+        val adapter =
+            MassiveDividendAdapter(
+                RetrofitFactory(OkHttpConfig().okHttpClient(HttpProperties()))
+                    .create("$BASE/".toHttpUrl())
+                    .create(MassiveDividendClient::class.java),
+                object : SecretReader {
+                    override fun read(key: SecretKey) = SecretValue.of(massiveKey)
+                },
+            )
+        listOf("AAPL", "O", "GOOGL").forEach { ticker ->
+            val decisions = adapter.decisions(Symbol(Market.US, ticker))
+            notes.finding(
+                "제품 배당 어댑터[$ticker]: ${decisions.size}건, 구분 ${decisions.groupingBy { it.kind }.eachCount()}, " +
+                    "기간 ${decisions.lastOrNull()?.recordDate}~${decisions.firstOrNull()?.recordDate}"
+            )
+            decisions.take(3).forEach {
+                notes.finding(
+                    "  기준일 ${it.recordDate} 배당락 ${it.exDate} 지급 ${it.payableOn} 금액 ${it.commonPerShare?.amount} ${it.kind}"
+                )
+            }
+            assertThat(decisions.mapNotNull { it.exDate })
+                .isSortedAccordingTo(Comparator.reverseOrder())
+        }
     }
 
     private fun get(path: String): Reply {

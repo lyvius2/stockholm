@@ -1,10 +1,10 @@
 package banghak.stock.engine.adapter.out.persistence
 
+import banghak.stock.core.domain.market.DividendAmount
 import banghak.stock.core.domain.market.DividendDecision
 import banghak.stock.core.domain.market.DividendKind
 import banghak.stock.core.domain.market.KrxStockDaily
 import banghak.stock.core.domain.money.Currency
-import banghak.stock.core.domain.money.Money
 import banghak.stock.core.port.DividendStorePort
 import banghak.stock.core.port.KrxDailyStorePort
 import banghak.stock.support.EngineDatabaseTest
@@ -45,8 +45,8 @@ class DividendPersistenceTest : EngineDatabaseTest() {
                 kind = DividendKind.QUARTERLY,
                 recordDate = LocalDate.of(2026, 9, 30),
                 payableOn = LocalDate.of(2026, 11, 27),
-                commonPerShare = Money.of("361", Currency.KRW),
-                preferredPerShare = Money.of("362.5", Currency.KRW),
+                commonPerShare = DividendAmount(BigDecimal("361"), Currency.KRW),
+                preferredPerShare = DividendAmount(BigDecimal("362.5"), Currency.KRW),
             )
         val unreadable =
             quarterly.copy(
@@ -59,7 +59,11 @@ class DividendPersistenceTest : EngineDatabaseTest() {
             )
         store.save("00126380", quarterly, at)
         store.save("00126380", unreadable, at)
-        store.save("00126380", quarterly.copy(commonPerShare = Money.of("999", Currency.KRW)), at)
+        store.save(
+            "00126380",
+            quarterly.copy(commonPerShare = DividendAmount(BigDecimal("999"), Currency.KRW)),
+            at,
+        )
         store.save("00164779", quarterly.copy(receiptNo = "20261029800002"), at)
 
         assertThat(store.decisionsOf("00126380")).containsExactly(unreadable, quarterly)

@@ -4,7 +4,9 @@ import banghak.stock.core.domain.account.SecretKey
 import banghak.stock.core.domain.account.SecretValue
 import banghak.stock.core.domain.guardrail.UsFilingClassifier
 import banghak.stock.engine.adapter.out.edgar.EdgarArchiveClient
+import banghak.stock.engine.adapter.out.edgar.EdgarFactsClient
 import banghak.stock.engine.adapter.out.edgar.EdgarFilingsAdapter
+import banghak.stock.engine.adapter.out.edgar.EdgarFinancialsAdapter
 import banghak.stock.engine.adapter.out.edgar.EdgarPensionHoldingsAdapter
 import banghak.stock.engine.adapter.out.edgar.EdgarSubmissionsClient
 import banghak.stock.engine.adapter.out.edgar.EdgarTickerAdapter
@@ -314,6 +316,70 @@ class EdgarLearningTest : LearningTestSupport() {
     }
 
     @Test
+    @Order(21)
+    @DisplayName("제품의 재무 어댑터가 실제 company facts에서 제조·은행·1월 결산 회사의 연간 재무제표를 뽑고, 애플 자료를 픽스처로 남김")
+    fun productionAdapterReadsAnnualFinancials() {
+        val factory = RetrofitFactory(OkHttpConfig().okHttpClient(HttpProperties()))
+        val email = requireSecret("SEC_CONTACT_EMAIL")
+        val adapter =
+            EdgarFinancialsAdapter(
+                factory.create("$DATA/".toHttpUrl()).create(EdgarFactsClient::class.java),
+                EdgarUserAgent(
+                    object : SecretReader {
+                        override fun read(key: SecretKey) = SecretValue.of(email)
+                    }
+                ),
+            )
+        FINANCIAL_SAMPLES.forEach { (label, cik) ->
+            Thread.sleep(CALL_GAP_MILLIS)
+            val statements = adapter.annual(cik)
+            finding(
+                "제품 재무 어댑터[$label]: 접수번호 ${statements?.receiptNo}, 연도 ${statements?.years?.map { it.year }}"
+            )
+            statements?.years?.forEach { year ->
+                finding(
+                    "  ${year.year}: 매출 ${year.revenue?.amount} 매출총이익 ${year.grossProfit?.amount} 영업이익 ${year.operatingIncome?.amount} " +
+                        "순이익 ${year.netIncome?.amount} EPS ${year.earningsPerShare?.amount} 자산 ${year.assets?.amount} " +
+                        "부채 ${year.liabilities?.amount} 자본 ${year.equity?.amount}"
+                )
+            }
+            assertThat(statements?.years).isNotEmpty()
+        }
+
+        // 어댑터 테스트용 픽스처: 쓰는 태그의 연간 보고서 줄만 남김
+        val facts = get("$DATA/api/xbrl/companyfacts/CIK$APPLE.json").json()
+        val trimmed = mapper.createObjectNode()
+        trimmed.put("cik", facts.path("cik").asLong())
+        trimmed.put("entityName", facts.path("entityName").asText())
+        val gaap = trimmed.putObject("facts").putObject("us-gaap")
+        // 건너뛰어야 하는 다른 분류와 쓰지 않는 태그도 하나씩 남겨 흘려 읽기를 확인함
+        trimmed
+            .withObject("/facts")
+            .putObject("dei")
+            .putObject("EntityCommonStockSharesOutstanding")
+        gaap.set<JsonNode>(
+            "AccountsPayableCurrent",
+            mapper.createObjectNode().put("label", "쓰지 않는 태그"),
+        )
+        FIXTURE_TAGS.forEach { tag ->
+            val units = facts.path("facts").path("us-gaap").path(tag).path("units")
+            if (units.isMissingNode) return@forEach
+            val kept = gaap.putObject(tag).putObject("units")
+            units.fieldNames().forEach { unit ->
+                kept
+                    .putArray(unit)
+                    .addAll(
+                        units.path(unit).filter {
+                            it.path("form").asText().startsWith("10-K") &&
+                                it.path("end").asText() >= FIXTURE_FROM
+                        }
+                    )
+            }
+        }
+        saveFixture("companyfacts-aapl", trimmed)
+    }
+
+    @Test
     @Order(9)
     @DisplayName("국민연금 13F 정정 보고서의 머리 문서에서 정정 유형 표기를 기록함")
     fun amendmentTypeOfPensionFilings() {
@@ -401,6 +467,26 @@ class EdgarLearningTest : LearningTestSupport() {
         private const val DATA = "https://data.sec.gov"
         private const val WWW = "https://www.sec.gov"
         private const val APPLE = "0000320193"
+        private val FINANCIAL_SAMPLES =
+            listOf(
+                "애플(9월 결산)" to APPLE,
+                "JP모건(은행)" to "0000019617",
+                "엔비디아(1월 결산)" to "0001045810",
+                "마이크로소프트(6월 결산)" to "0000789019",
+            )
+        private val FIXTURE_TAGS =
+            listOf(
+                "Revenues",
+                "RevenueFromContractWithCustomerExcludingAssessedTax",
+                "GrossProfit",
+                "OperatingIncomeLoss",
+                "NetIncomeLoss",
+                "EarningsPerShareDiluted",
+                "Assets",
+                "Liabilities",
+                "StockholdersEquity",
+            )
+        private const val FIXTURE_FROM = "2022-01-01"
         private const val NPS = "0001608046"
         private const val CALL_GAP_MILLIS = 500L
         private const val FIXTURE_ROWS = 5

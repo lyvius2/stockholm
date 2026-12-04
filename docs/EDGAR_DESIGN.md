@@ -151,3 +151,4 @@ F15의 `financial_statement`([`docs/STOCK_INFO_DESIGN.md`](STOCK_INFO_DESIGN.md)
 | 2026-12-02 | 학습 테스트 결과 반영: `www.sec.gov` 계열이 연락처 UA로 통과, 조건부 요청 미지원, companyfacts 크기·매출 태그 대체, 13F 정보표 파일 이름 |
 | 2026-12-02 | 11장 구현 현황 추가(티커와 CIK 대응 동기화) |
 | 2026-12-03 | 종목별 제출 목록을 화면이 열릴 때 받는 방식 구현(감시 없음, 10분 기억). 서식·8-K 항목 분류 표를 `UsFilingClassifier`로 고정. 애플 최근 1,000건의 59%가 서식 4 |
+| 2026-12-04 | company facts로 연간 재무제표를 뽑는 어댑터 구현(`EdgarFinancialsAdapter`·`EdgarFacts`): 흘려 읽기, 회계연도는 기간 종료일로 가림. 네 회사로 실측 |

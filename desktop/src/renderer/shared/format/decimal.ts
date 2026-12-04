@@ -71,3 +71,28 @@ export function formatHundredMillions(amount: string): string {
   if (kept === '') return '0'
   return formatDecimal(`${sign}${kept}`)
 }
+
+/**
+ * 달러 단위 금액을 백만 달러로 줄여 적음(`478834000000.00` → `478,834`).
+ * 뒤 여섯 자리를 떼는 문자열 연산이며 반올림하지 않고 버림. 백만 달러 미만은 `0`.
+ */
+export function formatMillions(amount: string): string {
+  const match = /^(-?)(\d+)(?:\.\d+)?$/.exec(amount.trim())
+  if (match === null) return amount
+  const [, sign = '', whole = ''] = match
+  const kept = whole.slice(0, -6)
+  if (kept === '') return '0'
+  return formatDecimal(sign + kept)
+}
+
+/** 재무제표처럼 큰 금액을 적는 단위. 원화는 억원, 달러는 백만 달러. */
+export function largeUnitOf(currency: string): string {
+  return currency === 'USD' ? '백만 달러' : '억원'
+}
+
+/** 큰 금액을 통화에 맞는 단위([largeUnitOf])로 줄여 적음. */
+export function formatLargeAmount(money: { amount: string; currency: string }): string {
+  return money.currency === 'USD'
+    ? formatMillions(money.amount)
+    : formatHundredMillions(money.amount)
+}

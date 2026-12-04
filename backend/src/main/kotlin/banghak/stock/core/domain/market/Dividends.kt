@@ -1,6 +1,7 @@
 package banghak.stock.core.domain.market
 
-import banghak.stock.core.domain.money.Money
+import banghak.stock.core.domain.error.InvalidValueException
+import banghak.stock.core.domain.money.Currency
 import banghak.stock.core.domain.money.Percent
 import banghak.stock.core.domain.money.RoundingRules
 import java.math.BigDecimal
@@ -8,12 +9,32 @@ import java.time.Instant
 import java.time.LocalDate
 import java.util.NavigableMap
 
-/** 배당의 구분. */
+/**
+ * 배당의 구분.
+ * 국내 공시는 결산·분기·중간으로, 미국 자료는 주기(월·분기·반기·연)와 특별배당으로 나뉨.
+ */
 enum class DividendKind {
     YEAR_END,
     QUARTERLY,
     INTERIM,
+    MONTHLY,
+    SEMIANNUAL,
+    ANNUAL,
+    SPECIAL,
     OTHER,
+}
+
+/**
+ * 1주당 배당금.
+ * 주당 금액은 통화의 최소 단위보다 잘게 적히므로(0.2425달러, 362.5원) 통화 자릿수로 반올림하지 않고 그대로 둠.
+ */
+data class DividendAmount(val amount: BigDecimal, val currency: Currency) {
+    init {
+        if (amount.signum() < 0) throw InvalidValueException("배당금은 음수일 수 없습니다: $amount")
+    }
+
+    val isPositive: Boolean
+        get() = amount.signum() > 0
 }
 
 /** 배당을 받는 주식의 종류. */
@@ -28,6 +49,7 @@ enum class ShareClass {
  *
  * @param payableOn 지급 예정일. 주주총회 승인이 필요한 결산배당은 공시에 적히지 않아 null임
  * @param preferredPerShare 종류주식(우선주)의 1주당 배당금. 종류주식이 없으면 null
+ * @param exDate 배당락일. 국내 결정 공시에는 없어 null
  */
 data class DividendDecision(
     val receiptNo: String,
@@ -35,10 +57,11 @@ data class DividendDecision(
     val kind: DividendKind,
     val recordDate: LocalDate?,
     val payableOn: LocalDate?,
-    val commonPerShare: Money?,
-    val preferredPerShare: Money?,
+    val commonPerShare: DividendAmount?,
+    val preferredPerShare: DividendAmount?,
+    val exDate: LocalDate? = null,
 ) {
-    fun perShareOf(shareClass: ShareClass): Money? =
+    fun perShareOf(shareClass: ShareClass): DividendAmount? =
         when (shareClass) {
             ShareClass.COMMON -> commonPerShare
             ShareClass.PREFERRED -> preferredPerShare
@@ -53,10 +76,11 @@ data class DividendDecision(
 data class DividendPayment(
     val recordDate: LocalDate,
     val payableOn: LocalDate?,
-    val perShare: Money,
+    val perShare: DividendAmount,
     val kind: DividendKind,
     val receiptNo: String,
     val trailingYield: Percent?,
+    val exDate: LocalDate? = null,
 )
 
 /** 어느 날의 최근 12개월 배당수익률. */
@@ -130,6 +154,7 @@ class DividendLedger(
             kind = payout.kind,
             receiptNo = payout.receiptNo,
             trailingYield = trailingYieldOn(payout.recordDate),
+            exDate = payout.exDate,
         )
 
     // 최근 24개월의 배당 횟수를 한 해 횟수로 바꿔 가장 가까운 주기(연·반기·분기·월)에 맞춤.
@@ -202,15 +227,23 @@ class DividendLedger(
     private fun payoutOf(decision: DividendDecision, shareClass: ShareClass): Payout? {
         val recordDate = decision.recordDate ?: return null
         val perShare = decision.perShareOf(shareClass)?.takeIf { it.isPositive } ?: return null
-        return Payout(recordDate, decision.payableOn, perShare, decision.kind, decision.receiptNo)
+        return Payout(
+            recordDate,
+            decision.payableOn,
+            perShare,
+            decision.kind,
+            decision.receiptNo,
+            decision.exDate,
+        )
     }
 
     private class Payout(
         val recordDate: LocalDate,
         val payableOn: LocalDate?,
-        val perShare: Money,
+        val perShare: DividendAmount,
         val kind: DividendKind,
         val receiptNo: String,
+        val exDate: LocalDate?,
     )
 
     companion object {

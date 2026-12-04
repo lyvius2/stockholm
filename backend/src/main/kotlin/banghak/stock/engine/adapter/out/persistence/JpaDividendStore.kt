@@ -1,9 +1,9 @@
 package banghak.stock.engine.adapter.out.persistence
 
+import banghak.stock.core.domain.market.DividendAmount
 import banghak.stock.core.domain.market.DividendDecision
 import banghak.stock.core.domain.market.DividendKind
 import banghak.stock.core.domain.money.Currency
-import banghak.stock.core.domain.money.Money
 import banghak.stock.core.port.DividendStorePort
 import banghak.stock.engine.adapter.out.persistence.entity.KrDividendDecisionEntity
 import banghak.stock.engine.adapter.out.persistence.repository.KrDividendDecisionRepository
@@ -49,8 +49,8 @@ class JpaDividendStore(private val decisions: KrDividendDecisionRepository) : Di
             kind = DividendKind.valueOf(row.kind),
             recordDate = row.recordDate?.let(LocalDate::parse),
             payableOn = row.payableOn?.let(LocalDate::parse),
-            commonPerShare = row.commonPerShare?.let { Money(it, currency) },
-            preferredPerShare = row.preferredPerShare?.let { Money(it, currency) },
+            commonPerShare = row.commonPerShare?.let { DividendAmount(it, currency) },
+            preferredPerShare = row.preferredPerShare?.let { DividendAmount(it, currency) },
         )
     }
 

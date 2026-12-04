@@ -111,3 +111,4 @@ JSON Schema(draft 2020-12)가 원본이고, 타입은 `generate.sh`가 quicktype
 | 2026-12-03 | `api-dividends` 추가(배당기준일 기준의 배당 이력·주기·수익률) |
 | 2026-12-04 | `api-market-sessions`: 장중 차트가 가로축으로 잡는 거래일 구간 `dayOpensAt`·`dayClosesAt` 추가(null 허용) |
 | 2026-12-04 | `api-industry` 추가(산업군 안 시가총액 순위·20거래일 수익률·관련 종목) |
+| 2026-12-04 | `api-dividends`: 미국 종목도 실음. `exDate` 추가, `url`을 null 허용으로, `kind`에 월·반기·연·특별 추가, `perShare`는 통화 자릿수로 반올림하지 않은 값. `api-financials`는 미국 종목(달러)도 실음 |
