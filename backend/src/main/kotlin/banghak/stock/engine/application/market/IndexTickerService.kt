@@ -1,5 +1,6 @@
 package banghak.stock.engine.application.market
 
+import banghak.stock.core.domain.error.BrokerAccessDeniedException
 import banghak.stock.core.domain.error.MarketDataUnavailableException
 import banghak.stock.core.domain.error.SecretMissingException
 import banghak.stock.core.domain.market.IndexCode
@@ -114,9 +115,17 @@ class IndexTickerService(
         } catch (e: SecretMissingException) {
             Fetch.Unconfigured
         } catch (e: MarketDataUnavailableException) {
-            log.warn("{}를 가져오지 못해 마지막 값을 그대로 둔다({})", code, e::class.simpleName)
-            Fetch.Failed
+            failed(code, e)
+        } catch (e: BrokerAccessDeniedException) {
+            // 토스가 키·허용 IP를 거부해도 갱신을 끊지 않음.
+            // 다른 출처(FRED)의 지수는 계속 받아야 함.
+            failed(code, e)
         }
+
+    private fun failed(code: IndexCode, cause: Exception): Fetch {
+        log.warn("{}를 가져오지 못해 마지막 값을 그대로 둔다({})", code, cause::class.simpleName)
+        return Fetch.Failed
+    }
 
     // 정규장 창을 지난 일주일부터 내일까지 모아 넘김.
     // 미국 장은 한국 날짜를 넘고, 연휴 뒤에는 가장 최근에 닫힌 시장을 며칠 전에서 찾아야 함

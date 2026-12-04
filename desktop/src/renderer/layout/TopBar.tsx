@@ -5,6 +5,7 @@ import { useCommunityStore } from '@renderer/data/store/community'
 import { useDrawersStore } from '@renderer/data/store/drawers'
 import { usePanelsStore } from '@renderer/data/store/panels'
 import { useStockStore } from '@renderer/data/store/stock'
+import { BrokerAccessBanner } from '@renderer/features/brokerAccess/BrokerAccessBanner'
 import { MarketSessionChips } from '@renderer/features/session/MarketSessionChips'
 import { IndexTicker } from '@renderer/features/ticker/IndexTicker'
 import { RESTRICTED_BANNER_TEXT, isRestricted } from '@renderer/features/restricted/restrictedMode'
@@ -196,6 +197,7 @@ export function TopBar({ user, onLogout, onSearch }: TopBarProps) {
           </button>
         </div>
       )}
+      {user !== null && !isRestricted(user) && <BrokerAccessBanner />}
     </header>
   )
 }

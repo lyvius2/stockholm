@@ -1,5 +1,6 @@
 package banghak.stock.engine.application.market
 
+import banghak.stock.core.domain.error.BrokerAccessDeniedException
 import banghak.stock.core.domain.error.MarketDataUnavailableException
 import banghak.stock.core.domain.error.SecretMissingException
 import banghak.stock.core.domain.market.IndexCode
@@ -216,6 +217,25 @@ class IndexTickerServiceTest {
         service.refreshIfEmpty()
         assertThat(service.current().quotes.first { it.code == IndexCode.KOSPI }.value)
             .isEqualByComparingTo("3412.85")
+    }
+
+    @Test
+    @DisplayName("토스가 접속을 거부해도 갱신이 끊기지 않고, 토스 지수는 지연으로 두며 다른 출처의 지수는 새로 받음")
+    fun keepsRefreshingWhenBrokerDeniesAccess() {
+        koreanRegular(LocalDate.of(2026, 10, 2))
+        macro.observations[MacroSeries.NIKKEI225] =
+            listOf(
+                MacroObservation(LocalDate.of(2026, 10, 1), BigDecimal("66364.20")),
+                MacroObservation(LocalDate.of(2026, 9, 30), BigDecimal("66000.00")),
+            )
+        indicators.failure = BrokerAccessDeniedException("토스가 접속을 거부함")
+
+        val ticker = service.refresh()
+
+        val states = ticker.entries.associate { it.code to it.state }
+        assertThat(states[IndexCode.KOSPI]).isEqualTo(IndexSourceState.DELAYED)
+        assertThat(states[IndexCode.KOSDAQ]).isEqualTo(IndexSourceState.DELAYED)
+        assertThat(states[IndexCode.NIKKEI225]).isEqualTo(IndexSourceState.FRESH)
     }
 
     @Test

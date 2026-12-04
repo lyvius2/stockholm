@@ -1,5 +1,6 @@
 import type { ApiMethod } from '../../../preload/bridge'
 import type { ApiError as ApiErrorBody } from '@renderer/generated/api-error'
+import { BROKER_ACCESS_DENIED, useBrokerAccessStore } from '@renderer/data/store/brokerAccess'
 import { ApiError, type Client } from './Client'
 
 interface ErrorBody {
@@ -23,9 +24,15 @@ export class LocalClient implements Client {
     const response = await window.stockholm.api.request(
       body === undefined ? { method, path } : { method, path, body },
     )
-    if (response.status >= 200 && response.status < 300) return response.body as T
+    const brokerAccess = useBrokerAccessStore.getState()
+    if (response.status >= 200 && response.status < 300) {
+      brokerAccess.noteSucceeded(path)
+      return response.body as T
+    }
     if (response.status === 401) window.dispatchEvent(new Event(UNAUTHORIZED_EVENT))
-    throw errorOf(response.status, (response.body ?? {}) as ErrorBody)
+    const error = errorOf(response.status, (response.body ?? {}) as ErrorBody)
+    if (error.code === BROKER_ACCESS_DENIED) brokerAccess.noteDenied(path, error.message)
+    throw error
   }
 }
 
