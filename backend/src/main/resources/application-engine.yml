@@ -93,6 +93,7 @@ resilience4j:
       toss-stock: { base-config: default, ignore-exceptions: [banghak.stock.core.domain.error.InvalidValueException] }
       toss-ranking: { base-config: default, ignore-exceptions: [banghak.stock.core.domain.error.InvalidValueException] }
       toss-market-indicator: { base-config: default, ignore-exceptions: [banghak.stock.core.domain.error.InvalidValueException] }
+      toss-trading-trend: { base-config: default, ignore-exceptions: [banghak.stock.core.domain.error.InvalidValueException] }
       # 주문 거부(400·404·409·422)는 증권사 장애가 아니므로 서킷에 세지 않음
       toss-order: { base-config: default, ignore-exceptions: [banghak.stock.core.domain.error.OrderRejectedException, banghak.stock.core.domain.error.InvalidValueException] }
       toss-order-read: { base-config: default, ignore-exceptions: [banghak.stock.core.domain.error.InvalidValueException] }
@@ -112,6 +113,8 @@ resilience4j:
       toss-stock: { base-config: toss, limit-for-period: 1, limit-refresh-period: 250ms }
       toss-ranking: { base-config: toss, limit-for-period: 5 }
       toss-market-indicator: { base-config: toss, limit-for-period: 10 }
+      # STOCK_TRADING_TREND 는 초당 10 이지만 수급 조회 한 번이 네 번 부르므로 조회를 초당 2 로 묶음
+      toss-trading-trend: { base-config: toss, limit-for-period: 2 }
       toss-market-indicator-chart: { base-config: toss, limit-for-period: 5 }
       toss-stock-all: { base-config: toss, limit-for-period: 1 }
       toss-order: { base-config: toss, limit-for-period: 10 }

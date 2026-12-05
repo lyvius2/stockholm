@@ -103,6 +103,40 @@ interface TossStockClient {
     ): Call<TossEnvelope<List<TossStockWarning>>>
 }
 
+/**
+ * STOCK_TRADING_TREND 그룹(초당 10, 국내 종목의 일별 수급).
+ * 모두 최신순이며 국내 종목이 아니면 400 `unsupported-market`을 줌.
+ */
+interface TossTradingTrendClient {
+    @GET("api/v1/stocks/{symbol}/investor-trading")
+    fun investorTrading(
+        @Tag caller: TossCaller,
+        @Path("symbol") symbol: String,
+        @Query("count") count: Int,
+    ): Call<TossEnvelope<TossTrendRecords<TossInvestorTradingRecord>>>
+
+    @GET("api/v1/stocks/{symbol}/short-selling")
+    fun shortSelling(
+        @Tag caller: TossCaller,
+        @Path("symbol") symbol: String,
+        @Query("count") count: Int,
+    ): Call<TossEnvelope<TossTrendRecords<TossShortSellingRecord>>>
+
+    @GET("api/v1/stocks/{symbol}/credit-trades")
+    fun creditTrades(
+        @Tag caller: TossCaller,
+        @Path("symbol") symbol: String,
+        @Query("count") count: Int,
+    ): Call<TossEnvelope<TossTrendRecords<TossCreditTradeRecord>>>
+
+    @GET("api/v1/stocks/{symbol}/program-trades")
+    fun programTrades(
+        @Tag caller: TossCaller,
+        @Path("symbol") symbol: String,
+        @Query("count") count: Int,
+    ): Call<TossEnvelope<TossTrendRecords<TossProgramTradeRecord>>>
+}
+
 /** RANKING 그룹(초당 5). */
 interface TossRankingClient {
     @GET("api/v1/rankings")

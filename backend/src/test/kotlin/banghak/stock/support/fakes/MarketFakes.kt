@@ -24,6 +24,7 @@ import banghak.stock.core.domain.market.StockSummary
 import banghak.stock.core.domain.market.StockWarning
 import banghak.stock.core.domain.market.Symbol
 import banghak.stock.core.domain.market.TradingDay
+import banghak.stock.core.domain.market.TradingTrendDay
 import banghak.stock.core.domain.trading.Candle
 import banghak.stock.core.domain.trading.CandleCoverage
 import banghak.stock.core.domain.trading.CandleInterval
@@ -40,6 +41,8 @@ import banghak.stock.core.port.StockCatalogPort
 import banghak.stock.core.port.StockFlagsCachePort
 import banghak.stock.core.port.StockMasterPort
 import banghak.stock.core.port.StreamPushPort
+import banghak.stock.core.port.TradingTrendPort
+import banghak.stock.core.port.TradingTrendStorePort
 import banghak.stock.core.port.UserSettingsPort
 import banghak.stock.core.usecase.MarketStreamUseCase
 import java.math.BigDecimal
@@ -337,4 +340,30 @@ class ScriptedAdministrativeIssues(private val clock: java.time.Clock) :
             fetchedAt = clock.instant(),
         )
     }
+}
+
+/** 정해 둔 수급 기록을 주거나 정해 둔 예외를 던지는 출처. */
+class StubTradingTrendSource : TradingTrendPort {
+    var days: List<TradingTrendDay> = emptyList()
+    var failure: RuntimeException? = null
+    val requested = mutableListOf<Symbol>()
+
+    override fun recent(symbol: Symbol, days: Int): List<TradingTrendDay> {
+        requested += symbol
+        failure?.let { throw it }
+        return this.days.take(days)
+    }
+}
+
+/** 수급 기록 저장소의 메모리 구현. */
+class MemoryTradingTrendStore : TradingTrendStorePort {
+    private val saved = mutableMapOf<Symbol, MutableMap<LocalDate, TradingTrendDay>>()
+
+    override fun save(symbol: Symbol, days: List<TradingTrendDay>, fetchedAt: Instant) {
+        val rows = saved.getOrPut(symbol) { mutableMapOf() }
+        days.forEach { rows[it.date] = it }
+    }
+
+    override fun recent(symbol: Symbol, limit: Int): List<TradingTrendDay> =
+        saved[symbol].orEmpty().values.sortedByDescending { it.date }.take(limit)
 }

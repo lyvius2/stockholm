@@ -869,8 +869,8 @@ erDiagram
     string market PK
     string code PK
     string snapshot_date PK
-    string metrics_json "투자자별 순매수·신용·공매도·프로그램·거래량 배수·랭킹 진입·심리 비율"
-    string created_at
+    string metrics_json "투자자별 순매수·외국인 보유·공매도·신용·프로그램(거래량 배수·랭킹 진입·심리 비율은 아직 없음)"
+    string fetched_at
   }
   translation_cache {
     string post_id PK
@@ -977,7 +977,7 @@ erDiagram
 - `kr_disclosure`·`us_disclosure`는 감시 원본(메타). 원문은 `knowledge_document`에 있고 `document_id`로 잇는다(물리 FK 없음: 원문 파싱 실패 시 메타만 남는다).
 - 재무는 두 층: `financial_fact`(DART 전체 재무제표·EDGAR companyfacts의 정규화 원본, 버전 보존)와 `financial_statement`(F15 공용 표현, 접수번호 단위 버전). DART_DESIGN의 `kr_financial_statement`와 STOCK_INFO의 `financial_statement`는 이 둘로 통합한다(문서 수정 대상).
 - 배당 표는 `symbol` 하나였던 키를 `market + code`로 풀고 US용 `ex_date`·`declaration_date`·`distribution_type`·통화를 더했다.
-- `sentiment_snapshot`은 지표가 자주 늘어나므로 롱 포맷 대신 `metrics_json` 한 열(종목·일자 단위 불변 행). 조회는 항상 종목·기간 단위라 JSON이 불리하지 않다.
+- `sentiment_snapshot`은 지표가 자주 늘어나므로 롱 포맷 대신 `metrics_json` 한 열(종목·일자 단위 한 행). 조회는 항상 종목·기간 단위라 JSON이 불리하지 않다. 장중 잠정치가 저녁에 확정치로 바뀌므로 같은 종목·일자는 받을 때마다 덮어 쓴다. 값은 문자열 숫자이고 없는 값은 키를 뺀다.
 - `journal_memo`는 가족 메모·매매 일지의 projection(`FAMILY` 이벤트). 금액·수량은 본문에 넣지 않도록 화면이 막고, 동기화 전 검사기가 숫자 패턴을 경고한다.
 - `translation_*`·`etf_*`는 지금 대상이 없다(StockTwits 휴면, ETF 보류). 표는 만들되 빈 채로 둔다 — 마이그레이션은 되돌리기보다 비워 두는 편이 싸다.
 - `pension_*`는 NPS_HOLDINGS_DESIGN 6장 그대로. 13F/A 정정은 새 스냅샷을 만들고 `is_current`를 옮긴다(이전 스냅샷 보존). `pension_holdings_change_ack`는 `notification`으로 흡수.
@@ -1444,3 +1444,4 @@ erDiagram
 | 2026-12-04 | V3.3: `kr_dividend_decision`(배당 결정 공시 원문에서 읽은 내용, 접수번호 PK, 읽지 못한 공시는 `record_date`가 NULL). 9장의 `dividend_payment`·`dividend_yield_weekly`·`dividend_upcoming`은 만들지 않음 — 내역·수익률·다음 배당은 이 표와 KRX 일별 종가로 그때 계산함 |
 | 2026-12-04 | V3.4: `kr_disclosure`에 원문 수집 상태 세 열(`body_status`·`body_attempts`·`body_tried_at`)과 인덱스 `idx_kr_disclosure_body`. 본문은 `knowledge_document.raw_text`에 둠 |
 | 2026-12-05 | `notification` 사용 시작(V2의 표 그대로). `kind`는 알림 설정의 종류 이름(`FILL`·`DISCLOSURE`·`DATA_UPDATE` 등), `link_json`은 `{target, market, code}`. `acked_at`·`slack_sent_at`은 아직 쓰지 않음 |
+| 2026-12-05 | V3.5: `sentiment_snapshot`(종목·일자 PK, `metrics_json`, `fetched_at`). 토스 수급 조회를 받을 때마다 덮어 씀. 9장의 `created_at`을 `fetched_at`으로, "불변 행"을 "받을 때마다 덮어 씀"으로 고침 |

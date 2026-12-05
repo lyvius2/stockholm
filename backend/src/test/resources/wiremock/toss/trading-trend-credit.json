@@ -1,0 +1,431 @@
+{
+  "result" : {
+    "nextUntil" : "2026-10-30",
+    "records" : [ {
+      "date" : "2026-12-04",
+      "updatedAt" : "2026-12-05T04:00:31.000+09:00",
+      "marginLoan" : {
+        "newQuantity" : "1723073",
+        "returnQuantity" : "1766361",
+        "balanceQuantity" : "16461765",
+        "balanceRate" : "0.0027",
+        "tradingRate" : "0.1022"
+      },
+      "stockLoan" : {
+        "newQuantity" : "8990",
+        "returnQuantity" : "7697",
+        "balanceQuantity" : "8445",
+        "balanceRate" : "0",
+        "tradingRate" : "0.0005"
+      }
+    }, {
+      "date" : "2026-12-03",
+      "updatedAt" : "2026-12-04T04:00:30.000+09:00",
+      "marginLoan" : {
+        "newQuantity" : "1883579",
+        "returnQuantity" : "2102227",
+        "balanceQuantity" : "16525734",
+        "balanceRate" : "0.0027",
+        "tradingRate" : "0.1051"
+      },
+      "stockLoan" : {
+        "newQuantity" : "3809",
+        "returnQuantity" : "3058",
+        "balanceQuantity" : "7152",
+        "balanceRate" : "0",
+        "tradingRate" : "0.0002"
+      }
+    }, {
+      "date" : "2026-12-02",
+      "updatedAt" : "2026-12-03T04:00:26.000+09:00",
+      "marginLoan" : {
+        "newQuantity" : "1679743",
+        "returnQuantity" : "1917961",
+        "balanceQuantity" : "16788900",
+        "balanceRate" : "0.0028",
+        "tradingRate" : "0.0685"
+      },
+      "stockLoan" : {
+        "newQuantity" : "20896",
+        "returnQuantity" : "20507",
+        "balanceQuantity" : "6401",
+        "balanceRate" : "0",
+        "tradingRate" : "0.0008"
+      }
+    }, {
+      "date" : "2026-12-01",
+      "updatedAt" : "2026-12-02T04:00:28.000+09:00",
+      "marginLoan" : {
+        "newQuantity" : "1262285",
+        "returnQuantity" : "1547546",
+        "balanceQuantity" : "17073752",
+        "balanceRate" : "0.0028",
+        "tradingRate" : "0.0873"
+      },
+      "stockLoan" : {
+        "newQuantity" : "3944",
+        "returnQuantity" : "2495",
+        "balanceQuantity" : "6012",
+        "balanceRate" : "0",
+        "tradingRate" : "0.0002"
+      }
+    }, {
+      "date" : "2026-11-30",
+      "updatedAt" : "2026-12-01T04:00:25.000+09:00",
+      "marginLoan" : {
+        "newQuantity" : "1313109",
+        "returnQuantity" : "1642135",
+        "balanceQuantity" : "17371547",
+        "balanceRate" : "0.0028",
+        "tradingRate" : "0.0939"
+      },
+      "stockLoan" : {
+        "newQuantity" : "2775",
+        "returnQuantity" : "2814",
+        "balanceQuantity" : "4563",
+        "balanceRate" : "0",
+        "tradingRate" : "0.0001"
+      }
+    }, {
+      "date" : "2026-11-27",
+      "updatedAt" : "2026-11-30T04:00:24.000+09:00",
+      "marginLoan" : {
+        "newQuantity" : "2299043",
+        "returnQuantity" : "1630159",
+        "balanceQuantity" : "17731803",
+        "balanceRate" : "0.0029",
+        "tradingRate" : "0.1042"
+      },
+      "stockLoan" : {
+        "newQuantity" : "4159",
+        "returnQuantity" : "6900",
+        "balanceQuantity" : "4602",
+        "balanceRate" : "0",
+        "tradingRate" : "0.0001"
+      }
+    }, {
+      "date" : "2026-11-26",
+      "updatedAt" : "2026-11-27T04:00:27.000+09:00",
+      "marginLoan" : {
+        "newQuantity" : "1789271",
+        "returnQuantity" : "2156450",
+        "balanceQuantity" : "17075600",
+        "balanceRate" : "0.0028",
+        "tradingRate" : "0.1047"
+      },
+      "stockLoan" : {
+        "newQuantity" : "5478",
+        "returnQuantity" : "4498",
+        "balanceQuantity" : "7343",
+        "balanceRate" : "0",
+        "tradingRate" : "0.0002"
+      }
+    }, {
+      "date" : "2026-11-25",
+      "updatedAt" : "2026-11-26T04:00:29.000+09:00",
+      "marginLoan" : {
+        "newQuantity" : "1620663",
+        "returnQuantity" : "1747660",
+        "balanceQuantity" : "17460682",
+        "balanceRate" : "0.0029",
+        "tradingRate" : "0.0826"
+      },
+      "stockLoan" : {
+        "newQuantity" : "9042",
+        "returnQuantity" : "12621",
+        "balanceQuantity" : "6363",
+        "balanceRate" : "0",
+        "tradingRate" : "0.0003"
+      }
+    }, {
+      "date" : "2026-11-24",
+      "updatedAt" : "2026-11-25T04:00:31.000+09:00",
+      "marginLoan" : {
+        "newQuantity" : "1602470",
+        "returnQuantity" : "1445452",
+        "balanceQuantity" : "17608320",
+        "balanceRate" : "0.0029",
+        "tradingRate" : "0.0903"
+      },
+      "stockLoan" : {
+        "newQuantity" : "13355",
+        "returnQuantity" : "14319",
+        "balanceQuantity" : "9942",
+        "balanceRate" : "0",
+        "tradingRate" : "0.0007"
+      }
+    }, {
+      "date" : "2026-11-23",
+      "updatedAt" : "2026-11-24T04:00:29.000+09:00",
+      "marginLoan" : {
+        "newQuantity" : "1039182",
+        "returnQuantity" : "889999",
+        "balanceQuantity" : "17465882",
+        "balanceRate" : "0.0029",
+        "tradingRate" : "0.0808"
+      },
+      "stockLoan" : {
+        "newQuantity" : "3656",
+        "returnQuantity" : "5425",
+        "balanceQuantity" : "10906",
+        "balanceRate" : "0",
+        "tradingRate" : "0.0002"
+      }
+    }, {
+      "date" : "2026-11-20",
+      "updatedAt" : "2026-11-23T04:00:27.000+09:00",
+      "marginLoan" : {
+        "newQuantity" : "1447601",
+        "returnQuantity" : "1413487",
+        "balanceQuantity" : "17337240",
+        "balanceRate" : "0.0029",
+        "tradingRate" : "0.0818"
+      },
+      "stockLoan" : {
+        "newQuantity" : "12310",
+        "returnQuantity" : "8206",
+        "balanceQuantity" : "12675",
+        "balanceRate" : "0",
+        "tradingRate" : "0.0006"
+      }
+    }, {
+      "date" : "2026-11-19",
+      "updatedAt" : "2026-11-20T04:00:23.000+09:00",
+      "marginLoan" : {
+        "newQuantity" : "1163270",
+        "returnQuantity" : "941211",
+        "balanceQuantity" : "17323252",
+        "balanceRate" : "0.0029",
+        "tradingRate" : "0.0693"
+      },
+      "stockLoan" : {
+        "newQuantity" : "5220",
+        "returnQuantity" : "5062",
+        "balanceQuantity" : "8571",
+        "balanceRate" : "0",
+        "tradingRate" : "0.0002"
+      }
+    }, {
+      "date" : "2026-11-18",
+      "updatedAt" : "2026-11-19T04:00:33.000+09:00",
+      "marginLoan" : {
+        "newQuantity" : "989131",
+        "returnQuantity" : "925387",
+        "balanceQuantity" : "17124892",
+        "balanceRate" : "0.0029",
+        "tradingRate" : "0.0611"
+      },
+      "stockLoan" : {
+        "newQuantity" : "3369",
+        "returnQuantity" : "4687",
+        "balanceQuantity" : "8413",
+        "balanceRate" : "0",
+        "tradingRate" : "0.0001"
+      }
+    }, {
+      "date" : "2026-11-17",
+      "updatedAt" : "2026-11-18T04:00:28.000+09:00",
+      "marginLoan" : {
+        "newQuantity" : "943825",
+        "returnQuantity" : "866440",
+        "balanceQuantity" : "17083273",
+        "balanceRate" : "0.0029",
+        "tradingRate" : "0.0734"
+      },
+      "stockLoan" : {
+        "newQuantity" : "2970",
+        "returnQuantity" : "2362",
+        "balanceQuantity" : "9731",
+        "balanceRate" : "0",
+        "tradingRate" : "0.0002"
+      }
+    }, {
+      "date" : "2026-11-16",
+      "updatedAt" : "2026-11-17T04:00:28.000+09:00",
+      "marginLoan" : {
+        "newQuantity" : "1070464",
+        "returnQuantity" : "1305083",
+        "balanceQuantity" : "17024999",
+        "balanceRate" : "0.0028",
+        "tradingRate" : "0.0542"
+      },
+      "stockLoan" : {
+        "newQuantity" : "9945",
+        "returnQuantity" : "5689",
+        "balanceQuantity" : "9123",
+        "balanceRate" : "0",
+        "tradingRate" : "0.0004"
+      }
+    }, {
+      "date" : "2026-11-13",
+      "updatedAt" : "2026-11-16T04:00:32.000+09:00",
+      "marginLoan" : {
+        "newQuantity" : "1004620",
+        "returnQuantity" : "1084642",
+        "balanceQuantity" : "17299807",
+        "balanceRate" : "0.0029",
+        "tradingRate" : "0.0618"
+      },
+      "stockLoan" : {
+        "newQuantity" : "2591",
+        "returnQuantity" : "1908",
+        "balanceQuantity" : "4867",
+        "balanceRate" : "0",
+        "tradingRate" : "0.0001"
+      }
+    }, {
+      "date" : "2026-11-12",
+      "updatedAt" : "2026-11-13T04:00:26.000+09:00",
+      "marginLoan" : {
+        "newQuantity" : "1111475",
+        "returnQuantity" : "1112817",
+        "balanceQuantity" : "17407114",
+        "balanceRate" : "0.0029",
+        "tradingRate" : "0.0726"
+      },
+      "stockLoan" : {
+        "newQuantity" : "3620",
+        "returnQuantity" : "4221",
+        "balanceQuantity" : "4184",
+        "balanceRate" : "0",
+        "tradingRate" : "0.0001"
+      }
+    }, {
+      "date" : "2026-11-11",
+      "updatedAt" : "2026-11-12T04:00:30.000+09:00",
+      "marginLoan" : {
+        "newQuantity" : "1164398",
+        "returnQuantity" : "1504570",
+        "balanceQuantity" : "17423920",
+        "balanceRate" : "0.0029",
+        "tradingRate" : "0.0585"
+      },
+      "stockLoan" : {
+        "newQuantity" : "4511",
+        "returnQuantity" : "5597",
+        "balanceQuantity" : "4785",
+        "balanceRate" : "0",
+        "tradingRate" : "0.0002"
+      }
+    }, {
+      "date" : "2026-11-10",
+      "updatedAt" : "2026-11-11T04:00:26.000+09:00",
+      "marginLoan" : {
+        "newQuantity" : "1815889",
+        "returnQuantity" : "3038619",
+        "balanceQuantity" : "17807865",
+        "balanceRate" : "0.003",
+        "tradingRate" : "0.051"
+      },
+      "stockLoan" : {
+        "newQuantity" : "9770",
+        "returnQuantity" : "13955",
+        "balanceQuantity" : "5871",
+        "balanceRate" : "0",
+        "tradingRate" : "0.0002"
+      }
+    }, {
+      "date" : "2026-11-09",
+      "updatedAt" : "2026-11-10T04:00:26.000+09:00",
+      "marginLoan" : {
+        "newQuantity" : "1351728",
+        "returnQuantity" : "1563128",
+        "balanceQuantity" : "19066861",
+        "balanceRate" : "0.0031",
+        "tradingRate" : "0.0547"
+      },
+      "stockLoan" : {
+        "newQuantity" : "9199",
+        "returnQuantity" : "3954",
+        "balanceQuantity" : "10056",
+        "balanceRate" : "0",
+        "tradingRate" : "0.0002"
+      }
+    }, {
+      "date" : "2026-11-06",
+      "updatedAt" : "2026-11-09T04:00:26.000+09:00",
+      "marginLoan" : {
+        "newQuantity" : "1646714",
+        "returnQuantity" : "1576615",
+        "balanceQuantity" : "19293331",
+        "balanceRate" : "0.0032",
+        "tradingRate" : "0.0739"
+      },
+      "stockLoan" : {
+        "newQuantity" : "2450",
+        "returnQuantity" : "10473",
+        "balanceQuantity" : "4811",
+        "balanceRate" : "0",
+        "tradingRate" : "0"
+      }
+    }, {
+      "date" : "2026-11-05",
+      "updatedAt" : "2026-11-06T04:00:28.000+09:00",
+      "marginLoan" : {
+        "newQuantity" : "844247",
+        "returnQuantity" : "744950",
+        "balanceQuantity" : "19264316",
+        "balanceRate" : "0.0032",
+        "tradingRate" : "0.0629"
+      },
+      "stockLoan" : {
+        "newQuantity" : "5830",
+        "returnQuantity" : "2691",
+        "balanceQuantity" : "12834",
+        "balanceRate" : "0",
+        "tradingRate" : "0.0004"
+      }
+    }, {
+      "date" : "2026-11-04",
+      "updatedAt" : "2026-11-05T04:00:26.000+09:00",
+      "marginLoan" : {
+        "newQuantity" : "1022715",
+        "returnQuantity" : "1161605",
+        "balanceQuantity" : "19175879",
+        "balanceRate" : "0.0032",
+        "tradingRate" : "0.0702"
+      },
+      "stockLoan" : {
+        "newQuantity" : "5700",
+        "returnQuantity" : "2457",
+        "balanceQuantity" : "9695",
+        "balanceRate" : "0",
+        "tradingRate" : "0.0003"
+      }
+    }, {
+      "date" : "2026-11-03",
+      "updatedAt" : "2026-11-04T04:00:37.000+09:00",
+      "marginLoan" : {
+        "newQuantity" : "1274955",
+        "returnQuantity" : "1494878",
+        "balanceQuantity" : "19342268",
+        "balanceRate" : "0.0032",
+        "tradingRate" : "0.0647"
+      },
+      "stockLoan" : {
+        "newQuantity" : "3494",
+        "returnQuantity" : "4273",
+        "balanceQuantity" : "6452",
+        "balanceRate" : "0",
+        "tradingRate" : "0.0001"
+      }
+    }, {
+      "date" : "2026-11-02",
+      "updatedAt" : "2026-11-03T04:00:27.000+09:00",
+      "marginLoan" : {
+        "newQuantity" : "2915170",
+        "returnQuantity" : "2494418",
+        "balanceQuantity" : "19575575",
+        "balanceRate" : "0.0032",
+        "tradingRate" : "0.1167"
+      },
+      "stockLoan" : {
+        "newQuantity" : "2919",
+        "returnQuantity" : "6477",
+        "balanceQuantity" : "7231",
+        "balanceRate" : "0",
+        "tradingRate" : "0.0001"
+      }
+    } ]
+  }
+}

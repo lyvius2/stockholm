@@ -22,6 +22,8 @@ import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 import org.slf4j.LoggerFactory
 import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Service
@@ -41,10 +43,11 @@ class SymbolNewsService(
     private val knowledge: BrowseKnowledgeUseCase,
     private val clock: Clock,
 ) : BrowseSymbolNewsUseCase {
-    private val nextFetchAt = ConcurrentHashMap<Symbol, Instant>()
+    private val refreshes = ConcurrentHashMap<Symbol, Refresh>()
+    private val locks = ConcurrentHashMap<Symbol, ReentrantLock>()
 
     override fun news(reader: UserId, symbol: Symbol, limit: Int): SymbolNews {
-        val isDelayed = !refreshIfDue(symbol)
+        val isDelayed = !refreshIfDue(symbol).isSucceeded
         val hits =
             knowledge
                 .recent(reader, symbol, setOf(DocType.NEWS), MAX_HITS)
@@ -53,25 +56,38 @@ class SymbolNewsService(
         return SymbolNews(hits, isDelayed)
     }
 
-    // 받지 못했으면 false.
-    // 아직 다시 받을 때가 아니면 받은 것으로 침
-    private fun refreshIfDue(symbol: Symbol): Boolean {
-        val now = clock.instant()
-        if (nextFetchAt[symbol]?.isAfter(now) == true) return true
-        val name = stocks.find(symbol)?.name ?: return true
+    // 같은 종목의 검색은 한 번에 하나만 함.
+    // 동시에 들어온 요청은 앞선 검색이 끝나기를 기다렸다가 그 결과를 함께 씀(중복 호출과 같은 기사의 동시 등록을 막음).
+    private fun refreshIfDue(symbol: Symbol): Refresh =
+        locks
+            .computeIfAbsent(symbol) { ReentrantLock() }
+            .withLock {
+                val now = clock.instant()
+                val last = refreshes[symbol]
+                if (last != null && last.nextFetchAt.isAfter(now)) return last
+                fetch(symbol, now).also { refreshes[symbol] = it }
+            }
+
+    // 종목 마스터에 없는 종목은 찾을 이름이 없어 받은 것으로 침
+    private fun fetch(symbol: Symbol, now: Instant): Refresh {
+        val name = stocks.find(symbol)?.name ?: return Refresh(now, isSucceeded = true)
         return try {
             val newest = search.search(name).sortedByDescending { it.publishedAt }.take(MAX_NEW)
             newest.forEach { library.register(documentOf(it, symbol, now)) }
             // 등록한 기사가 이번 응답에 바로 보이도록 색인 주기를 기다리지 않음
             index.indexPending()
-            nextFetchAt[symbol] = now.plus(FETCH_INTERVAL)
-            true
+            Refresh(now.plus(FETCH_INTERVAL), isSucceeded = true)
         } catch (e: NewsUnavailableException) {
             log.warn("{} 뉴스를 새로 받지 못했다: {}", symbol, e.message)
-            nextFetchAt[symbol] = now.plus(RETRY_AFTER_FAILURE)
-            false
+            Refresh(now.plus(RETRY_AFTER_FAILURE), isSucceeded = false)
         }
     }
+
+    /**
+     * 마지막 검색의 결과와 다음에 다시 받을 시각.
+     * 실패했으면 다시 받기 전까지 지연으로 남음.
+     */
+    private data class Refresh(val nextFetchAt: Instant, val isSucceeded: Boolean)
 
     private fun documentOf(article: NewsArticle, symbol: Symbol, seenAt: Instant) =
         KnowledgeDocument(

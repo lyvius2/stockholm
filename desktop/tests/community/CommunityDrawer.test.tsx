@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { vi } from 'vitest'
 import { useCommunityStore } from '@renderer/data/store/community'
 import { useDrawersStore } from '@renderer/data/store/drawers'
@@ -24,11 +24,37 @@ function hit(id: string, title: string, publishedAt: string) {
   }
 }
 
+const confirmedTrend = {
+  latestDate: '2026-12-04',
+  isLatestProvisional: false,
+  netBuys: [
+    { investor: 'INDIVIDUAL', latest: '714660', shortWindow: '-1200000', longWindow: null },
+    { investor: 'FOREIGNER', latest: '-2262327', shortWindow: '3500000', longWindow: null },
+    { investor: 'INSTITUTION', latest: '0', shortWindow: '-90', longWindow: null },
+  ],
+  foreignHolding: { date: '2026-12-04', value: '0.4602' },
+  shortSelling: { date: '2026-12-04', value: '0.02224' },
+  marginLoan: {
+    date: '2026-12-03',
+    balance: '16461765',
+    balanceRate: '0.0027',
+    changeOverShortWindow: '-0.0125',
+  },
+  program: { date: '2026-12-04', value: '-963395' },
+  isDelayed: false,
+}
+
+function cellsOf(row: HTMLElement | undefined): string[] {
+  return Array.from(row?.querySelectorAll('th, td') ?? []).map((cell) => cell.textContent ?? '')
+}
+
 describe('CommunityDrawer', () => {
   let requests: string[]
+  let trend: object
 
   beforeEach(() => {
     requests = []
+    trend = confirmedTrend
     useDrawersStore.getState().reset()
     useCommunityStore.getState().reset()
     useStockStore.getState().reset()
@@ -40,6 +66,7 @@ describe('CommunityDrawer', () => {
           isDelayed: true,
         })
       if (path === '/news?market=KR&code=000660') return ok({ hits: [], isDelayed: false })
+      if (path === '/trading-trend?market=KR&code=005930') return ok(trend)
       if (path === '/stocks/KR/005930')
         return ok({
           symbol: samsung,
@@ -104,10 +131,73 @@ describe('CommunityDrawer', () => {
     expect(useDrawersStore.getState().open).toEqual(['community'])
   })
 
-  it('미국 종목은 미국 커뮤니티 링크를 보임', () => {
+  it('미국 종목은 미국 커뮤니티 링크를 보이고 수급은 묻지 않음', () => {
     useStockStore.getState().select({ market: 'US', code: 'NVDA' })
     renderDrawer()
     expect(screen.getByRole('button', { name: 'StockTwits ↗' })).toBeDefined()
     expect(screen.queryByRole('button', { name: '네이버 종목토론실 ↗' })).toBeNull()
+    expect(screen.queryByRole('region', { name: '수급 요약' })).toBeNull()
+    expect(requests.some((path) => path.startsWith('/trading-trend'))).toBe(false)
+  })
+
+  it('국내 종목은 투자자별 순매수를 부호·색과 함께 보이고, 값이 없는 칸은 줄표로 채움', async () => {
+    useStockStore.getState().select(samsung)
+    renderDrawer()
+    const table = await screen.findByRole('table', { name: '투자자별 순매수' })
+    const rows = within(table).getAllByRole('row')
+    expect(rows[0]?.textContent).toContain('12/04')
+    expect(rows[0]?.textContent).not.toContain('잠정')
+    expect(cellsOf(rows[1])).toEqual(['개인', '+714,660', '-1,200,000', '—'])
+    expect(cellsOf(rows[2])).toEqual(['외국인', '-2,262,327', '+3,500,000', '—'])
+    expect(cellsOf(rows[3])).toEqual(['기관', '0', '-90', '—'])
+    expect(within(rows[1] as HTMLElement).getByText('+714,660').className).toContain('up')
+    expect(within(rows[2] as HTMLElement).getByText('-2,262,327').className).toContain('down')
+  })
+
+  it('수급 지표는 항목마다 기준일을 붙여 보이고 신용 잔고는 5일 전과 견준 증감률을 함께 보임', async () => {
+    useStockStore.getState().select(samsung)
+    renderDrawer()
+    const text = (await screen.findByLabelText('수급 지표')).textContent ?? ''
+    expect(text).toContain('외국인 보유 12/04')
+    expect(text).toContain('46.02%')
+    expect(text).toContain('2.22%')
+    expect(text).toContain('신용 잔고 12/03')
+    expect(text).toContain('16,461,765주 (0.27%)')
+    expect(text).toContain('5일 전보다 -1.25%')
+    expect(text).toContain('-963,395주')
+  })
+
+  it('장중 잠정 기록이면 잠정 칩을 달고, 저장해 둔 기록으로 만든 요약이면 지연 칩을 닮', async () => {
+    trend = {
+      ...confirmedTrend,
+      isLatestProvisional: true,
+      isDelayed: true,
+      netBuys: [
+        { investor: 'INDIVIDUAL', latest: null, shortWindow: null, longWindow: null },
+        { investor: 'FOREIGNER', latest: '5', shortWindow: null, longWindow: null },
+        { investor: 'INSTITUTION', latest: '-5', shortWindow: null, longWindow: null },
+      ],
+    }
+    useStockStore.getState().select(samsung)
+    renderDrawer()
+    const table = await screen.findByRole('table', { name: '투자자별 순매수' })
+    expect(within(table).getByText('잠정')).toBeDefined()
+    expect(cellsOf(within(table).getAllByRole('row')[1])).toEqual(['개인', '—', '—', '—'])
+    const section = screen.getByRole('region', { name: '수급 요약' })
+    expect(within(section).getByText('지연')).toBeDefined()
+  })
+
+  it('수급 자료가 없는 종목은 없다고 알리고, 불러오지 못하면 오류 문구를 보임', async () => {
+    trend = { ...confirmedTrend, latestDate: null }
+    useStockStore.getState().select(samsung)
+    const first = renderDrawer()
+    expect(await screen.findByText('이 종목은 수급 자료가 없습니다')).toBeDefined()
+    first.unmount()
+
+    useCommunityStore.getState().openFor(hynix)
+    renderDrawer()
+    expect(
+      await screen.findByText('수급을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요'),
+    ).toBeDefined()
   })
 })

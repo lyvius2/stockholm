@@ -9,6 +9,7 @@ import banghak.stock.core.domain.knowledge.KnowledgeDocument
 import banghak.stock.core.domain.knowledge.KnowledgeHit
 import banghak.stock.core.domain.knowledge.NewsArticle
 import banghak.stock.core.domain.knowledge.SourceGrade
+import banghak.stock.core.domain.knowledge.SymbolNews
 import banghak.stock.core.domain.market.ListingBoard
 import banghak.stock.core.domain.market.SecurityType
 import banghak.stock.core.domain.market.StockQuery
@@ -23,6 +24,9 @@ import banghak.stock.core.usecase.RegisterKnowledgeUseCase
 import banghak.stock.support.MutableClock
 import java.time.Duration
 import java.time.Instant
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -141,11 +145,37 @@ class SymbolNewsServiceTest {
         assertThat(news.isDelayed).isTrue()
 
         clock.advance(Duration.ofSeconds(59))
-        service.news(reader, samsung, 10)
+        val stillDelayed = service.news(reader, samsung, 10)
         assertThat(keywords).hasSize(2)
+        assertThat(stillDelayed.isDelayed).isTrue()
         clock.advance(Duration.ofSeconds(1))
         service.news(reader, samsung, 10)
         assertThat(keywords).hasSize(3)
+    }
+
+    @Test
+    @DisplayName("같은 종목을 동시에 물어도 검색은 한 번만 하고, 기다린 요청도 같은 기사를 받음")
+    fun concurrentRequestsShareOneSearch() {
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        found = {
+            entered.countDown()
+            release.await(5, TimeUnit.SECONDS)
+            listOf(article("shared", "2026-12-02T00:30:00Z"))
+        }
+
+        Executors.newVirtualThreadPerTaskExecutor().use { executor ->
+            val first = executor.submit<SymbolNews> { service.news(reader, samsung, 10) }
+            entered.await(5, TimeUnit.SECONDS)
+            val second = executor.submit<SymbolNews> { service.news(reader, samsung, 10) }
+            release.countDown()
+
+            assertThat(first.get(5, TimeUnit.SECONDS).isDelayed).isFalse()
+            assertThat(second.get(5, TimeUnit.SECONDS).hits.map { it.title })
+                .containsExactly("shared")
+        }
+        assertThat(keywords).hasSize(1)
+        assertThat(registered).hasSize(1)
     }
 
     @Test

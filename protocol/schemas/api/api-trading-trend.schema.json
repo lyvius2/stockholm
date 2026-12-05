@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockholm.banghak/protocol/api/api-trading-trend.schema.json",
+  "title": "ApiTradingTrend",
+  "description": "GET /trading-trend?market&code 응답. 국내 종목의 수급 요약(F12 커뮤니티 서랍). 수량은 주식 수이고 순매수가 음수면 순매도. 비율은 0.0123 = 1.23%. 합과 증감률은 데몬이 계산함. 항목마다 갱신 시점이 달라 기준일을 따로 가짐. 국내 종목이 아니면 400.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "latestDate",
+    "isLatestProvisional",
+    "netBuys",
+    "foreignHolding",
+    "shortSelling",
+    "marginLoan",
+    "program",
+    "isDelayed"
+  ],
+  "properties": {
+    "latestDate": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "가장 최근 기록의 날짜. 기록이 없으면 null"
+    },
+    "isLatestProvisional": {
+      "type": "boolean",
+      "description": "가장 최근 기록이 장중 잠정치면 true(개인 값이 비어 있고 합에 넣지 않음)"
+    },
+    "netBuys": {
+      "type": "array",
+      "description": "투자자 분류별 순매수. 개인·외국인·기관 순",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "investor",
+          "latest",
+          "shortWindow",
+          "longWindow"
+        ],
+        "properties": {
+          "investor": {
+            "type": "string",
+            "enum": [
+              "INDIVIDUAL",
+              "FOREIGNER",
+              "INSTITUTION"
+            ]
+          },
+          "latest": {
+            "oneOf": [
+              {
+                "$ref": "../common/_values.schema.json#/$defs/decimal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "가장 최근 기록의 순매수. 잠정 기록의 개인은 null"
+          },
+          "shortWindow": {
+            "oneOf": [
+              {
+                "$ref": "../common/_values.schema.json#/$defs/decimal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "확정된 최근 5거래일 합. 확정 기록이 5일에 못 미치면 null"
+          },
+          "longWindow": {
+            "oneOf": [
+              {
+                "$ref": "../common/_values.schema.json#/$defs/decimal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "확정된 최근 20거래일 합. 확정 기록이 20일에 못 미치면 null"
+          }
+        }
+      }
+    },
+    "foreignHolding": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "date",
+            "value"
+          ],
+          "properties": {
+            "date": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "description": "값의 기준일"
+            },
+            "value": {
+              "$ref": "../common/_values.schema.json#/$defs/decimal",
+              "description": "상장주식수 대비 외국인 보유 비율"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "shortSelling": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "date",
+            "value"
+          ],
+          "properties": {
+            "date": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "description": "값의 기준일"
+            },
+            "value": {
+              "$ref": "../common/_values.schema.json#/$defs/decimal",
+              "description": "그날 전체 거래량 대비 공매도 거래량 비율"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "marginLoan": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "date",
+            "balance",
+            "balanceRate",
+            "changeOverShortWindow"
+          ],
+          "properties": {
+            "date": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "description": "값의 기준일(신용은 다음 영업일 새벽에 반영됨)"
+            },
+            "balance": {
+              "$ref": "../common/_values.schema.json#/$defs/decimal",
+              "description": "신용융자 잔고 수량"
+            },
+            "balanceRate": {
+              "oneOf": [
+                {
+                  "$ref": "../common/_values.schema.json#/$defs/decimal"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "상장주식수 대비 잔고 비율"
+            },
+            "changeOverShortWindow": {
+              "oneOf": [
+                {
+                  "$ref": "../common/_values.schema.json#/$defs/decimal"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "5거래일 전 잔고 대비 증감률. 견줄 기록이 없으면 null"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "program": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "date",
+            "value"
+          ],
+          "properties": {
+            "date": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "description": "값의 기준일"
+            },
+            "value": {
+              "$ref": "../common/_values.schema.json#/$defs/decimal",
+              "description": "차익·비차익을 더한 프로그램 순매수 수량(KRX 거래만)"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "isDelayed": {
+      "type": "boolean",
+      "description": "새로 받지 못해 저장해 둔 기록으로 만들었으면 true"
+    }
+  }
+}

@@ -14,6 +14,7 @@ import banghak.stock.engine.adapter.out.toss.TossRankingClient
 import banghak.stock.engine.adapter.out.toss.TossStockClient
 import banghak.stock.engine.adapter.out.toss.TossTokenAuthenticator
 import banghak.stock.engine.adapter.out.toss.TossTokenCache
+import banghak.stock.engine.adapter.out.toss.TossTradingTrendClient
 import banghak.stock.shared.config.RetrofitFactory
 import banghak.stock.shared.config.RuntimeProfiles
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -69,6 +70,10 @@ class TossHttpConfig(
     @Bean
     fun tossRankingClient(@Lazy tokens: TossTokenCache): TossRankingClient =
         authorized(tokens).create(TossRankingClient::class.java)
+
+    @Bean
+    fun tossTradingTrendClient(@Lazy tokens: TossTokenCache): TossTradingTrendClient =
+        authorized(tokens).create(TossTradingTrendClient::class.java)
 
     @Bean
     fun tossIndicatorClient(@Lazy tokens: TossTokenCache): TossIndicatorClient =

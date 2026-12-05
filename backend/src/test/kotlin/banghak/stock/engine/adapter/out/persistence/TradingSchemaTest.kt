@@ -80,13 +80,13 @@ class TradingSchemaTest : EngineDatabaseTest() {
     @Test
     @DisplayName("같은 사용자·종류·중복 키의 알림은 한 번만 들어감")
     fun notificationIsDeduplicated() {
-        write.update(INSERT_NOTIFICATION, "n_1", "u_dup", "same")
+        write.update(INSERT_NOTIFICATION, "n_schema_1", "u_dup", "same")
 
-        assertThatThrownBy { write.update(INSERT_NOTIFICATION, "n_2", "u_dup", "same") }
+        assertThatThrownBy { write.update(INSERT_NOTIFICATION, "n_schema_2", "u_dup", "same") }
             .isInstanceOf(DataAccessException::class.java)
             // SQLite 드라이버의 오류 코드는 Spring이 번역하지 못해 메시지로 제약 종류를 확인함
             .hasMessageContaining("UNIQUE constraint failed")
-        write.update(INSERT_NOTIFICATION, "n_3", "u_other", "same")
+        write.update(INSERT_NOTIFICATION, "n_schema_3", "u_other", "same")
     }
 
     @Test

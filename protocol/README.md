@@ -51,6 +51,7 @@ JSON Schema(draft 2020-12)가 원본이고, 타입은 `generate.sh`가 quicktype
 | `GET /orders/ticket/buyable?market&code&price` | — | `api-buyable-quantity` |
 | `GET /notifications?limit` | — | `api-notifications` |
 | `POST /notifications/read` | `api-notifications-read` | `api-notifications` |
+| `GET /trading-trend?market&code` | — | `api-trading-trend` |
 | `POST /orders` | `api-order-request` | `api-order-placement` |
 | `GET /orders/open` · `GET /orders/today` | — | `api-order-listing`(배열) |
 | `POST /orders/{brokerOrderId}/amend` | `api-order-amendment` | `api-order-placement` |
@@ -117,3 +118,4 @@ JSON Schema(draft 2020-12)가 원본이고, 타입은 `generate.sh`가 quicktype
 | 2026-12-04 | `api-dividends`: 미국 종목도 실음. `exDate` 추가, `url`을 null 허용으로, `kind`에 월·반기·연·특별 추가, `perShare`는 통화 자릿수로 반올림하지 않은 값. `api-financials`는 미국 종목(달러)도 실음 |
 | 2026-12-04 | `api-buyable-quantity` 추가(`GET /orders/ticket/buyable`): 입력한 지정가로 살 수 있는 최대 정수 주수 |
 | 2026-12-05 | 알림 센터: `api-notifications`·`api-notifications-read`, 공용 정의 `common/_notification`, `stream-server-message`에 `notification`(그 사용자의 연결에만). `api-notification-preferences`의 종류에 `DISCLOSURE` |
+| 2026-12-05 | 수급 요약: `api-trading-trend`(국내 종목만, 수량·비율은 문자열, 항목마다 기준일) |

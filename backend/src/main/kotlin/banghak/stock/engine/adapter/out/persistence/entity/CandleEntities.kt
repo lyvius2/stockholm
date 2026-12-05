@@ -82,3 +82,22 @@ class MarketIndexQuoteEntity(
     @Column(nullable = false) var source: String,
     @Column(name = "fetched_at", nullable = false) var fetchedAt: Instant,
 )
+
+@Embeddable
+data class SymbolDateKey(
+    @Column(name = "market") val market: String,
+    @Column(name = "code") val code: String,
+    @Column(name = "snapshot_date") val snapshotDate: String,
+) : Serializable
+
+/**
+ * 종목·일자 단위의 수급 기록.
+ * 값은 JSON 문자열 한 열에 둠(`metrics_json`).
+ */
+@Entity
+@Table(name = "sentiment_snapshot")
+class SentimentSnapshotEntity(
+    @EmbeddedId val key: SymbolDateKey,
+    @Column(name = "metrics_json", nullable = false) var metricsJson: String,
+    @Column(name = "fetched_at", nullable = false) var fetchedAt: Instant,
+)

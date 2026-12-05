@@ -176,6 +176,8 @@ CREATE TABLE portfolio_cache ( user_id TEXT NOT NULL, market TEXT NOT NULL, snap
 CREATE TABLE recovery_code ( recovery_code_id TEXT NOT NULL PRIMARY KEY, user_id TEXT NOT NULL REFERENCES app_user (user_id) ON DELETE CASCADE, code_hash TEXT NOT NULL, used_at TEXT, created_at TEXT NOT NULL );
 -- table registration_code
 CREATE TABLE registration_code ( registration_code_id TEXT NOT NULL PRIMARY KEY, code_hash TEXT NOT NULL, issued_by TEXT NOT NULL REFERENCES app_user (user_id) ON DELETE CASCADE, issued_at TEXT NOT NULL, expires_at TEXT NOT NULL, used_at TEXT, used_by_user_id TEXT );
+-- table sentiment_snapshot
+CREATE TABLE sentiment_snapshot ( market TEXT NOT NULL, code TEXT NOT NULL, snapshot_date TEXT NOT NULL, metrics_json TEXT NOT NULL, fetched_at TEXT NOT NULL, PRIMARY KEY (market, code, snapshot_date) );
 -- table shared_setting
 CREATE TABLE shared_setting ( key TEXT NOT NULL PRIMARY KEY, value_json TEXT NOT NULL, updated_by TEXT, updated_at TEXT NOT NULL );
 -- table stock_master

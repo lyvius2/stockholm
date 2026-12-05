@@ -1,0 +1,181 @@
+{
+  "result" : {
+    "nextUntil" : "2026-10-30",
+    "records" : [ {
+      "date" : "2026-12-04",
+      "updatedAt" : "2026-12-04T20:14:02.000+09:00",
+      "shortSellingVolume" : "582823",
+      "shortSellingAmount" : "114611359550",
+      "shortSellingVolumeRate" : "0.02224",
+      "shortSellingAmountRate" : "0.0221"
+    }, {
+      "date" : "2026-12-03",
+      "updatedAt" : "2026-12-03T20:14:06.000+09:00",
+      "shortSellingVolume" : "223478",
+      "shortSellingAmount" : "44560368850",
+      "shortSellingVolumeRate" : "0.01589",
+      "shortSellingAmountRate" : "0.0159"
+    }, {
+      "date" : "2026-12-02",
+      "updatedAt" : "2026-12-02T20:13:59.000+09:00",
+      "shortSellingVolume" : "283885",
+      "shortSellingAmount" : "55777814900",
+      "shortSellingVolumeRate" : "0.01686",
+      "shortSellingAmountRate" : "0.0168"
+    }, {
+      "date" : "2026-12-01",
+      "updatedAt" : "2026-12-01T20:14:06.000+09:00",
+      "shortSellingVolume" : "453516",
+      "shortSellingAmount" : "87964592150",
+      "shortSellingVolumeRate" : "0.02531",
+      "shortSellingAmountRate" : "0.0253"
+    }, {
+      "date" : "2026-11-30",
+      "updatedAt" : "2026-11-30T20:14:01.000+09:00",
+      "shortSellingVolume" : "742222",
+      "shortSellingAmount" : "139752748850",
+      "shortSellingVolumeRate" : "0.03029",
+      "shortSellingAmountRate" : "0.0303"
+    }, {
+      "date" : "2026-11-27",
+      "updatedAt" : "2026-11-27T20:13:58.000+09:00",
+      "shortSellingVolume" : "244403",
+      "shortSellingAmount" : "43128417100",
+      "shortSellingVolumeRate" : "0.01692",
+      "shortSellingAmountRate" : "0.017"
+    }, {
+      "date" : "2026-11-26",
+      "updatedAt" : "2026-11-26T20:14:05.000+09:00",
+      "shortSellingVolume" : "182984",
+      "shortSellingAmount" : "31710706400",
+      "shortSellingVolumeRate" : "0.0131",
+      "shortSellingAmountRate" : "0.0131"
+    }, {
+      "date" : "2026-11-25",
+      "updatedAt" : "2026-11-25T20:14:06.000+09:00",
+      "shortSellingVolume" : "457123",
+      "shortSellingAmount" : "79488198950",
+      "shortSellingVolumeRate" : "0.02073",
+      "shortSellingAmountRate" : "0.0209"
+    }, {
+      "date" : "2026-11-24",
+      "updatedAt" : "2026-11-24T20:14:02.000+09:00",
+      "shortSellingVolume" : "201136",
+      "shortSellingAmount" : "38531538550",
+      "shortSellingVolumeRate" : "0.01178",
+      "shortSellingAmountRate" : "0.0118"
+    }, {
+      "date" : "2026-11-23",
+      "updatedAt" : "2026-11-23T20:14:02.000+09:00",
+      "shortSellingVolume" : "395269",
+      "shortSellingAmount" : "69432040450",
+      "shortSellingVolumeRate" : "0.02018",
+      "shortSellingAmountRate" : "0.0201"
+    }, {
+      "date" : "2026-11-20",
+      "updatedAt" : "2026-11-20T20:14:02.000+09:00",
+      "shortSellingVolume" : "727209",
+      "shortSellingAmount" : "134065459700",
+      "shortSellingVolumeRate" : "0.04105",
+      "shortSellingAmountRate" : "0.041"
+    }, {
+      "date" : "2026-11-19",
+      "updatedAt" : "2026-11-19T20:13:53.000+09:00",
+      "shortSellingVolume" : "389738",
+      "shortSellingAmount" : "75631231100",
+      "shortSellingVolumeRate" : "0.03036",
+      "shortSellingAmountRate" : "0.0304"
+    }, {
+      "date" : "2026-11-18",
+      "updatedAt" : "2026-11-18T20:14:02.000+09:00",
+      "shortSellingVolume" : "370355",
+      "shortSellingAmount" : "71422107400",
+      "shortSellingVolumeRate" : "0.02093",
+      "shortSellingAmountRate" : "0.0208"
+    }, {
+      "date" : "2026-11-17",
+      "updatedAt" : "2026-11-17T20:14:03.000+09:00",
+      "shortSellingVolume" : "465176",
+      "shortSellingAmount" : "89317420950",
+      "shortSellingVolumeRate" : "0.02773",
+      "shortSellingAmountRate" : "0.0277"
+    }, {
+      "date" : "2026-11-16",
+      "updatedAt" : "2026-11-16T20:14:02.000+09:00",
+      "shortSellingVolume" : "390078",
+      "shortSellingAmount" : "77860223250",
+      "shortSellingVolumeRate" : "0.02413",
+      "shortSellingAmountRate" : "0.0241"
+    }, {
+      "date" : "2026-11-13",
+      "updatedAt" : "2026-11-13T20:14:02.000+09:00",
+      "shortSellingVolume" : "465825",
+      "shortSellingAmount" : "97382980000",
+      "shortSellingVolumeRate" : "0.03631",
+      "shortSellingAmountRate" : "0.0362"
+    }, {
+      "date" : "2026-11-12",
+      "updatedAt" : "2026-11-12T20:14:07.000+09:00",
+      "shortSellingVolume" : "636143",
+      "shortSellingAmount" : "133423738000",
+      "shortSellingVolumeRate" : "0.03226",
+      "shortSellingAmountRate" : "0.0323"
+    }, {
+      "date" : "2026-11-11",
+      "updatedAt" : "2026-11-11T20:14:07.000+09:00",
+      "shortSellingVolume" : "564013",
+      "shortSellingAmount" : "113031338700",
+      "shortSellingVolumeRate" : "0.03473",
+      "shortSellingAmountRate" : "0.0344"
+    }, {
+      "date" : "2026-11-10",
+      "updatedAt" : "2026-11-10T20:14:02.000+09:00",
+      "shortSellingVolume" : "290817",
+      "shortSellingAmount" : "57916938050",
+      "shortSellingVolumeRate" : "0.01902",
+      "shortSellingAmountRate" : "0.019"
+    }, {
+      "date" : "2026-11-09",
+      "updatedAt" : "2026-11-09T20:14:00.000+09:00",
+      "shortSellingVolume" : "208807",
+      "shortSellingAmount" : "39968041100",
+      "shortSellingVolumeRate" : "0.01052",
+      "shortSellingAmountRate" : "0.0105"
+    }, {
+      "date" : "2026-11-06",
+      "updatedAt" : "2026-11-06T20:13:57.000+09:00",
+      "shortSellingVolume" : "665280",
+      "shortSellingAmount" : "125060180950",
+      "shortSellingVolumeRate" : "0.01873",
+      "shortSellingAmountRate" : "0.0186"
+    }, {
+      "date" : "2026-11-05",
+      "updatedAt" : "2026-11-05T20:14:03.000+09:00",
+      "shortSellingVolume" : "645091",
+      "shortSellingAmount" : "132482765350",
+      "shortSellingVolumeRate" : "0.02616",
+      "shortSellingAmountRate" : "0.0263"
+    }, {
+      "date" : "2026-11-04",
+      "updatedAt" : "2026-11-04T20:14:04.000+09:00",
+      "shortSellingVolume" : "1411567",
+      "shortSellingAmount" : "303062879000",
+      "shortSellingVolumeRate" : "0.06344",
+      "shortSellingAmountRate" : "0.0631"
+    }, {
+      "date" : "2026-11-03",
+      "updatedAt" : "2026-11-03T20:14:03.000+09:00",
+      "shortSellingVolume" : "505955",
+      "shortSellingAmount" : "111208980750",
+      "shortSellingVolumeRate" : "0.03778",
+      "shortSellingAmountRate" : "0.0378"
+    }, {
+      "date" : "2026-11-02",
+      "updatedAt" : "2026-11-02T20:14:03.000+09:00",
+      "shortSellingVolume" : "263499",
+      "shortSellingAmount" : "59798687000",
+      "shortSellingVolumeRate" : "0.01812",
+      "shortSellingAmountRate" : "0.0182"
+    } ]
+  }
+}

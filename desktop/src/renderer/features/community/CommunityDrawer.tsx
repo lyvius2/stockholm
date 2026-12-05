@@ -10,6 +10,7 @@ import { DrawerFrame } from '@renderer/layout/DrawerFrame'
 import { openExternal } from '@renderer/shared/openExternal'
 import { openReader } from '@renderer/shared/openReader'
 import { communityLinksOf } from './communityLinks'
+import { TradingTrendCard } from './TradingTrendCard'
 
 /** 데몬은 종목별로 10분에 한 번만 새 기사를 받으므로 화면은 5분마다 목록을 다시 읽음. */
 export const NEWS_REFRESH_MS = 5 * 60_000
@@ -17,7 +18,7 @@ export const NEWS_REFRESH_MS = 5 * 60_000
 type NewsHit = ApiSymbolNews['hits'][number]
 
 /**
- * 종목 커뮤니티 서랍(F12). 지금은 외부 커뮤니티로 가는 링크와 뉴스 목록만 동작함.
+ * 종목 커뮤니티 서랍(F12). 외부 커뮤니티로 가는 링크, 국내 종목의 수급 요약, 뉴스 목록을 보임.
  * 종목 행의 💬로 열면 네 영역은 그대로 두고 그 종목을 보이고, 상단 바 버튼으로 열면 네 영역의 종목을 따라감.
  * 정보 표시일 뿐 자동 주문의 입력이 아님.
  */
@@ -70,6 +71,7 @@ function CommunityOf({ symbol }: { readonly symbol: StreamSymbol }) {
           ))}
         </div>
       </section>
+      {symbol.market === 'KR' && <TradingTrendCard symbol={symbol} />}
       <section aria-label="뉴스">
         <h4 className="drawer-heading">
           뉴스
@@ -82,7 +84,7 @@ function CommunityOf({ symbol }: { readonly symbol: StreamSymbol }) {
         {news.data !== undefined && <NewsList hits={news.data.hits} />}
       </section>
       <section aria-label="준비 중인 항목">
-        <h4 className="drawer-heading">수급 요약 · 가족 메모</h4>
+        <h4 className="drawer-heading">가족 메모</h4>
         <p className="placeholder small">준비 중입니다</p>
       </section>
     </DrawerFrame>

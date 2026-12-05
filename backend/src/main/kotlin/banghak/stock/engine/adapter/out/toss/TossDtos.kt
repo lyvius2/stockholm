@@ -168,3 +168,40 @@ data class TossIndicatorCandles(
 
 /** 지표 봉에는 통화가 없음(포인트·수익률). */
 data class TossIndicatorCandle(val timestamp: String = "", val closePrice: BigDecimal? = null)
+
+/**
+ * 수급 네 종류가 함께 쓰는 틀.
+ * 기록은 날짜가 늦은 순임.
+ */
+data class TossTrendRecords<T>(val records: List<T> = emptyList())
+
+data class TossTradingVolume(val netBuyVolume: BigDecimal? = null)
+
+data class TossForeignerHolding(val holdingRate: BigDecimal? = null)
+
+/** 당일 잠정 기록은 `individual`·`foreignerHolding`이 null임. */
+data class TossInvestorTradingRecord(
+    val date: String = "",
+    val individual: TossTradingVolume? = null,
+    val foreigner: TossTradingVolume? = null,
+    val institution: TossTradingVolume? = null,
+    val foreignerHolding: TossForeignerHolding? = null,
+)
+
+data class TossShortSellingRecord(
+    val date: String = "",
+    val shortSellingVolumeRate: BigDecimal? = null,
+)
+
+data class TossCreditDetail(
+    val balanceQuantity: BigDecimal? = null,
+    val balanceRate: BigDecimal? = null,
+)
+
+data class TossCreditTradeRecord(val date: String = "", val marginLoan: TossCreditDetail? = null)
+
+data class TossProgramTradeRecord(
+    val date: String = "",
+    val arbitrage: TossTradingVolume? = null,
+    val nonArbitrage: TossTradingVolume? = null,
+)

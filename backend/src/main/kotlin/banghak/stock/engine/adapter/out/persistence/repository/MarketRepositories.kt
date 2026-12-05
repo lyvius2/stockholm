@@ -7,8 +7,10 @@ import banghak.stock.engine.adapter.out.persistence.entity.CandleSeriesKey
 import banghak.stock.engine.adapter.out.persistence.entity.MarketCalendarEntity
 import banghak.stock.engine.adapter.out.persistence.entity.MarketDateKey
 import banghak.stock.engine.adapter.out.persistence.entity.MarketIndexQuoteEntity
+import banghak.stock.engine.adapter.out.persistence.entity.SentimentSnapshotEntity
 import banghak.stock.engine.adapter.out.persistence.entity.StockKey
 import banghak.stock.engine.adapter.out.persistence.entity.StockWarningEntity
+import banghak.stock.engine.adapter.out.persistence.entity.SymbolDateKey
 import java.time.Instant
 import org.springframework.data.domain.Limit
 import org.springframework.data.jpa.repository.JpaRepository
@@ -41,3 +43,15 @@ interface CandleCoverageRepository : JpaRepository<CandleCoverageEntity, CandleS
 interface MarketCalendarRepository : JpaRepository<MarketCalendarEntity, MarketDateKey>
 
 interface MarketIndexQuoteRepository : JpaRepository<MarketIndexQuoteEntity, String>
+
+interface SentimentSnapshotRepository : JpaRepository<SentimentSnapshotEntity, SymbolDateKey> {
+    @Query(
+        "select s from SentimentSnapshotEntity s where s.key.market = :market and s.key.code = :code " +
+            "order by s.key.snapshotDate desc"
+    )
+    fun findRecent(
+        @Param("market") market: String,
+        @Param("code") code: String,
+        limit: Limit,
+    ): List<SentimentSnapshotEntity>
+}

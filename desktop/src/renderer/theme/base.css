@@ -1860,6 +1860,11 @@ button.chip[aria-selected='true'] {
   color: var(--ink3);
 }
 
+/* 수급 요약: 순매수 표 아래에 지표 넷을 두 열로 놓음 */
+.trend-facts {
+  margin: 8px 0 6px;
+}
+
 /* 서랍 안의 작은 소제목 */
 .drawer-heading {
   margin: 12px 0 6px;

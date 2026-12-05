@@ -1,0 +1,1781 @@
+{
+  "result" : {
+    "nextUntil" : "2026-10-30",
+    "records" : [ {
+      "date" : "2026-12-04",
+      "updatedAt" : "2026-12-05T04:00:30.000+09:00",
+      "individual" : {
+        "buyVolume" : "20913596",
+        "sellVolume" : "20198936",
+        "netBuyVolume" : "714660"
+      },
+      "foreigner" : {
+        "buyVolume" : "8217864",
+        "sellVolume" : "10480191",
+        "netBuyVolume" : "-2262327"
+      },
+      "institution" : {
+        "buyVolume" : "11740553",
+        "sellVolume" : "9987370",
+        "netBuyVolume" : "1753183",
+        "breakdown" : {
+          "financialInvestment" : {
+            "buyVolume" : "3578881",
+            "sellVolume" : "2088549",
+            "netBuyVolume" : "1490332"
+          },
+          "insurance" : {
+            "buyVolume" : "17133",
+            "sellVolume" : "33301",
+            "netBuyVolume" : "-16168"
+          },
+          "trust" : {
+            "buyVolume" : "318333",
+            "sellVolume" : "917957",
+            "netBuyVolume" : "-599624"
+          },
+          "privateEquityFund" : {
+            "buyVolume" : "409143",
+            "sellVolume" : "155841",
+            "netBuyVolume" : "253302"
+          },
+          "bank" : {
+            "buyVolume" : "307",
+            "sellVolume" : "2568",
+            "netBuyVolume" : "-2261"
+          },
+          "otherFinancialInstitution" : {
+            "buyVolume" : "973",
+            "sellVolume" : "11091",
+            "netBuyVolume" : "-10118"
+          },
+          "pensionFund" : {
+            "buyVolume" : "7415783",
+            "sellVolume" : "6778063",
+            "netBuyVolume" : "637720"
+          }
+        }
+      },
+      "otherCorporation" : {
+        "buyVolume" : "436115",
+        "sellVolume" : "617060",
+        "netBuyVolume" : "-180945"
+      },
+      "foreignerHolding" : {
+        "holdingQuantity" : "2690283714",
+        "limitQuantity" : "5846278608",
+        "holdingRate" : "0.4602"
+      },
+      "cfd" : {
+        "buyBalanceQuantity" : "573893",
+        "buyBalanceRate" : "0",
+        "sellBalanceQuantity" : "0",
+        "sellBalanceRate" : "0"
+      }
+    }, {
+      "date" : "2026-12-03",
+      "updatedAt" : "2026-12-04T06:50:04.000+09:00",
+      "individual" : {
+        "buyVolume" : "10041115",
+        "sellVolume" : "13353724",
+        "netBuyVolume" : "-3312609"
+      },
+      "foreigner" : {
+        "buyVolume" : "6191695",
+        "sellVolume" : "4225481",
+        "netBuyVolume" : "1966214"
+      },
+      "institution" : {
+        "buyVolume" : "6433134",
+        "sellVolume" : "4891914",
+        "netBuyVolume" : "1541220",
+        "breakdown" : {
+          "financialInvestment" : {
+            "buyVolume" : "2177259",
+            "sellVolume" : "829693",
+            "netBuyVolume" : "1347566"
+          },
+          "insurance" : {
+            "buyVolume" : "9323",
+            "sellVolume" : "52912",
+            "netBuyVolume" : "-43589"
+          },
+          "trust" : {
+            "buyVolume" : "318988",
+            "sellVolume" : "206438",
+            "netBuyVolume" : "112550"
+          },
+          "privateEquityFund" : {
+            "buyVolume" : "83630",
+            "sellVolume" : "136067",
+            "netBuyVolume" : "-52437"
+          },
+          "bank" : {
+            "buyVolume" : "54",
+            "sellVolume" : "1050",
+            "netBuyVolume" : "-996"
+          },
+          "otherFinancialInstitution" : {
+            "buyVolume" : "3995",
+            "sellVolume" : "10367",
+            "netBuyVolume" : "-6372"
+          },
+          "pensionFund" : {
+            "buyVolume" : "3839885",
+            "sellVolume" : "3655387",
+            "netBuyVolume" : "184498"
+          }
+        }
+      },
+      "otherCorporation" : {
+        "buyVolume" : "198707",
+        "sellVolume" : "367322",
+        "netBuyVolume" : "-168615"
+      },
+      "foreignerHolding" : {
+        "holdingQuantity" : "2692767925",
+        "limitQuantity" : "5846278608",
+        "holdingRate" : "0.4606"
+      },
+      "cfd" : {
+        "buyBalanceQuantity" : "575453",
+        "buyBalanceRate" : "0",
+        "sellBalanceQuantity" : "0",
+        "sellBalanceRate" : "0"
+      }
+    }, {
+      "date" : "2026-12-02",
+      "updatedAt" : "2026-12-03T06:50:04.000+09:00",
+      "individual" : {
+        "buyVolume" : "13049557",
+        "sellVolume" : "14547464",
+        "netBuyVolume" : "-1497907"
+      },
+      "foreigner" : {
+        "buyVolume" : "7238819",
+        "sellVolume" : "6180373",
+        "netBuyVolume" : "1058446"
+      },
+      "institution" : {
+        "buyVolume" : "6999218",
+        "sellVolume" : "6493535",
+        "netBuyVolume" : "505683",
+        "breakdown" : {
+          "financialInvestment" : {
+            "buyVolume" : "1227076",
+            "sellVolume" : "1406864",
+            "netBuyVolume" : "-179788"
+          },
+          "insurance" : {
+            "buyVolume" : "44228",
+            "sellVolume" : "26703",
+            "netBuyVolume" : "17525"
+          },
+          "trust" : {
+            "buyVolume" : "241336",
+            "sellVolume" : "203782",
+            "netBuyVolume" : "37554"
+          },
+          "privateEquityFund" : {
+            "buyVolume" : "205563",
+            "sellVolume" : "146049",
+            "netBuyVolume" : "59514"
+          },
+          "bank" : {
+            "buyVolume" : "6018",
+            "sellVolume" : "2037",
+            "netBuyVolume" : "3981"
+          },
+          "otherFinancialInstitution" : {
+            "buyVolume" : "1055",
+            "sellVolume" : "8468",
+            "netBuyVolume" : "-7413"
+          },
+          "pensionFund" : {
+            "buyVolume" : "5273942",
+            "sellVolume" : "4699632",
+            "netBuyVolume" : "574310"
+          }
+        }
+      },
+      "otherCorporation" : {
+        "buyVolume" : "253167",
+        "sellVolume" : "331632",
+        "netBuyVolume" : "-78465"
+      },
+      "foreignerHolding" : {
+        "holdingQuantity" : "2692729064",
+        "limitQuantity" : "5846278608",
+        "holdingRate" : "0.4606"
+      },
+      "cfd" : {
+        "buyBalanceQuantity" : "569378",
+        "buyBalanceRate" : "0",
+        "sellBalanceQuantity" : "0",
+        "sellBalanceRate" : "0"
+      }
+    }, {
+      "date" : "2026-12-01",
+      "updatedAt" : "2026-12-02T06:50:04.000+09:00",
+      "individual" : {
+        "buyVolume" : "13697291",
+        "sellVolume" : "16485894",
+        "netBuyVolume" : "-2788603"
+      },
+      "foreigner" : {
+        "buyVolume" : "8902656",
+        "sellVolume" : "5707998",
+        "netBuyVolume" : "3194658"
+      },
+      "institution" : {
+        "buyVolume" : "6876770",
+        "sellVolume" : "7136754",
+        "netBuyVolume" : "-259984",
+        "breakdown" : {
+          "financialInvestment" : {
+            "buyVolume" : "922627",
+            "sellVolume" : "1540305",
+            "netBuyVolume" : "-617678"
+          },
+          "insurance" : {
+            "buyVolume" : "39371",
+            "sellVolume" : "52394",
+            "netBuyVolume" : "-13023"
+          },
+          "trust" : {
+            "buyVolume" : "381759",
+            "sellVolume" : "209033",
+            "netBuyVolume" : "172726"
+          },
+          "privateEquityFund" : {
+            "buyVolume" : "112677",
+            "sellVolume" : "668535",
+            "netBuyVolume" : "-555858"
+          },
+          "bank" : {
+            "buyVolume" : "7908",
+            "sellVolume" : "10272",
+            "netBuyVolume" : "-2364"
+          },
+          "otherFinancialInstitution" : {
+            "buyVolume" : "353",
+            "sellVolume" : "14101",
+            "netBuyVolume" : "-13748"
+          },
+          "pensionFund" : {
+            "buyVolume" : "5412075",
+            "sellVolume" : "4642114",
+            "netBuyVolume" : "769961"
+          }
+        }
+      },
+      "otherCorporation" : {
+        "buyVolume" : "288185",
+        "sellVolume" : "423060",
+        "netBuyVolume" : "-134875"
+      },
+      "foreignerHolding" : {
+        "holdingQuantity" : "2691539798",
+        "limitQuantity" : "5846278608",
+        "holdingRate" : "0.4604"
+      },
+      "cfd" : {
+        "buyBalanceQuantity" : "567187",
+        "buyBalanceRate" : "0",
+        "sellBalanceQuantity" : "0",
+        "sellBalanceRate" : "0"
+      }
+    }, {
+      "date" : "2026-11-30",
+      "updatedAt" : "2026-12-01T06:50:04.000+09:00",
+      "individual" : {
+        "buyVolume" : "12953335",
+        "sellVolume" : "17125674",
+        "netBuyVolume" : "-4172339"
+      },
+      "foreigner" : {
+        "buyVolume" : "16806246",
+        "sellVolume" : "11481204",
+        "netBuyVolume" : "5325042"
+      },
+      "institution" : {
+        "buyVolume" : "5761156",
+        "sellVolume" : "6811346",
+        "netBuyVolume" : "-1050190",
+        "breakdown" : {
+          "financialInvestment" : {
+            "buyVolume" : "799448",
+            "sellVolume" : "3002915",
+            "netBuyVolume" : "-2203467"
+          },
+          "insurance" : {
+            "buyVolume" : "64076",
+            "sellVolume" : "106848",
+            "netBuyVolume" : "-42772"
+          },
+          "trust" : {
+            "buyVolume" : "922449",
+            "sellVolume" : "209440",
+            "netBuyVolume" : "713009"
+          },
+          "privateEquityFund" : {
+            "buyVolume" : "347532",
+            "sellVolume" : "122909",
+            "netBuyVolume" : "224623"
+          },
+          "bank" : {
+            "buyVolume" : "23055",
+            "sellVolume" : "10119",
+            "netBuyVolume" : "12936"
+          },
+          "otherFinancialInstitution" : {
+            "buyVolume" : "3395",
+            "sellVolume" : "9866",
+            "netBuyVolume" : "-6471"
+          },
+          "pensionFund" : {
+            "buyVolume" : "3601201",
+            "sellVolume" : "3349249",
+            "netBuyVolume" : "251952"
+          }
+        }
+      },
+      "otherCorporation" : {
+        "buyVolume" : "246058",
+        "sellVolume" : "332853",
+        "netBuyVolume" : "-86795"
+      },
+      "foreignerHolding" : {
+        "holdingQuantity" : "2689328261",
+        "limitQuantity" : "5846278608",
+        "holdingRate" : "0.46"
+      },
+      "cfd" : {
+        "buyBalanceQuantity" : "566974",
+        "buyBalanceRate" : "0",
+        "sellBalanceQuantity" : "0",
+        "sellBalanceRate" : "0"
+      }
+    }, {
+      "date" : "2026-11-27",
+      "updatedAt" : "2026-11-30T06:50:04.000+09:00",
+      "individual" : {
+        "buyVolume" : "10543388",
+        "sellVolume" : "14458546",
+        "netBuyVolume" : "-3915158"
+      },
+      "foreigner" : {
+        "buyVolume" : "6483983",
+        "sellVolume" : "3003942",
+        "netBuyVolume" : "3480041"
+      },
+      "institution" : {
+        "buyVolume" : "6182704",
+        "sellVolume" : "5706053",
+        "netBuyVolume" : "476651",
+        "breakdown" : {
+          "financialInvestment" : {
+            "buyVolume" : "992393",
+            "sellVolume" : "1429478",
+            "netBuyVolume" : "-437085"
+          },
+          "insurance" : {
+            "buyVolume" : "46486",
+            "sellVolume" : "12708",
+            "netBuyVolume" : "33778"
+          },
+          "trust" : {
+            "buyVolume" : "410266",
+            "sellVolume" : "251187",
+            "netBuyVolume" : "159079"
+          },
+          "privateEquityFund" : {
+            "buyVolume" : "376483",
+            "sellVolume" : "77140",
+            "netBuyVolume" : "299343"
+          },
+          "bank" : {
+            "buyVolume" : "8790",
+            "sellVolume" : "2534",
+            "netBuyVolume" : "6256"
+          },
+          "otherFinancialInstitution" : {
+            "buyVolume" : "5769",
+            "sellVolume" : "6312",
+            "netBuyVolume" : "-543"
+          },
+          "pensionFund" : {
+            "buyVolume" : "4342517",
+            "sellVolume" : "3926694",
+            "netBuyVolume" : "415823"
+          }
+        }
+      },
+      "otherCorporation" : {
+        "buyVolume" : "328441",
+        "sellVolume" : "329574",
+        "netBuyVolume" : "-1133"
+      },
+      "foreignerHolding" : {
+        "holdingQuantity" : "2683883820",
+        "limitQuantity" : "5846278608",
+        "holdingRate" : "0.4591"
+      },
+      "cfd" : {
+        "buyBalanceQuantity" : "566863",
+        "buyBalanceRate" : "0",
+        "sellBalanceQuantity" : "0",
+        "sellBalanceRate" : "0"
+      }
+    }, {
+      "date" : "2026-11-26",
+      "updatedAt" : "2026-11-27T06:50:04.000+09:00",
+      "individual" : {
+        "buyVolume" : "11527831",
+        "sellVolume" : "13225653",
+        "netBuyVolume" : "-1697822"
+      },
+      "foreigner" : {
+        "buyVolume" : "5223799",
+        "sellVolume" : "5442018",
+        "netBuyVolume" : "-218219"
+      },
+      "institution" : {
+        "buyVolume" : "6740635",
+        "sellVolume" : "4796347",
+        "netBuyVolume" : "1944288",
+        "breakdown" : {
+          "financialInvestment" : {
+            "buyVolume" : "1861221",
+            "sellVolume" : "643855",
+            "netBuyVolume" : "1217366"
+          },
+          "insurance" : {
+            "buyVolume" : "49939",
+            "sellVolume" : "30571",
+            "netBuyVolume" : "19368"
+          },
+          "trust" : {
+            "buyVolume" : "904183",
+            "sellVolume" : "211347",
+            "netBuyVolume" : "692836"
+          },
+          "privateEquityFund" : {
+            "buyVolume" : "159967",
+            "sellVolume" : "124524",
+            "netBuyVolume" : "35443"
+          },
+          "bank" : {
+            "buyVolume" : "28508",
+            "sellVolume" : "16912",
+            "netBuyVolume" : "11596"
+          },
+          "otherFinancialInstitution" : {
+            "buyVolume" : "6928",
+            "sellVolume" : "69585",
+            "netBuyVolume" : "-62657"
+          },
+          "pensionFund" : {
+            "buyVolume" : "3729889",
+            "sellVolume" : "3699553",
+            "netBuyVolume" : "30336"
+          }
+        }
+      },
+      "otherCorporation" : {
+        "buyVolume" : "161654",
+        "sellVolume" : "203779",
+        "netBuyVolume" : "-42125"
+      },
+      "foreignerHolding" : {
+        "holdingQuantity" : "2680103981",
+        "limitQuantity" : "5846278608",
+        "holdingRate" : "0.4584"
+      },
+      "cfd" : {
+        "buyBalanceQuantity" : "581160",
+        "buyBalanceRate" : "0",
+        "sellBalanceQuantity" : "0",
+        "sellBalanceRate" : "0"
+      }
+    }, {
+      "date" : "2026-11-25",
+      "updatedAt" : "2026-11-26T06:50:04.000+09:00",
+      "individual" : {
+        "buyVolume" : "24032339",
+        "sellVolume" : "16585376",
+        "netBuyVolume" : "7446963"
+      },
+      "foreigner" : {
+        "buyVolume" : "6008298",
+        "sellVolume" : "12501445",
+        "netBuyVolume" : "-6493147"
+      },
+      "institution" : {
+        "buyVolume" : "5804498",
+        "sellVolume" : "6942323",
+        "netBuyVolume" : "-1137825",
+        "breakdown" : {
+          "financialInvestment" : {
+            "buyVolume" : "1866053",
+            "sellVolume" : "1977963",
+            "netBuyVolume" : "-111910"
+          },
+          "insurance" : {
+            "buyVolume" : "40821",
+            "sellVolume" : "27470",
+            "netBuyVolume" : "13351"
+          },
+          "trust" : {
+            "buyVolume" : "454073",
+            "sellVolume" : "1030229",
+            "netBuyVolume" : "-576156"
+          },
+          "privateEquityFund" : {
+            "buyVolume" : "81778",
+            "sellVolume" : "451706",
+            "netBuyVolume" : "-369928"
+          },
+          "bank" : {
+            "buyVolume" : "1452",
+            "sellVolume" : "2220",
+            "netBuyVolume" : "-768"
+          },
+          "otherFinancialInstitution" : {
+            "buyVolume" : "5529",
+            "sellVolume" : "50307",
+            "netBuyVolume" : "-44778"
+          },
+          "pensionFund" : {
+            "buyVolume" : "3354792",
+            "sellVolume" : "3402428",
+            "netBuyVolume" : "-47636"
+          }
+        }
+      },
+      "otherCorporation" : {
+        "buyVolume" : "617607",
+        "sellVolume" : "469318",
+        "netBuyVolume" : "148289"
+      },
+      "foreignerHolding" : {
+        "holdingQuantity" : "2679703564",
+        "limitQuantity" : "5846278608",
+        "holdingRate" : "0.4584"
+      },
+      "cfd" : {
+        "buyBalanceQuantity" : "580917",
+        "buyBalanceRate" : "0",
+        "sellBalanceQuantity" : "0",
+        "sellBalanceRate" : "0"
+      }
+    }, {
+      "date" : "2026-11-24",
+      "updatedAt" : "2026-11-25T06:50:04.000+09:00",
+      "individual" : {
+        "buyVolume" : "17430562",
+        "sellVolume" : "21835313",
+        "netBuyVolume" : "-4404751"
+      },
+      "foreigner" : {
+        "buyVolume" : "7459728",
+        "sellVolume" : "4764211",
+        "netBuyVolume" : "2695517"
+      },
+      "institution" : {
+        "buyVolume" : "7845658",
+        "sellVolume" : "5930510",
+        "netBuyVolume" : "1915148",
+        "breakdown" : {
+          "financialInvestment" : {
+            "buyVolume" : "1763721",
+            "sellVolume" : "1326482",
+            "netBuyVolume" : "437239"
+          },
+          "insurance" : {
+            "buyVolume" : "52749",
+            "sellVolume" : "81713",
+            "netBuyVolume" : "-28964"
+          },
+          "trust" : {
+            "buyVolume" : "585782",
+            "sellVolume" : "319037",
+            "netBuyVolume" : "266745"
+          },
+          "privateEquityFund" : {
+            "buyVolume" : "1231209",
+            "sellVolume" : "71314",
+            "netBuyVolume" : "1159895"
+          },
+          "bank" : {
+            "buyVolume" : "4708",
+            "sellVolume" : "13010",
+            "netBuyVolume" : "-8302"
+          },
+          "otherFinancialInstitution" : {
+            "buyVolume" : "2107",
+            "sellVolume" : "91280",
+            "netBuyVolume" : "-89173"
+          },
+          "pensionFund" : {
+            "buyVolume" : "4205382",
+            "sellVolume" : "4027674",
+            "netBuyVolume" : "177708"
+          }
+        }
+      },
+      "otherCorporation" : {
+        "buyVolume" : "287596",
+        "sellVolume" : "476260",
+        "netBuyVolume" : "-188664"
+      },
+      "foreignerHolding" : {
+        "holdingQuantity" : "2683637413",
+        "limitQuantity" : "5846278608",
+        "holdingRate" : "0.459"
+      },
+      "cfd" : {
+        "buyBalanceQuantity" : "586014",
+        "buyBalanceRate" : "0.0001",
+        "sellBalanceQuantity" : "0",
+        "sellBalanceRate" : "0"
+      }
+    }, {
+      "date" : "2026-11-23",
+      "updatedAt" : "2026-11-24T06:50:04.000+09:00",
+      "individual" : {
+        "buyVolume" : "16095056",
+        "sellVolume" : "16873810",
+        "netBuyVolume" : "-778754"
+      },
+      "foreigner" : {
+        "buyVolume" : "7900199",
+        "sellVolume" : "7806910",
+        "netBuyVolume" : "93289"
+      },
+      "institution" : {
+        "buyVolume" : "8239238",
+        "sellVolume" : "7598955",
+        "netBuyVolume" : "640283",
+        "breakdown" : {
+          "financialInvestment" : {
+            "buyVolume" : "1752623",
+            "sellVolume" : "783085",
+            "netBuyVolume" : "969538"
+          },
+          "insurance" : {
+            "buyVolume" : "132184",
+            "sellVolume" : "101057",
+            "netBuyVolume" : "31127"
+          },
+          "trust" : {
+            "buyVolume" : "513659",
+            "sellVolume" : "494333",
+            "netBuyVolume" : "19326"
+          },
+          "privateEquityFund" : {
+            "buyVolume" : "114617",
+            "sellVolume" : "213674",
+            "netBuyVolume" : "-99057"
+          },
+          "bank" : {
+            "buyVolume" : "5379",
+            "sellVolume" : "5290",
+            "netBuyVolume" : "89"
+          },
+          "otherFinancialInstitution" : {
+            "buyVolume" : "12882",
+            "sellVolume" : "130047",
+            "netBuyVolume" : "-117165"
+          },
+          "pensionFund" : {
+            "buyVolume" : "5707894",
+            "sellVolume" : "5871469",
+            "netBuyVolume" : "-163575"
+          }
+        }
+      },
+      "otherCorporation" : {
+        "buyVolume" : "574009",
+        "sellVolume" : "477713",
+        "netBuyVolume" : "96296"
+      },
+      "foreignerHolding" : {
+        "holdingQuantity" : "2680603754",
+        "limitQuantity" : "5846278608",
+        "holdingRate" : "0.4585"
+      },
+      "cfd" : {
+        "buyBalanceQuantity" : "601611",
+        "buyBalanceRate" : "0.0001",
+        "sellBalanceQuantity" : "0",
+        "sellBalanceRate" : "0"
+      }
+    }, {
+      "date" : "2026-11-20",
+      "updatedAt" : "2026-11-23T06:50:04.000+09:00",
+      "individual" : {
+        "buyVolume" : "17189807",
+        "sellVolume" : "12345481",
+        "netBuyVolume" : "4844326"
+      },
+      "foreigner" : {
+        "buyVolume" : "5307746",
+        "sellVolume" : "8152491",
+        "netBuyVolume" : "-2844745"
+      },
+      "institution" : {
+        "buyVolume" : "5585803",
+        "sellVolume" : "7844956",
+        "netBuyVolume" : "-2259153",
+        "breakdown" : {
+          "financialInvestment" : {
+            "buyVolume" : "1193523",
+            "sellVolume" : "2313929",
+            "netBuyVolume" : "-1120406"
+          },
+          "insurance" : {
+            "buyVolume" : "43836",
+            "sellVolume" : "108475",
+            "netBuyVolume" : "-64639"
+          },
+          "trust" : {
+            "buyVolume" : "322041",
+            "sellVolume" : "966922",
+            "netBuyVolume" : "-644881"
+          },
+          "privateEquityFund" : {
+            "buyVolume" : "31448",
+            "sellVolume" : "592318",
+            "netBuyVolume" : "-560870"
+          },
+          "bank" : {
+            "buyVolume" : "5306",
+            "sellVolume" : "5563",
+            "netBuyVolume" : "-257"
+          },
+          "otherFinancialInstitution" : {
+            "buyVolume" : "4329",
+            "sellVolume" : "67489",
+            "netBuyVolume" : "-63160"
+          },
+          "pensionFund" : {
+            "buyVolume" : "3985320",
+            "sellVolume" : "3790260",
+            "netBuyVolume" : "195060"
+          }
+        }
+      },
+      "otherCorporation" : {
+        "buyVolume" : "492164",
+        "sellVolume" : "274827",
+        "netBuyVolume" : "217337"
+      },
+      "foreignerHolding" : {
+        "holdingQuantity" : "2680515435",
+        "limitQuantity" : "5846278608",
+        "holdingRate" : "0.4585"
+      },
+      "cfd" : {
+        "buyBalanceQuantity" : "602092",
+        "buyBalanceRate" : "0.0001",
+        "sellBalanceQuantity" : "0",
+        "sellBalanceRate" : "0"
+      }
+    }, {
+      "date" : "2026-11-19",
+      "updatedAt" : "2026-11-20T06:50:04.000+09:00",
+      "individual" : {
+        "buyVolume" : "8457266",
+        "sellVolume" : "7700423",
+        "netBuyVolume" : "756843"
+      },
+      "foreigner" : {
+        "buyVolume" : "4116734",
+        "sellVolume" : "4751486",
+        "netBuyVolume" : "-634752"
+      },
+      "institution" : {
+        "buyVolume" : "5090435",
+        "sellVolume" : "5239340",
+        "netBuyVolume" : "-148905",
+        "breakdown" : {
+          "financialInvestment" : {
+            "buyVolume" : "715547",
+            "sellVolume" : "660530",
+            "netBuyVolume" : "55017"
+          },
+          "insurance" : {
+            "buyVolume" : "47317",
+            "sellVolume" : "32689",
+            "netBuyVolume" : "14628"
+          },
+          "trust" : {
+            "buyVolume" : "322683",
+            "sellVolume" : "253680",
+            "netBuyVolume" : "69003"
+          },
+          "privateEquityFund" : {
+            "buyVolume" : "124010",
+            "sellVolume" : "320188",
+            "netBuyVolume" : "-196178"
+          },
+          "bank" : {
+            "buyVolume" : "3215",
+            "sellVolume" : "5565",
+            "netBuyVolume" : "-2350"
+          },
+          "otherFinancialInstitution" : {
+            "buyVolume" : "2195",
+            "sellVolume" : "13455",
+            "netBuyVolume" : "-11260"
+          },
+          "pensionFund" : {
+            "buyVolume" : "3875468",
+            "sellVolume" : "3953233",
+            "netBuyVolume" : "-77765"
+          }
+        }
+      },
+      "otherCorporation" : {
+        "buyVolume" : "106872",
+        "sellVolume" : "75537",
+        "netBuyVolume" : "31335"
+      },
+      "foreignerHolding" : {
+        "holdingQuantity" : "2683354347",
+        "limitQuantity" : "5846278608",
+        "holdingRate" : "0.459"
+      },
+      "cfd" : {
+        "buyBalanceQuantity" : "602521",
+        "buyBalanceRate" : "0.0001",
+        "sellBalanceQuantity" : "0",
+        "sellBalanceRate" : "0"
+      }
+    }, {
+      "date" : "2026-11-18",
+      "updatedAt" : "2026-11-19T06:50:04.000+09:00",
+      "individual" : {
+        "buyVolume" : "12445016",
+        "sellVolume" : "12723175",
+        "netBuyVolume" : "-278159"
+      },
+      "foreigner" : {
+        "buyVolume" : "6955561",
+        "sellVolume" : "7738412",
+        "netBuyVolume" : "-782851"
+      },
+      "institution" : {
+        "buyVolume" : "7730949",
+        "sellVolume" : "6727291",
+        "netBuyVolume" : "1003658",
+        "breakdown" : {
+          "financialInvestment" : {
+            "buyVolume" : "1381362",
+            "sellVolume" : "1020371",
+            "netBuyVolume" : "360991"
+          },
+          "insurance" : {
+            "buyVolume" : "24189",
+            "sellVolume" : "62520",
+            "netBuyVolume" : "-38331"
+          },
+          "trust" : {
+            "buyVolume" : "628454",
+            "sellVolume" : "139910",
+            "netBuyVolume" : "488544"
+          },
+          "privateEquityFund" : {
+            "buyVolume" : "300704",
+            "sellVolume" : "156704",
+            "netBuyVolume" : "144000"
+          },
+          "bank" : {
+            "buyVolume" : "4202",
+            "sellVolume" : "6983",
+            "netBuyVolume" : "-2781"
+          },
+          "otherFinancialInstitution" : {
+            "buyVolume" : "5239",
+            "sellVolume" : "2888",
+            "netBuyVolume" : "2351"
+          },
+          "pensionFund" : {
+            "buyVolume" : "5386799",
+            "sellVolume" : "5337915",
+            "netBuyVolume" : "48884"
+          }
+        }
+      },
+      "otherCorporation" : {
+        "buyVolume" : "350880",
+        "sellVolume" : "279644",
+        "netBuyVolume" : "71236"
+      },
+      "foreignerHolding" : {
+        "holdingQuantity" : "2684133846",
+        "limitQuantity" : "5846278608",
+        "holdingRate" : "0.4591"
+      },
+      "cfd" : {
+        "buyBalanceQuantity" : "604087",
+        "buyBalanceRate" : "0.0001",
+        "sellBalanceQuantity" : "0",
+        "sellBalanceRate" : "0"
+      }
+    }, {
+      "date" : "2026-11-17",
+      "updatedAt" : "2026-11-18T06:50:04.000+09:00",
+      "individual" : {
+        "buyVolume" : "11214018",
+        "sellVolume" : "9575847",
+        "netBuyVolume" : "1638171"
+      },
+      "foreigner" : {
+        "buyVolume" : "5284009",
+        "sellVolume" : "7781840",
+        "netBuyVolume" : "-2497831"
+      },
+      "institution" : {
+        "buyVolume" : "7887115",
+        "sellVolume" : "7086540",
+        "netBuyVolume" : "800575",
+        "breakdown" : {
+          "financialInvestment" : {
+            "buyVolume" : "2022343",
+            "sellVolume" : "606007",
+            "netBuyVolume" : "1416336"
+          },
+          "insurance" : {
+            "buyVolume" : "46871",
+            "sellVolume" : "69559",
+            "netBuyVolume" : "-22688"
+          },
+          "trust" : {
+            "buyVolume" : "209322",
+            "sellVolume" : "482162",
+            "netBuyVolume" : "-272840"
+          },
+          "privateEquityFund" : {
+            "buyVolume" : "77309",
+            "sellVolume" : "404928",
+            "netBuyVolume" : "-327619"
+          },
+          "bank" : {
+            "buyVolume" : "1165",
+            "sellVolume" : "3114",
+            "netBuyVolume" : "-1949"
+          },
+          "otherFinancialInstitution" : {
+            "buyVolume" : "2505",
+            "sellVolume" : "59084",
+            "netBuyVolume" : "-56579"
+          },
+          "pensionFund" : {
+            "buyVolume" : "5527600",
+            "sellVolume" : "5461686",
+            "netBuyVolume" : "65914"
+          }
+        }
+      },
+      "otherCorporation" : {
+        "buyVolume" : "266234",
+        "sellVolume" : "201038",
+        "netBuyVolume" : "65196"
+      },
+      "foreignerHolding" : {
+        "holdingQuantity" : "2687099961",
+        "limitQuantity" : "5846278608",
+        "holdingRate" : "0.4596"
+      },
+      "cfd" : {
+        "buyBalanceQuantity" : "622416",
+        "buyBalanceRate" : "0.0001",
+        "sellBalanceQuantity" : "0",
+        "sellBalanceRate" : "0"
+      }
+    }, {
+      "date" : "2026-11-16",
+      "updatedAt" : "2026-11-17T06:50:04.000+09:00",
+      "individual" : {
+        "buyVolume" : "12110470",
+        "sellVolume" : "9601691",
+        "netBuyVolume" : "2508779"
+      },
+      "foreigner" : {
+        "buyVolume" : "4539486",
+        "sellVolume" : "8042837",
+        "netBuyVolume" : "-3503351"
+      },
+      "institution" : {
+        "buyVolume" : "7276338",
+        "sellVolume" : "6306527",
+        "netBuyVolume" : "969811",
+        "breakdown" : {
+          "financialInvestment" : {
+            "buyVolume" : "1545255",
+            "sellVolume" : "755718",
+            "netBuyVolume" : "789537"
+          },
+          "insurance" : {
+            "buyVolume" : "92506",
+            "sellVolume" : "27029",
+            "netBuyVolume" : "65477"
+          },
+          "trust" : {
+            "buyVolume" : "1088004",
+            "sellVolume" : "605414",
+            "netBuyVolume" : "482590"
+          },
+          "privateEquityFund" : {
+            "buyVolume" : "34445",
+            "sellVolume" : "625799",
+            "netBuyVolume" : "-591354"
+          },
+          "bank" : {
+            "buyVolume" : "166",
+            "sellVolume" : "9439",
+            "netBuyVolume" : "-9273"
+          },
+          "otherFinancialInstitution" : {
+            "buyVolume" : "2737",
+            "sellVolume" : "5271",
+            "netBuyVolume" : "-2534"
+          },
+          "pensionFund" : {
+            "buyVolume" : "4513225",
+            "sellVolume" : "4277857",
+            "netBuyVolume" : "235368"
+          }
+        }
+      },
+      "otherCorporation" : {
+        "buyVolume" : "300791",
+        "sellVolume" : "287691",
+        "netBuyVolume" : "13100"
+      },
+      "foreignerHolding" : {
+        "holdingQuantity" : "2689520112",
+        "limitQuantity" : "5846278608",
+        "holdingRate" : "0.46"
+      },
+      "cfd" : {
+        "buyBalanceQuantity" : "622420",
+        "buyBalanceRate" : "0.0001",
+        "sellBalanceQuantity" : "0",
+        "sellBalanceRate" : "0"
+      }
+    }, {
+      "date" : "2026-11-13",
+      "updatedAt" : "2026-11-16T06:50:04.000+09:00",
+      "individual" : {
+        "buyVolume" : "10062620",
+        "sellVolume" : "9658246",
+        "netBuyVolume" : "404374"
+      },
+      "foreigner" : {
+        "buyVolume" : "5969904",
+        "sellVolume" : "5830393",
+        "netBuyVolume" : "139511"
+      },
+      "institution" : {
+        "buyVolume" : "4758334",
+        "sellVolume" : "5364674",
+        "netBuyVolume" : "-606340",
+        "breakdown" : {
+          "financialInvestment" : {
+            "buyVolume" : "312873",
+            "sellVolume" : "1182056",
+            "netBuyVolume" : "-869183"
+          },
+          "insurance" : {
+            "buyVolume" : "30531",
+            "sellVolume" : "32909",
+            "netBuyVolume" : "-2378"
+          },
+          "trust" : {
+            "buyVolume" : "384736",
+            "sellVolume" : "564185",
+            "netBuyVolume" : "-179449"
+          },
+          "privateEquityFund" : {
+            "buyVolume" : "182469",
+            "sellVolume" : "319109",
+            "netBuyVolume" : "-136640"
+          },
+          "bank" : {
+            "buyVolume" : "658",
+            "sellVolume" : "647",
+            "netBuyVolume" : "11"
+          },
+          "otherFinancialInstitution" : {
+            "buyVolume" : "2688",
+            "sellVolume" : "2451",
+            "netBuyVolume" : "237"
+          },
+          "pensionFund" : {
+            "buyVolume" : "3844379",
+            "sellVolume" : "3263317",
+            "netBuyVolume" : "581062"
+          }
+        }
+      },
+      "otherCorporation" : {
+        "buyVolume" : "336048",
+        "sellVolume" : "277213",
+        "netBuyVolume" : "58835"
+      },
+      "foreignerHolding" : {
+        "holdingQuantity" : "2693012296",
+        "limitQuantity" : "5846278608",
+        "holdingRate" : "0.4606"
+      },
+      "cfd" : {
+        "buyBalanceQuantity" : "622101",
+        "buyBalanceRate" : "0.0001",
+        "sellBalanceQuantity" : "0",
+        "sellBalanceRate" : "0"
+      }
+    }, {
+      "date" : "2026-11-12",
+      "updatedAt" : "2026-11-13T06:50:04.000+09:00",
+      "individual" : {
+        "buyVolume" : "10632731",
+        "sellVolume" : "13975596",
+        "netBuyVolume" : "-3342865"
+      },
+      "foreigner" : {
+        "buyVolume" : "11916068",
+        "sellVolume" : "7490098",
+        "netBuyVolume" : "4425970"
+      },
+      "institution" : {
+        "buyVolume" : "8565029",
+        "sellVolume" : "9515425",
+        "netBuyVolume" : "-950396",
+        "breakdown" : {
+          "financialInvestment" : {
+            "buyVolume" : "2350247",
+            "sellVolume" : "5127217",
+            "netBuyVolume" : "-2776970"
+          },
+          "insurance" : {
+            "buyVolume" : "92729",
+            "sellVolume" : "86658",
+            "netBuyVolume" : "6071"
+          },
+          "trust" : {
+            "buyVolume" : "551236",
+            "sellVolume" : "336281",
+            "netBuyVolume" : "214955"
+          },
+          "privateEquityFund" : {
+            "buyVolume" : "882088",
+            "sellVolume" : "137763",
+            "netBuyVolume" : "744325"
+          },
+          "bank" : {
+            "buyVolume" : "70",
+            "sellVolume" : "9604",
+            "netBuyVolume" : "-9534"
+          },
+          "otherFinancialInstitution" : {
+            "buyVolume" : "6571",
+            "sellVolume" : "1123",
+            "netBuyVolume" : "5448"
+          },
+          "pensionFund" : {
+            "buyVolume" : "4682088",
+            "sellVolume" : "3816779",
+            "netBuyVolume" : "865309"
+          }
+        }
+      },
+      "otherCorporation" : {
+        "buyVolume" : "229034",
+        "sellVolume" : "355873",
+        "netBuyVolume" : "-126839"
+      },
+      "foreignerHolding" : {
+        "holdingQuantity" : "2693162810",
+        "limitQuantity" : "5846278608",
+        "holdingRate" : "0.4607"
+      },
+      "cfd" : {
+        "buyBalanceQuantity" : "623448",
+        "buyBalanceRate" : "0.0001",
+        "sellBalanceQuantity" : "0",
+        "sellBalanceRate" : "0"
+      }
+    }, {
+      "date" : "2026-11-11",
+      "updatedAt" : "2026-11-12T06:50:04.000+09:00",
+      "individual" : {
+        "buyVolume" : "9708019",
+        "sellVolume" : "12728839",
+        "netBuyVolume" : "-3020820"
+      },
+      "foreigner" : {
+        "buyVolume" : "9437371",
+        "sellVolume" : "5756181",
+        "netBuyVolume" : "3681190"
+      },
+      "institution" : {
+        "buyVolume" : "5888209",
+        "sellVolume" : "6550680",
+        "netBuyVolume" : "-662471",
+        "breakdown" : {
+          "financialInvestment" : {
+            "buyVolume" : "1076993",
+            "sellVolume" : "1923400",
+            "netBuyVolume" : "-846407"
+          },
+          "insurance" : {
+            "buyVolume" : "66225",
+            "sellVolume" : "25965",
+            "netBuyVolume" : "40260"
+          },
+          "trust" : {
+            "buyVolume" : "211861",
+            "sellVolume" : "311384",
+            "netBuyVolume" : "-99523"
+          },
+          "privateEquityFund" : {
+            "buyVolume" : "172621",
+            "sellVolume" : "61632",
+            "netBuyVolume" : "110989"
+          },
+          "bank" : {
+            "buyVolume" : "1820",
+            "sellVolume" : "18960",
+            "netBuyVolume" : "-17140"
+          },
+          "otherFinancialInstitution" : {
+            "buyVolume" : "906",
+            "sellVolume" : "3987",
+            "netBuyVolume" : "-3081"
+          },
+          "pensionFund" : {
+            "buyVolume" : "4357783",
+            "sellVolume" : "4205352",
+            "netBuyVolume" : "152431"
+          }
+        }
+      },
+      "otherCorporation" : {
+        "buyVolume" : "261339",
+        "sellVolume" : "257712",
+        "netBuyVolume" : "3627"
+      },
+      "foreignerHolding" : {
+        "holdingQuantity" : "2688769052",
+        "limitQuantity" : "5846278608",
+        "holdingRate" : "0.4599"
+      },
+      "cfd" : {
+        "buyBalanceQuantity" : "616385",
+        "buyBalanceRate" : "0.0001",
+        "sellBalanceQuantity" : "0",
+        "sellBalanceRate" : "0"
+      }
+    }, {
+      "date" : "2026-11-10",
+      "updatedAt" : "2026-11-11T06:50:04.000+09:00",
+      "individual" : {
+        "buyVolume" : "11293239",
+        "sellVolume" : "12658767",
+        "netBuyVolume" : "-1365528"
+      },
+      "foreigner" : {
+        "buyVolume" : "6244853",
+        "sellVolume" : "6128061",
+        "netBuyVolume" : "116792"
+      },
+      "institution" : {
+        "buyVolume" : "7051823",
+        "sellVolume" : "5806352",
+        "netBuyVolume" : "1245471",
+        "breakdown" : {
+          "financialInvestment" : {
+            "buyVolume" : "1351125",
+            "sellVolume" : "1079859",
+            "netBuyVolume" : "271266"
+          },
+          "insurance" : {
+            "buyVolume" : "91687",
+            "sellVolume" : "28653",
+            "netBuyVolume" : "63034"
+          },
+          "trust" : {
+            "buyVolume" : "719468",
+            "sellVolume" : "227771",
+            "netBuyVolume" : "491697"
+          },
+          "privateEquityFund" : {
+            "buyVolume" : "545183",
+            "sellVolume" : "27192",
+            "netBuyVolume" : "517991"
+          },
+          "bank" : {
+            "buyVolume" : "10365",
+            "sellVolume" : "481",
+            "netBuyVolume" : "9884"
+          },
+          "otherFinancialInstitution" : {
+            "buyVolume" : "3496",
+            "sellVolume" : "14952",
+            "netBuyVolume" : "-11456"
+          },
+          "pensionFund" : {
+            "buyVolume" : "4330499",
+            "sellVolume" : "4427444",
+            "netBuyVolume" : "-96945"
+          }
+        }
+      },
+      "otherCorporation" : {
+        "buyVolume" : "291073",
+        "sellVolume" : "278661",
+        "netBuyVolume" : "12412"
+      },
+      "foreignerHolding" : {
+        "holdingQuantity" : "2685309301",
+        "limitQuantity" : "5846278608",
+        "holdingRate" : "0.4593"
+      },
+      "cfd" : {
+        "buyBalanceQuantity" : "658268",
+        "buyBalanceRate" : "0.0001",
+        "sellBalanceQuantity" : "0",
+        "sellBalanceRate" : "0"
+      }
+    }, {
+      "date" : "2026-11-09",
+      "updatedAt" : "2026-11-10T06:50:04.000+09:00",
+      "individual" : {
+        "buyVolume" : "12768670",
+        "sellVolume" : "13977949",
+        "netBuyVolume" : "-1209279"
+      },
+      "foreigner" : {
+        "buyVolume" : "7321456",
+        "sellVolume" : "7474771",
+        "netBuyVolume" : "-153315"
+      },
+      "institution" : {
+        "buyVolume" : "9756033",
+        "sellVolume" : "8127078",
+        "netBuyVolume" : "1628955",
+        "breakdown" : {
+          "financialInvestment" : {
+            "buyVolume" : "3259640",
+            "sellVolume" : "1282643",
+            "netBuyVolume" : "1976997"
+          },
+          "insurance" : {
+            "buyVolume" : "76758",
+            "sellVolume" : "27373",
+            "netBuyVolume" : "49385"
+          },
+          "trust" : {
+            "buyVolume" : "701122",
+            "sellVolume" : "317086",
+            "netBuyVolume" : "384036"
+          },
+          "privateEquityFund" : {
+            "buyVolume" : "73700",
+            "sellVolume" : "457068",
+            "netBuyVolume" : "-383368"
+          },
+          "bank" : {
+            "buyVolume" : "7580",
+            "sellVolume" : "10355",
+            "netBuyVolume" : "-2775"
+          },
+          "otherFinancialInstitution" : {
+            "buyVolume" : "3014",
+            "sellVolume" : "151371",
+            "netBuyVolume" : "-148357"
+          },
+          "pensionFund" : {
+            "buyVolume" : "5634219",
+            "sellVolume" : "5881182",
+            "netBuyVolume" : "-246963"
+          }
+        }
+      },
+      "otherCorporation" : {
+        "buyVolume" : "203564",
+        "sellVolume" : "471267",
+        "netBuyVolume" : "-267703"
+      },
+      "foreignerHolding" : {
+        "holdingQuantity" : "2685349194",
+        "limitQuantity" : "5846278608",
+        "holdingRate" : "0.4593"
+      },
+      "cfd" : {
+        "buyBalanceQuantity" : "699673",
+        "buyBalanceRate" : "0.0001",
+        "sellBalanceQuantity" : "0",
+        "sellBalanceRate" : "0"
+      }
+    }, {
+      "date" : "2026-11-06",
+      "updatedAt" : "2026-11-09T06:50:04.000+09:00",
+      "individual" : {
+        "buyVolume" : "26570176",
+        "sellVolume" : "25457852",
+        "netBuyVolume" : "1112324"
+      },
+      "foreigner" : {
+        "buyVolume" : "14524120",
+        "sellVolume" : "15383537",
+        "netBuyVolume" : "-859417"
+      },
+      "institution" : {
+        "buyVolume" : "14231435",
+        "sellVolume" : "14740602",
+        "netBuyVolume" : "-509167",
+        "breakdown" : {
+          "financialInvestment" : {
+            "buyVolume" : "3243693",
+            "sellVolume" : "2844043",
+            "netBuyVolume" : "399650"
+          },
+          "insurance" : {
+            "buyVolume" : "127956",
+            "sellVolume" : "66273",
+            "netBuyVolume" : "61683"
+          },
+          "trust" : {
+            "buyVolume" : "743272",
+            "sellVolume" : "1101425",
+            "netBuyVolume" : "-358153"
+          },
+          "privateEquityFund" : {
+            "buyVolume" : "718646",
+            "sellVolume" : "1480275",
+            "netBuyVolume" : "-761629"
+          },
+          "bank" : {
+            "buyVolume" : "1653",
+            "sellVolume" : "6838",
+            "netBuyVolume" : "-5185"
+          },
+          "otherFinancialInstitution" : {
+            "buyVolume" : "10336",
+            "sellVolume" : "74270",
+            "netBuyVolume" : "-63934"
+          },
+          "pensionFund" : {
+            "buyVolume" : "9385879",
+            "sellVolume" : "9167478",
+            "netBuyVolume" : "218401"
+          }
+        }
+      },
+      "otherCorporation" : {
+        "buyVolume" : "708777",
+        "sellVolume" : "465134",
+        "netBuyVolume" : "243643"
+      },
+      "foreignerHolding" : {
+        "holdingQuantity" : "2685789613",
+        "limitQuantity" : "5846278608",
+        "holdingRate" : "0.4594"
+      },
+      "cfd" : {
+        "buyBalanceQuantity" : "792431",
+        "buyBalanceRate" : "0.0001",
+        "sellBalanceQuantity" : "0",
+        "sellBalanceRate" : "0"
+      }
+    }, {
+      "date" : "2026-11-05",
+      "updatedAt" : "2026-11-06T06:50:04.000+09:00",
+      "individual" : {
+        "buyVolume" : "20726213",
+        "sellVolume" : "14102224",
+        "netBuyVolume" : "6623989"
+      },
+      "foreigner" : {
+        "buyVolume" : "6841895",
+        "sellVolume" : "13139835",
+        "netBuyVolume" : "-6297940"
+      },
+      "institution" : {
+        "buyVolume" : "10397083",
+        "sellVolume" : "10060151",
+        "netBuyVolume" : "336932",
+        "breakdown" : {
+          "financialInvestment" : {
+            "buyVolume" : "3275232",
+            "sellVolume" : "1853271",
+            "netBuyVolume" : "1421961"
+          },
+          "insurance" : {
+            "buyVolume" : "57285",
+            "sellVolume" : "33201",
+            "netBuyVolume" : "24084"
+          },
+          "trust" : {
+            "buyVolume" : "274841",
+            "sellVolume" : "1209563",
+            "netBuyVolume" : "-934722"
+          },
+          "privateEquityFund" : {
+            "buyVolume" : "139968",
+            "sellVolume" : "368047",
+            "netBuyVolume" : "-228079"
+          },
+          "bank" : {
+            "buyVolume" : "162",
+            "sellVolume" : "10595",
+            "netBuyVolume" : "-10433"
+          },
+          "otherFinancialInstitution" : {
+            "buyVolume" : "6232",
+            "sellVolume" : "17696",
+            "netBuyVolume" : "-11464"
+          },
+          "pensionFund" : {
+            "buyVolume" : "6643363",
+            "sellVolume" : "6567778",
+            "netBuyVolume" : "75585"
+          }
+        }
+      },
+      "otherCorporation" : {
+        "buyVolume" : "509003",
+        "sellVolume" : "1231204",
+        "netBuyVolume" : "-722201"
+      },
+      "foreignerHolding" : {
+        "holdingQuantity" : "2686128432",
+        "limitQuantity" : "5846278608",
+        "holdingRate" : "0.4595"
+      },
+      "cfd" : {
+        "buyBalanceQuantity" : "793292",
+        "buyBalanceRate" : "0.0001",
+        "sellBalanceQuantity" : "0",
+        "sellBalanceRate" : "0"
+      }
+    }, {
+      "date" : "2026-11-04",
+      "updatedAt" : "2026-11-05T06:50:04.000+09:00",
+      "individual" : {
+        "buyVolume" : "17348735",
+        "sellVolume" : "13755528",
+        "netBuyVolume" : "3593207"
+      },
+      "foreigner" : {
+        "buyVolume" : "5988863",
+        "sellVolume" : "10505915",
+        "netBuyVolume" : "-4517052"
+      },
+      "institution" : {
+        "buyVolume" : "10890754",
+        "sellVolume" : "9902644",
+        "netBuyVolume" : "988110",
+        "breakdown" : {
+          "financialInvestment" : {
+            "buyVolume" : "2595940",
+            "sellVolume" : "2291505",
+            "netBuyVolume" : "304435"
+          },
+          "insurance" : {
+            "buyVolume" : "108603",
+            "sellVolume" : "45958",
+            "netBuyVolume" : "62645"
+          },
+          "trust" : {
+            "buyVolume" : "1078090",
+            "sellVolume" : "311895",
+            "netBuyVolume" : "766195"
+          },
+          "privateEquityFund" : {
+            "buyVolume" : "307056",
+            "sellVolume" : "159767",
+            "netBuyVolume" : "147289"
+          },
+          "bank" : {
+            "buyVolume" : "1430",
+            "sellVolume" : "2570",
+            "netBuyVolume" : "-1140"
+          },
+          "otherFinancialInstitution" : {
+            "buyVolume" : "5907",
+            "sellVolume" : "2618",
+            "netBuyVolume" : "3289"
+          },
+          "pensionFund" : {
+            "buyVolume" : "6793728",
+            "sellVolume" : "7088331",
+            "netBuyVolume" : "-294603"
+          }
+        }
+      },
+      "otherCorporation" : {
+        "buyVolume" : "647415",
+        "sellVolume" : "644156",
+        "netBuyVolume" : "3259"
+      },
+      "foreignerHolding" : {
+        "holdingQuantity" : "2692699902",
+        "limitQuantity" : "5846278608",
+        "holdingRate" : "0.4606"
+      },
+      "cfd" : {
+        "buyBalanceQuantity" : "795719",
+        "buyBalanceRate" : "0.0001",
+        "sellBalanceQuantity" : "0",
+        "sellBalanceRate" : "0"
+      }
+    }, {
+      "date" : "2026-11-03",
+      "updatedAt" : "2026-11-04T06:50:04.000+09:00",
+      "individual" : {
+        "buyVolume" : "8524265",
+        "sellVolume" : "5998039",
+        "netBuyVolume" : "2526226"
+      },
+      "foreigner" : {
+        "buyVolume" : "5393678",
+        "sellVolume" : "6919164",
+        "netBuyVolume" : "-1525486"
+      },
+      "institution" : {
+        "buyVolume" : "5920531",
+        "sellVolume" : "6426594",
+        "netBuyVolume" : "-506063",
+        "breakdown" : {
+          "financialInvestment" : {
+            "buyVolume" : "999295",
+            "sellVolume" : "1492420",
+            "netBuyVolume" : "-493125"
+          },
+          "insurance" : {
+            "buyVolume" : "29960",
+            "sellVolume" : "8263",
+            "netBuyVolume" : "21697"
+          },
+          "trust" : {
+            "buyVolume" : "530749",
+            "sellVolume" : "686353",
+            "netBuyVolume" : "-155604"
+          },
+          "privateEquityFund" : {
+            "buyVolume" : "106011",
+            "sellVolume" : "202299",
+            "netBuyVolume" : "-96288"
+          },
+          "bank" : {
+            "buyVolume" : "36",
+            "sellVolume" : "212",
+            "netBuyVolume" : "-176"
+          },
+          "otherFinancialInstitution" : {
+            "buyVolume" : "489",
+            "sellVolume" : "2072",
+            "netBuyVolume" : "-1583"
+          },
+          "pensionFund" : {
+            "buyVolume" : "4253991",
+            "sellVolume" : "4034975",
+            "netBuyVolume" : "219016"
+          }
+        }
+      },
+      "otherCorporation" : {
+        "buyVolume" : "161587",
+        "sellVolume" : "673975",
+        "netBuyVolume" : "-512388"
+      },
+      "foreignerHolding" : {
+        "holdingQuantity" : "2697219840",
+        "limitQuantity" : "5846278608",
+        "holdingRate" : "0.4614"
+      },
+      "cfd" : {
+        "buyBalanceQuantity" : "794253",
+        "buyBalanceRate" : "0.0001",
+        "sellBalanceQuantity" : "0",
+        "sellBalanceRate" : "0"
+      }
+    }, {
+      "date" : "2026-11-02",
+      "updatedAt" : "2026-11-03T06:50:04.000+09:00",
+      "individual" : {
+        "buyVolume" : "9862926",
+        "sellVolume" : "12454954",
+        "netBuyVolume" : "-2592028"
+      },
+      "foreigner" : {
+        "buyVolume" : "6287140",
+        "sellVolume" : "5556025",
+        "netBuyVolume" : "731115"
+      },
+      "institution" : {
+        "buyVolume" : "6951647",
+        "sellVolume" : "5974913",
+        "netBuyVolume" : "976734",
+        "breakdown" : {
+          "financialInvestment" : {
+            "buyVolume" : "1871076",
+            "sellVolume" : "770857",
+            "netBuyVolume" : "1100219"
+          },
+          "insurance" : {
+            "buyVolume" : "35012",
+            "sellVolume" : "34496",
+            "netBuyVolume" : "516"
+          },
+          "trust" : {
+            "buyVolume" : "535369",
+            "sellVolume" : "273950",
+            "netBuyVolume" : "261419"
+          },
+          "privateEquityFund" : {
+            "buyVolume" : "255961",
+            "sellVolume" : "216995",
+            "netBuyVolume" : "38966"
+          },
+          "bank" : {
+            "buyVolume" : "21",
+            "sellVolume" : "470",
+            "netBuyVolume" : "-449"
+          },
+          "otherFinancialInstitution" : {
+            "buyVolume" : "12069",
+            "sellVolume" : "128",
+            "netBuyVolume" : "11941"
+          },
+          "pensionFund" : {
+            "buyVolume" : "4242139",
+            "sellVolume" : "4678017",
+            "netBuyVolume" : "-435878"
+          }
+        }
+      },
+      "otherCorporation" : {
+        "buyVolume" : "1070500",
+        "sellVolume" : "174896",
+        "netBuyVolume" : "895604"
+      },
+      "foreignerHolding" : {
+        "holdingQuantity" : "2698726848",
+        "limitQuantity" : "5846278608",
+        "holdingRate" : "0.4616"
+      },
+      "cfd" : {
+        "buyBalanceQuantity" : "793508",
+        "buyBalanceRate" : "0.0001",
+        "sellBalanceQuantity" : "0",
+        "sellBalanceRate" : "0"
+      }
+    } ]
+  }
+}

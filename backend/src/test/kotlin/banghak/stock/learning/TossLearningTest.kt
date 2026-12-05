@@ -251,6 +251,72 @@ class TossLearningTest : LearningTestSupport() {
     }
 
     @Test
+    @Order(6)
+    @DisplayName("국내 수급 네 종류: 최신순 일별 기록이 오고 수량·비율은 문자열이며, 당일 잠정 기록은 개인이 null 일 수 있음")
+    fun tradingTrends() {
+        val investors =
+            get(
+                "/api/v1/stocks/005930/investor-trading?count=25",
+                "trading-trend-investors",
+                public = true,
+            )
+        val investorRecords = investors.path("result").path("records")
+        assertThat(investorRecords.size()).isBetween(20, 25)
+        assertThat(investorRecords.map { it.path("date").asText() })
+            .isSortedAccordingTo(Comparator.reverseOrder())
+        val confirmed = investorRecords.first { !it.path("individual").isNull }
+        for (investor in listOf("individual", "foreigner", "institution")) {
+            assertThat(confirmed.path(investor).path("netBuyVolume").isTextual).isTrue()
+        }
+        println(
+            "학습: 투자자별 최신 기록 ${investorRecords.first().path("date").asText()}" +
+                " 개인 null=${investorRecords.first().path("individual").isNull}" +
+                " 외국인 보유 null=${investorRecords.first().path("foreignerHolding").isNull}"
+        )
+
+        val shorts =
+            get(
+                "/api/v1/stocks/005930/short-selling?count=25",
+                "trading-trend-short",
+                public = true,
+            )
+        val shortRecord = shorts.path("result").path("records").first()
+        assertThat(shortRecord.path("shortSellingVolume").isTextual).isTrue()
+        assertThat(shortRecord.has("shortSellingVolumeRate")).isTrue()
+
+        val credits =
+            get(
+                "/api/v1/stocks/005930/credit-trades?count=25",
+                "trading-trend-credit",
+                public = true,
+            )
+        val creditRecord = credits.path("result").path("records").first()
+        assertThat(creditRecord.path("marginLoan").path("balanceRate").isTextual).isTrue()
+        println("학습: 신용 최신 기록 ${creditRecord.path("date").asText()}")
+
+        val programs =
+            get(
+                "/api/v1/stocks/005930/program-trades?count=25",
+                "trading-trend-program",
+                public = true,
+            )
+        val programRecord = programs.path("result").path("records").first()
+        assertThat(programRecord.path("arbitrage").path("netBuyVolume").isTextual).isTrue()
+        assertThat(programRecord.path("nonArbitrage").path("netBuyVolume").isTextual).isTrue()
+
+        val etf = get("/api/v1/stocks/069500/investor-trading?count=3", "trading-trend-etf")
+        println("학습: ETF(069500) 투자자별 기록 수 = ${etf.path("result").path("records").size()}")
+        client
+            .newCall(authed("/api/v1/stocks/NVDA/investor-trading?count=3").build())
+            .execute()
+            .use {
+                val code = mapper.readTree(it.body.string()).path("error").path("code").asText()
+                println("학습: 미국 종목 수급 응답 = HTTP ${it.code} $code")
+                assertThat(it.code).isEqualTo(400)
+            }
+    }
+
+    @Test
     @Order(7)
     @DisplayName("장 달력·환율: KR 통합 세션과 US 네 세션이 KST 로 오고, 환율은 validFrom·validUntil 을 가짐")
     fun calendarAndFx() {

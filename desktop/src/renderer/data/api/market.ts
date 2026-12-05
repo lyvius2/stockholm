@@ -7,6 +7,7 @@ import type { ApiOrderBook } from '@renderer/generated/api-order-book'
 import type { ApiQuote } from '@renderer/generated/api-quote'
 import type { ApiStockFlags } from '@renderer/generated/api-stock-flags'
 import type { ApiStockSummary } from '@renderer/generated/api-stock-summary'
+import type { ApiTradingTrend } from '@renderer/generated/api-trading-trend'
 import type { Client } from '../client/Client'
 import type { StreamSymbol } from '../stream/MarketStream'
 
@@ -55,6 +56,12 @@ export function marketApi(client: Client) {
       client.request<ApiStockSummary>(
         'GET',
         `/stocks/${encodeURIComponent(symbol.market)}/${encodeURIComponent(symbol.code)}`,
+      ),
+    /** 국내 종목의 수급 요약. 국내 종목이 아니면 데몬이 400을 줌. */
+    tradingTrend: (symbol: StreamSymbol) =>
+      client.request<ApiTradingTrend>(
+        'GET',
+        `/trading-trend?${query({ market: symbol.market, code: symbol.code })}`,
       ),
   }
 }

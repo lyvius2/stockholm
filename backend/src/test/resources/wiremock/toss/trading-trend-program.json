@@ -1,0 +1,306 @@
+{
+  "result" : {
+    "nextUntil" : "2026-10-30",
+    "records" : [ {
+      "date" : "2026-12-04",
+      "arbitrage" : {
+        "buyVolume" : "566416",
+        "sellVolume" : "371306",
+        "netBuyVolume" : "195110"
+      },
+      "nonArbitrage" : {
+        "buyVolume" : "5446914",
+        "sellVolume" : "6605419",
+        "netBuyVolume" : "-1158505"
+      }
+    }, {
+      "date" : "2026-12-03",
+      "arbitrage" : {
+        "buyVolume" : "499600",
+        "sellVolume" : "656952",
+        "netBuyVolume" : "-157352"
+      },
+      "nonArbitrage" : {
+        "buyVolume" : "3710174",
+        "sellVolume" : "3339814",
+        "netBuyVolume" : "370360"
+      }
+    }, {
+      "date" : "2026-12-02",
+      "arbitrage" : {
+        "buyVolume" : "246283",
+        "sellVolume" : "366778",
+        "netBuyVolume" : "-120495"
+      },
+      "nonArbitrage" : {
+        "buyVolume" : "5329411",
+        "sellVolume" : "4555204",
+        "netBuyVolume" : "774207"
+      }
+    }, {
+      "date" : "2026-12-01",
+      "arbitrage" : {
+        "buyVolume" : "415704",
+        "sellVolume" : "374229",
+        "netBuyVolume" : "41475"
+      },
+      "nonArbitrage" : {
+        "buyVolume" : "5142699",
+        "sellVolume" : "3758376",
+        "netBuyVolume" : "1384323"
+      }
+    }, {
+      "date" : "2026-11-30",
+      "arbitrage" : {
+        "buyVolume" : "237158",
+        "sellVolume" : "549963",
+        "netBuyVolume" : "-312805"
+      },
+      "nonArbitrage" : {
+        "buyVolume" : "13144765",
+        "sellVolume" : "9347692",
+        "netBuyVolume" : "3797073"
+      }
+    }, {
+      "date" : "2026-11-27",
+      "arbitrage" : {
+        "buyVolume" : "153809",
+        "sellVolume" : "268984",
+        "netBuyVolume" : "-115175"
+      },
+      "nonArbitrage" : {
+        "buyVolume" : "4057251",
+        "sellVolume" : "2194398",
+        "netBuyVolume" : "1862853"
+      }
+    }, {
+      "date" : "2026-11-26",
+      "arbitrage" : {
+        "buyVolume" : "394976",
+        "sellVolume" : "426373",
+        "netBuyVolume" : "-31397"
+      },
+      "nonArbitrage" : {
+        "buyVolume" : "3402057",
+        "sellVolume" : "2877525",
+        "netBuyVolume" : "524532"
+      }
+    }, {
+      "date" : "2026-11-25",
+      "arbitrage" : {
+        "buyVolume" : "533809",
+        "sellVolume" : "265582",
+        "netBuyVolume" : "268227"
+      },
+      "nonArbitrage" : {
+        "buyVolume" : "3808245",
+        "sellVolume" : "6793616",
+        "netBuyVolume" : "-2985371"
+      }
+    }, {
+      "date" : "2026-11-24",
+      "arbitrage" : {
+        "buyVolume" : "333641",
+        "sellVolume" : "234252",
+        "netBuyVolume" : "99389"
+      },
+      "nonArbitrage" : {
+        "buyVolume" : "4578258",
+        "sellVolume" : "3210828",
+        "netBuyVolume" : "1367430"
+      }
+    }, {
+      "date" : "2026-11-23",
+      "arbitrage" : {
+        "buyVolume" : "586963",
+        "sellVolume" : "621983",
+        "netBuyVolume" : "-35020"
+      },
+      "nonArbitrage" : {
+        "buyVolume" : "5949707",
+        "sellVolume" : "5405010",
+        "netBuyVolume" : "544697"
+      }
+    }, {
+      "date" : "2026-11-20",
+      "arbitrage" : {
+        "buyVolume" : "265509",
+        "sellVolume" : "199121",
+        "netBuyVolume" : "66388"
+      },
+      "nonArbitrage" : {
+        "buyVolume" : "4054777",
+        "sellVolume" : "5203616",
+        "netBuyVolume" : "-1148839"
+      }
+    }, {
+      "date" : "2026-11-19",
+      "arbitrage" : {
+        "buyVolume" : "488678",
+        "sellVolume" : "496107",
+        "netBuyVolume" : "-7429"
+      },
+      "nonArbitrage" : {
+        "buyVolume" : "3224010",
+        "sellVolume" : "3951313",
+        "netBuyVolume" : "-727303"
+      }
+    }, {
+      "date" : "2026-11-18",
+      "arbitrage" : {
+        "buyVolume" : "447134",
+        "sellVolume" : "603809",
+        "netBuyVolume" : "-156675"
+      },
+      "nonArbitrage" : {
+        "buyVolume" : "4406316",
+        "sellVolume" : "4998691",
+        "netBuyVolume" : "-592375"
+      }
+    }, {
+      "date" : "2026-11-17",
+      "arbitrage" : {
+        "buyVolume" : "477300",
+        "sellVolume" : "401740",
+        "netBuyVolume" : "75560"
+      },
+      "nonArbitrage" : {
+        "buyVolume" : "3913927",
+        "sellVolume" : "5723495",
+        "netBuyVolume" : "-1809568"
+      }
+    }, {
+      "date" : "2026-11-16",
+      "arbitrage" : {
+        "buyVolume" : "383951",
+        "sellVolume" : "529394",
+        "netBuyVolume" : "-145443"
+      },
+      "nonArbitrage" : {
+        "buyVolume" : "4416313",
+        "sellVolume" : "4957830",
+        "netBuyVolume" : "-541517"
+      }
+    }, {
+      "date" : "2026-11-13",
+      "arbitrage" : {
+        "buyVolume" : "235770",
+        "sellVolume" : "301493",
+        "netBuyVolume" : "-65723"
+      },
+      "nonArbitrage" : {
+        "buyVolume" : "4058180",
+        "sellVolume" : "3994813",
+        "netBuyVolume" : "63367"
+      }
+    }, {
+      "date" : "2026-11-12",
+      "arbitrage" : {
+        "buyVolume" : "320642",
+        "sellVolume" : "345692",
+        "netBuyVolume" : "-25050"
+      },
+      "nonArbitrage" : {
+        "buyVolume" : "7918907",
+        "sellVolume" : "5326589",
+        "netBuyVolume" : "2592318"
+      }
+    }, {
+      "date" : "2026-11-11",
+      "arbitrage" : {
+        "buyVolume" : "124812",
+        "sellVolume" : "338151",
+        "netBuyVolume" : "-213339"
+      },
+      "nonArbitrage" : {
+        "buyVolume" : "5971626",
+        "sellVolume" : "3358280",
+        "netBuyVolume" : "2613346"
+      }
+    }, {
+      "date" : "2026-11-10",
+      "arbitrage" : {
+        "buyVolume" : "452477",
+        "sellVolume" : "629099",
+        "netBuyVolume" : "-176622"
+      },
+      "nonArbitrage" : {
+        "buyVolume" : "4630700",
+        "sellVolume" : "4499586",
+        "netBuyVolume" : "131114"
+      }
+    }, {
+      "date" : "2026-11-09",
+      "arbitrage" : {
+        "buyVolume" : "759210",
+        "sellVolume" : "652452",
+        "netBuyVolume" : "106758"
+      },
+      "nonArbitrage" : {
+        "buyVolume" : "5274676",
+        "sellVolume" : "5205637",
+        "netBuyVolume" : "69039"
+      }
+    }, {
+      "date" : "2026-11-06",
+      "arbitrage" : {
+        "buyVolume" : "820012",
+        "sellVolume" : "646671",
+        "netBuyVolume" : "173341"
+      },
+      "nonArbitrage" : {
+        "buyVolume" : "9605496",
+        "sellVolume" : "9233906",
+        "netBuyVolume" : "371590"
+      }
+    }, {
+      "date" : "2026-11-05",
+      "arbitrage" : {
+        "buyVolume" : "957447",
+        "sellVolume" : "492391",
+        "netBuyVolume" : "465056"
+      },
+      "nonArbitrage" : {
+        "buyVolume" : "5078869",
+        "sellVolume" : "8630527",
+        "netBuyVolume" : "-3551658"
+      }
+    }, {
+      "date" : "2026-11-04",
+      "arbitrage" : {
+        "buyVolume" : "573219",
+        "sellVolume" : "449357",
+        "netBuyVolume" : "123862"
+      },
+      "nonArbitrage" : {
+        "buyVolume" : "5262827",
+        "sellVolume" : "7557637",
+        "netBuyVolume" : "-2294810"
+      }
+    }, {
+      "date" : "2026-11-03",
+      "arbitrage" : {
+        "buyVolume" : "321986",
+        "sellVolume" : "185537",
+        "netBuyVolume" : "136449"
+      },
+      "nonArbitrage" : {
+        "buyVolume" : "4516982",
+        "sellVolume" : "4937407",
+        "netBuyVolume" : "-420425"
+      }
+    }, {
+      "date" : "2026-11-02",
+      "arbitrage" : {
+        "buyVolume" : "447860",
+        "sellVolume" : "484192",
+        "netBuyVolume" : "-36332"
+      },
+      "nonArbitrage" : {
+        "buyVolume" : "4295204",
+        "sellVolume" : "3915475",
+        "netBuyVolume" : "379729"
+      }
+    } ]
+  }
+}
