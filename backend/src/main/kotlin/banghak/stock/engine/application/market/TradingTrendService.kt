@@ -51,16 +51,19 @@ class TradingTrendService(
                 val now = clock.instant()
                 val last = refreshes[symbol]
                 if (last != null && last.nextFetchAt.isAfter(now)) return last
-                fetch(symbol, now).also { refreshes[symbol] = it }
+                fetch(symbol).also { refreshes[symbol] = it }
             }
 
-    private fun fetch(symbol: Symbol, now: Instant): Refresh =
+    // 다음 조회 시각은 수집이 끝난 때부터 셈.
+    // 출처의 호출 대기로 수집이 길어지면 시작 시각 기준의 대기는 끝나기도 전에 지나가 버림
+    private fun fetch(symbol: Symbol): Refresh =
         try {
-            store.save(symbol, source.recent(symbol, TradingTrend.FETCH_DAYS), now)
-            Refresh(now.plus(FETCH_INTERVAL), isSucceeded = true)
+            val days = source.recent(symbol, TradingTrend.FETCH_DAYS)
+            store.save(symbol, days, clock.instant())
+            Refresh(clock.instant().plus(FETCH_INTERVAL), isSucceeded = true)
         } catch (e: MarketDataUnavailableException) {
             log.warn("{} 수급을 새로 받지 못했다: {}", symbol, e.message)
-            Refresh(now.plus(RETRY_AFTER_FAILURE), isSucceeded = false)
+            Refresh(clock.instant().plus(RETRY_AFTER_FAILURE), isSucceeded = false)
         }
 
     /**

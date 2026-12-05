@@ -1,0 +1,22 @@
+{
+  "status" : "OK",
+  "results" : [ {
+    "settlement_date" : "2026-11-13",
+    "ticker" : "NVDA",
+    "short_interest" : 305326286,
+    "avg_daily_volume" : 312384862,
+    "days_to_cover" : 1.0
+  }, {
+    "settlement_date" : "2026-10-30",
+    "ticker" : "NVDA",
+    "short_interest" : 279579505,
+    "avg_daily_volume" : 99940095,
+    "days_to_cover" : 2.8
+  }, {
+    "settlement_date" : "2026-10-15",
+    "ticker" : "NVDA",
+    "short_interest" : 301622687,
+    "avg_daily_volume" : 103633729,
+    "days_to_cover" : 2.91
+  } ]
+}

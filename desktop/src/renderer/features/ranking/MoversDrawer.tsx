@@ -4,6 +4,7 @@ import type { ApiMover, ApiMoverBoard } from '@renderer/generated/api-mover-boar
 import { marketApi } from '@renderer/data/api/market'
 import { portfolioApi } from '@renderer/data/api/portfolio'
 import { localClient } from '@renderer/data/client/LocalClient'
+import { useCommunityStore } from '@renderer/data/store/community'
 import { isSameSymbol, useStockStore } from '@renderer/data/store/stock'
 import type { StreamSymbol } from '@renderer/data/stream/MarketStream'
 import { symbolKey } from '@renderer/data/stream/store'
@@ -28,7 +29,8 @@ const SESSION_LABEL: Record<ApiMoverBoard['session'], string> = {
 /**
  * 실시간 급등락 서랍(F11): 국내·미국 × 급등 5·급락 5.
  * 순위 옆에 직전 판 대비 변동(↑n·↓n·NEW), 행에 종목 경고·보유 칩.
- * 행을 누르면 네 영역이 바뀌고 서랍은 열린 채 남음. 정보 표시일 뿐 자동 주문의 입력이 아님.
+ * 행을 누르면 네 영역이 바뀌고 서랍은 열린 채 남음. 행의 💬는 네 영역을 그대로 두고 그 종목의 커뮤니티 서랍을 엶(왼쪽 서랍이라 급등락은 닫힘).
+ * 정보 표시일 뿐 자동 주문의 입력이 아님.
  */
 export function MoversDrawer() {
   const restricted = useIsRestricted()
@@ -179,6 +181,7 @@ function MoverList({
 function MoverRow({ mover, isHeld }: { readonly mover: ApiMover; readonly isHeld: boolean }) {
   const current = useStockStore((s) => s.current)
   const select = useStockStore((s) => s.select)
+  const openCommunity = useCommunityStore((s) => s.openFor)
   const name = useQuery({
     queryKey: ['stocks', 'summary', mover.symbol.market, mover.symbol.code] as const,
     queryFn: () => marketApi(localClient).findStock(mover.symbol),
@@ -212,6 +215,14 @@ function MoverRow({ mover, isHeld }: { readonly mover: ApiMover; readonly isHeld
             : `${sign === 'up' ? '+' : ''}${formatPercentFromRatio(mover.changeRate)}`}
         </span>
       </span>
+      <button
+        type="button"
+        className="link"
+        aria-label={`${name.data?.name ?? mover.symbol.code} 커뮤니티`}
+        onClick={() => openCommunity(mover.symbol)}
+      >
+        💬
+      </button>
     </li>
   )
 }

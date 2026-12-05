@@ -5,6 +5,7 @@ import type { ApiIndexTicker } from '@renderer/generated/api-index-ticker'
 import type { ApiMoverBoard, Market } from '@renderer/generated/api-mover-board'
 import type { ApiOrderBook } from '@renderer/generated/api-order-book'
 import type { ApiQuote } from '@renderer/generated/api-quote'
+import type { ApiShortInterest } from '@renderer/generated/api-short-interest'
 import type { ApiStockFlags } from '@renderer/generated/api-stock-flags'
 import type { ApiStockSummary } from '@renderer/generated/api-stock-summary'
 import type { ApiTradingTrend } from '@renderer/generated/api-trading-trend'
@@ -56,6 +57,12 @@ export function marketApi(client: Client) {
       client.request<ApiStockSummary>(
         'GET',
         `/stocks/${encodeURIComponent(symbol.market)}/${encodeURIComponent(symbol.code)}`,
+      ),
+    /** 미국 종목의 공매도 잔고 요약. 미국 종목이 아니면 데몬이 400을 줌. */
+    shortInterest: (symbol: StreamSymbol) =>
+      client.request<ApiShortInterest>(
+        'GET',
+        `/short-interest?${query({ market: symbol.market, code: symbol.code })}`,
       ),
     /** 국내 종목의 수급 요약. 국내 종목이 아니면 데몬이 400을 줌. */
     tradingTrend: (symbol: StreamSymbol) =>

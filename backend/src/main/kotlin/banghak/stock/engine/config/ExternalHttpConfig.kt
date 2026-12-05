@@ -22,6 +22,7 @@ import banghak.stock.engine.adapter.out.llm.OllamaTagsClient
 import banghak.stock.engine.adapter.out.llm.OpenAiModelsClient
 import banghak.stock.engine.adapter.out.massive.MassiveDividendClient
 import banghak.stock.engine.adapter.out.massive.MassiveReferenceClient
+import banghak.stock.engine.adapter.out.massive.MassiveShortInterestClient
 import banghak.stock.engine.adapter.out.naver.NaverSearchClient
 import banghak.stock.engine.adapter.out.odcloud.OdcloudNpsCatalogClient
 import banghak.stock.engine.adapter.out.odcloud.OdcloudNpsClient
@@ -93,6 +94,9 @@ class ExternalHttpConfig(
     @Bean fun massiveReferenceClient(): MassiveReferenceClient = create(endpoints.massiveBaseUrl)
 
     @Bean fun massiveDividendClient(): MassiveDividendClient = create(endpoints.massiveBaseUrl)
+
+    @Bean
+    fun massiveShortInterestClient(): MassiveShortInterestClient = create(endpoints.massiveBaseUrl)
 
     @Bean fun naverSearchClient(): NaverSearchClient = create(endpoints.naverBaseUrl)
 

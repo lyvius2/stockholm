@@ -288,6 +288,7 @@ https://www.data.go.kr (주식시세정보 15094808, KRX상장종목정보 15094
 
 - **학습 테스트(`MassiveLearningTest`)로 확인한 것**: 위 표의 엔드포인트가 무료 등급에서 모두 200. **배당·분할 경로가 바뀌었다** — 지금 문서의 경로는 `GET /stocks/v1/dividends`(필드에 `distribution_type`·`split_adjusted_cash_amount` 추가)와 `GET /stocks/v1/splits`이고, 옛 `/v3/reference/dividends`도 아직 답하지만 문서에 "Deprecated"로 표시돼 있다. 그 밖의 경로: 관련 종목 `GET /v1/related-companies/{ticker}`(결과는 `ticker`뿐), 공매도 잔고 `GET /stocks/v1/short-interest`, 공매도 거래량 `GET /stocks/v1/short-volume`, 유동 주식 `GET /stocks/vX/float`, 장 상태 `GET /v1/marketstatus/now`, 휴장일 `GET /v1/marketstatus/upcoming`(최상위가 배열), IPO `GET /vX/reference/ipos`. **한도를 넘기면 HTTP 429**(본문 `status: ERROR`, `Retry-After` 없음)이고 여섯 번째 호출부터 막혔다. 정상 응답의 `x-ratelimit-*` 헤더는 분당 한도를 반영하지 않으므로(`limit=50000`) 믿지 말고 우리 쪽 토큰 버킷으로 지킬 것. 픽스처 10건 `wiremock/massive/`(뉴스는 재배포 조건 확인 전이라 저장하지 않음)
 - **분당 5회**가 설계 제약이다: 관심·보유 30종목 기준 배당·개요 갱신은 하루 1회 배치(약 60회 = 12분), 뉴스는 시간당 종목별 1회(30회/시간). 어댑터에 분당 5회 토큰 버킷 + 429 백오프.
+- **공매도 잔고 카드(F12 미국)**: `GET /stocks/v1/short-interest?ticker=&sort=settlement_date.desc&limit=2`(정렬을 주지 않으면 가장 오래된 보고부터 옴 — 학습 테스트로 확인)와 `GET /stocks/vX/float?ticker=`를 서랍을 연 종목만 받아 요약한다. 받은 값은 **메모리에만 두고 저장하지 않는다**(아래 약관 확인 전). 종목별 하루 한 번, 실패하면 1분 뒤 재시도. 모든 Massive 어댑터는 `MassiveGateway` 하나로 호출 간격(13초)을 맞추므로 카드 한 번에 두 번 불러 처음 열 때 13초 넘게 걸린다.
 - 약관: 개인 요금제는 "Individual use only"(우리 조건과 맞음). 뉴스 항목의 저장·표시 조건(요약·링크만 저장할지)과 데이터 재배포 금지 범위 [확인 필요].
 
 ---
@@ -382,3 +383,4 @@ https://www.data.go.kr (주식시세정보 15094808, KRX상장종목정보 15094
 | 2026-12-02 | 2.1 KIS 마스터 파일을 관리종목 출처로 확정, 어댑터 구현 반영 |
 | 2026-12-02 | 학습 테스트 결과 반영: 2.7 네이버(블로그·카페 미활성 401)·RSS 네 피드, 2.8 공공데이터포털(데이터셋 9개·perPage·Infuser 접두·연도별 열 이름), 2.9 Massive(배당·분할 새 경로, 429 동작) |
 | 2026-12-04 | 2.9 Massive 배당: 문서로 파라미터 확인(`sort=열.asc\|desc`, `limit` 기본 100·최대 5000, `frequency` 0·1·2·4·12 등, `distribution_type` recurring·special·supplemental·irregular·unknown). 제품 어댑터로 AAPL·O·GOOGL 실측, 무료 등급에서도 2012년부터 옴 |
+| 2026-12-06 | 2.9: 공매도 잔고 카드 적용 메모(정렬·저장하지 않음·호출 간격 공유) |

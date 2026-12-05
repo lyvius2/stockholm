@@ -76,10 +76,11 @@ class SymbolNewsService(
             newest.forEach { library.register(documentOf(it, symbol, now)) }
             // 등록한 기사가 이번 응답에 바로 보이도록 색인 주기를 기다리지 않음
             index.indexPending()
-            Refresh(now.plus(FETCH_INTERVAL), isSucceeded = true)
+            // 다음 조회 시각은 검색이 끝난 때부터 셈(검색이 길어져도 대기가 사라지지 않게 함)
+            Refresh(clock.instant().plus(FETCH_INTERVAL), isSucceeded = true)
         } catch (e: NewsUnavailableException) {
             log.warn("{} 뉴스를 새로 받지 못했다: {}", symbol, e.message)
-            Refresh(now.plus(RETRY_AFTER_FAILURE), isSucceeded = false)
+            Refresh(clock.instant().plus(RETRY_AFTER_FAILURE), isSucceeded = false)
         }
     }
 

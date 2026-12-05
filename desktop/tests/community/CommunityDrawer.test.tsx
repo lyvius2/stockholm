@@ -51,10 +51,24 @@ function cellsOf(row: HTMLElement | undefined): string[] {
 describe('CommunityDrawer', () => {
   let requests: string[]
   let trend: object
+  let shortInterest: object
 
   beforeEach(() => {
     requests = []
     trend = confirmedTrend
+    shortInterest = {
+      latest: {
+        settlementDate: '2026-11-13',
+        shares: '305326286',
+        averageDailyVolume: '312384862',
+        daysToCover: '1.0',
+      },
+      previousDate: '2026-10-30',
+      changeFromPrevious: '0.0921',
+      floatRatio: '0.0132',
+      floatDate: '2026-09-23',
+      isDelayed: false,
+    }
     useDrawersStore.getState().reset()
     useCommunityStore.getState().reset()
     useStockStore.getState().reset()
@@ -67,6 +81,7 @@ describe('CommunityDrawer', () => {
         })
       if (path === '/news?market=KR&code=000660') return ok({ hits: [], isDelayed: false })
       if (path === '/trading-trend?market=KR&code=005930') return ok(trend)
+      if (path === '/short-interest?market=US&code=NVDA') return ok(shortInterest)
       if (path === '/stocks/KR/005930')
         return ok({
           symbol: samsung,
@@ -138,6 +153,36 @@ describe('CommunityDrawer', () => {
     expect(screen.queryByRole('button', { name: '네이버 종목토론실 ↗' })).toBeNull()
     expect(screen.queryByRole('region', { name: '수급 요약' })).toBeNull()
     expect(requests.some((path) => path.startsWith('/trading-trend'))).toBe(false)
+  })
+
+  it('미국 종목은 공매도 잔고를 결제일·직전 대비 증감률·유동 주식 대비 비율과 함께 보임', async () => {
+    useStockStore.getState().select({ market: 'US', code: 'NVDA' })
+    renderDrawer()
+    const text = (await screen.findByLabelText('공매도 잔고')).textContent ?? ''
+    expect(text).toContain('공매도 잔고 11/13')
+    expect(text).toContain('305,326,286주')
+    expect(text).toContain('직전보다 +9.21%')
+    expect(text).toContain('1.32%')
+    expect(text).toContain('1.0일')
+    expect(text).toContain('312,384,862주')
+    expect(within(screen.getByRole('region', { name: '수급 심리' })).queryByText('지연')).toBeNull()
+  })
+
+  it('공매도 잔고 자료가 없는 미국 종목은 없다고 알리고, 전에 받은 값으로 답했으면 지연 칩을 닮', async () => {
+    shortInterest = {
+      latest: null,
+      previousDate: null,
+      changeFromPrevious: null,
+      floatRatio: null,
+      floatDate: null,
+      isDelayed: true,
+    }
+    useStockStore.getState().select({ market: 'US', code: 'NVDA' })
+    renderDrawer()
+    expect(await screen.findByText('이 종목은 공매도 잔고 자료가 없습니다')).toBeDefined()
+    expect(
+      within(screen.getByRole('region', { name: '수급 심리' })).getByText('지연'),
+    ).toBeDefined()
   })
 
   it('국내 종목은 투자자별 순매수를 부호·색과 함께 보이고, 값이 없는 칸은 줄표로 채움', async () => {

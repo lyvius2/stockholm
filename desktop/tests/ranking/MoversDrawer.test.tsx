@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen } from '@testing-library/react'
+import { useCommunityStore } from '@renderer/data/store/community'
 import { useDrawersStore } from '@renderer/data/store/drawers'
 import { useStockStore } from '@renderer/data/store/stock'
 import { MoversDrawer } from '@renderer/features/ranking/MoversDrawer'
@@ -119,5 +120,14 @@ describe('MoversDrawer', () => {
     fireEvent.click(await screen.findByRole('button', { name: '한미반도체 보기' }))
     expect(useStockStore.getState().current).toEqual({ market: 'KR', code: '042700' })
     expect(useDrawersStore.getState().open).toEqual(['movers'])
+  })
+
+  it('행의 💬를 누르면 네 영역은 그대로 두고 그 종목의 커뮤니티 서랍을 열며, 반대쪽인 급등락 서랍은 닫힘', async () => {
+    useDrawersStore.getState().openDrawer('movers')
+    renderDrawer()
+    fireEvent.click(await screen.findByRole('button', { name: '한미반도체 커뮤니티' }))
+    expect(useCommunityStore.getState().target).toEqual({ market: 'KR', code: '042700' })
+    expect(useStockStore.getState().current).toBeNull()
+    expect(useDrawersStore.getState().open).toEqual(['community'])
   })
 })

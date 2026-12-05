@@ -10,6 +10,7 @@ import { DrawerFrame } from '@renderer/layout/DrawerFrame'
 import { openExternal } from '@renderer/shared/openExternal'
 import { openReader } from '@renderer/shared/openReader'
 import { communityLinksOf } from './communityLinks'
+import { ShortInterestCard } from './ShortInterestCard'
 import { TradingTrendCard } from './TradingTrendCard'
 
 /** 데몬은 종목별로 10분에 한 번만 새 기사를 받으므로 화면은 5분마다 목록을 다시 읽음. */
@@ -18,7 +19,7 @@ export const NEWS_REFRESH_MS = 5 * 60_000
 type NewsHit = ApiSymbolNews['hits'][number]
 
 /**
- * 종목 커뮤니티 서랍(F12). 외부 커뮤니티로 가는 링크, 국내 종목의 수급 요약, 뉴스 목록을 보임.
+ * 종목 커뮤니티 서랍(F12). 외부 커뮤니티로 가는 링크, 수급(국내는 수급 요약, 미국은 공매도 잔고), 뉴스 목록을 보임.
  * 종목 행의 💬로 열면 네 영역은 그대로 두고 그 종목을 보이고, 상단 바 버튼으로 열면 네 영역의 종목을 따라감.
  * 정보 표시일 뿐 자동 주문의 입력이 아님.
  */
@@ -71,7 +72,11 @@ function CommunityOf({ symbol }: { readonly symbol: StreamSymbol }) {
           ))}
         </div>
       </section>
-      {symbol.market === 'KR' && <TradingTrendCard symbol={symbol} />}
+      {symbol.market === 'KR' ? (
+        <TradingTrendCard symbol={symbol} />
+      ) : (
+        <ShortInterestCard symbol={symbol} />
+      )}
       <section aria-label="뉴스">
         <h4 className="drawer-heading">
           뉴스

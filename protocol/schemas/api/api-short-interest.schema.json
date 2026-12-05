@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockholm.banghak/protocol/api/api-short-interest.schema.json",
+  "title": "ApiShortInterest",
+  "description": "GET /short-interest?market&code 응답. 미국 종목의 공매도 잔고 요약(F12 커뮤니티 서랍의 수급 심리). 공매도 잔고는 FINRA 집계로 한 달에 두 번 나옴. 수량은 주식 수, 비율은 0.0123 = 1.23%이며 데몬이 계산함. 미국 종목이 아니면 400, 받지 못했고 전에 받은 값도 없으면 503.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "latest",
+    "previousDate",
+    "changeFromPrevious",
+    "floatRatio",
+    "floatDate",
+    "isDelayed"
+  ],
+  "properties": {
+    "latest": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "settlementDate",
+            "shares",
+            "averageDailyVolume",
+            "daysToCover"
+          ],
+          "properties": {
+            "settlementDate": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "description": "잔고를 센 결제일"
+            },
+            "shares": {
+              "$ref": "../common/_values.schema.json#/$defs/decimal",
+              "description": "공매도 잔고 주식 수"
+            },
+            "averageDailyVolume": {
+              "oneOf": [
+                {
+                  "$ref": "../common/_values.schema.json#/$defs/decimal"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "그 기간의 하루 평균 거래량"
+            },
+            "daysToCover": {
+              "oneOf": [
+                {
+                  "$ref": "../common/_values.schema.json#/$defs/decimal"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "평균 거래량으로 잔고를 모두 되사는 데 걸리는 날 수"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "가장 최근 보고. 보고가 없는 종목이면 null"
+    },
+    "previousDate": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "견준 직전 보고의 결제일"
+    },
+    "changeFromPrevious": {
+      "oneOf": [
+        {
+          "$ref": "../common/_values.schema.json#/$defs/decimal"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "직전 보고 대비 잔고 증감률"
+    },
+    "floatRatio": {
+      "oneOf": [
+        {
+          "$ref": "../common/_values.schema.json#/$defs/decimal"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "유동 주식 대비 공매도 잔고 비율"
+    },
+    "floatDate": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "유동 주식 수의 기준일"
+    },
+    "isDelayed": {
+      "type": "boolean",
+      "description": "새로 받지 못해 전에 받은 값으로 답했으면 true"
+    }
+  }
+}
