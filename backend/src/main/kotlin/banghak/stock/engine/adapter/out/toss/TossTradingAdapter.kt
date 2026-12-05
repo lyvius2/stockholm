@@ -33,7 +33,9 @@ import org.springframework.stereotype.Component
  * 증권사가 아는 사실만 돌려주고, 출처·lot과 합치는 일은 engine 서비스가 함.
  * 주문·정정·취소는 재시도하지 않음.
  * 결과를 모르면 OrderResultUnknownException으로 올려 조회로 확정하게 함.
- * fallback은 value class(UserId) 인자 때문에 JVM 이름이 바뀌지 않도록 final + @JvmName으로 선언함.
+ * value class(UserId) 인자를 받는 fallback은 JVM 이름이 바뀌지 않도록 @JvmName을 붙이고 private으로 선언함.
+ *
+ * @JvmName은 열린 메서드에 붙일 수 없는데, public final이면 Resilience4j가 필드가 빈 프록시 객체에서 fallback을 부름.
  */
 @Component
 @Profile(RuntimeProfiles.ENGINE)
@@ -102,7 +104,7 @@ class TossTradingAdapter(
     }
 
     @JvmName("cancelOrderFailed")
-    final fun cancelOrderFailed(
+    private fun cancelOrderFailed(
         userId: UserId,
         brokerOrderId: String,
         cause: Throwable,
@@ -119,7 +121,7 @@ class TossTradingAdapter(
         )
 
     @JvmName("lookupOrderFailed")
-    final fun lookupOrderFailed(
+    private fun lookupOrderFailed(
         userId: UserId,
         brokerOrderId: String,
         cause: Throwable,
@@ -145,7 +147,7 @@ class TossTradingAdapter(
             .filter { it.symbol.market == market }
 
     @JvmName("openOrdersFailed")
-    final fun openOrdersFailed(
+    private fun openOrdersFailed(
         userId: UserId,
         market: Market,
         cause: Throwable,
@@ -173,7 +175,7 @@ class TossTradingAdapter(
     }
 
     @JvmName("closedOrdersFailed")
-    final fun closedOrdersFailed(
+    private fun closedOrdersFailed(
         userId: UserId,
         query: ClosedOrdersQuery,
         cause: Throwable,
@@ -194,7 +196,7 @@ class TossTradingAdapter(
     }
 
     @JvmName("holdingsFailed")
-    final fun holdingsFailed(userId: UserId, cause: Throwable): BrokerHoldings =
+    private fun holdingsFailed(userId: UserId, cause: Throwable): BrokerHoldings =
         TossOrderResponses.readFallback(cause)
 
     @RateLimiter(name = "toss-order-info")
@@ -216,7 +218,7 @@ class TossTradingAdapter(
     }
 
     @JvmName("buyingPowerFailed")
-    final fun buyingPowerFailed(userId: UserId, currency: Currency, cause: Throwable): Money =
+    private fun buyingPowerFailed(userId: UserId, currency: Currency, cause: Throwable): Money =
         TossOrderResponses.readFallback(cause)
 
     @RateLimiter(name = "toss-order-info")
@@ -237,7 +239,7 @@ class TossTradingAdapter(
         )
 
     @JvmName("sellableQuantityFailed")
-    final fun sellableQuantityFailed(userId: UserId, symbol: Symbol, cause: Throwable): Quantity =
+    private fun sellableQuantityFailed(userId: UserId, symbol: Symbol, cause: Throwable): Quantity =
         TossOrderResponses.readFallback(cause)
 
     // 모르는 시장의 수수료는 버림(토스는 모르는 값을 허용하라고 함)
@@ -261,7 +263,7 @@ class TossTradingAdapter(
             }
 
     @JvmName("commissionRatesFailed")
-    final fun commissionRatesFailed(userId: UserId, cause: Throwable): List<CommissionRate> =
+    private fun commissionRatesFailed(userId: UserId, cause: Throwable): List<CommissionRate> =
         TossOrderResponses.readFallback(cause)
 
     // 금액 시장가(미국 금액 매수)는 유효 조건 없이 주문 금액만 보냄

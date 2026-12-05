@@ -28,7 +28,9 @@ import org.springframework.stereotype.Component
  * 토스 조건주문 어댑터.
  * 등록·수정·취소는 재시도하지 않고, 결과를 모르면 OrderResultUnknownException으로 올려 목록 조회로 확정하게 함.
  * 서킷은 일반 주문과 같은 토스 주문 경로를 공유함(같은 서버·같은 장애).
- * fallback은 value class(UserId) 인자 때문에 JVM 이름이 바뀌지 않도록 final + @JvmName으로 선언함.
+ * value class(UserId) 인자를 받는 fallback은 JVM 이름이 바뀌지 않도록 @JvmName을 붙이고 private으로 선언함.
+ *
+ * @JvmName은 열린 메서드에 붙일 수 없는데, public final이면 Resilience4j가 필드가 빈 프록시 객체에서 fallback을 부름.
  */
 @Component
 @Profile(RuntimeProfiles.ENGINE)
@@ -113,7 +115,7 @@ class TossConditionalOrderAdapter(
         )
 
     @JvmName("cancelConditionalOrderFailed")
-    final fun cancelConditionalOrderFailed(
+    private fun cancelConditionalOrderFailed(
         userId: UserId,
         conditionalOrderId: String,
         cause: Throwable,
@@ -136,7 +138,7 @@ class TossConditionalOrderAdapter(
         )
 
     @JvmName("lookupConditionalOrderFailed")
-    final fun lookupConditionalOrderFailed(
+    private fun lookupConditionalOrderFailed(
         userId: UserId,
         conditionalOrderId: String,
         cause: Throwable,
@@ -167,7 +169,7 @@ class TossConditionalOrderAdapter(
     }
 
     @JvmName("conditionalOrdersFailed")
-    final fun conditionalOrdersFailed(
+    private fun conditionalOrdersFailed(
         userId: UserId,
         query: ConditionalOrdersQuery,
         cause: Throwable,
