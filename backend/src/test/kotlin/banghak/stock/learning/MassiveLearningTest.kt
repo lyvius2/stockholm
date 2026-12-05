@@ -7,6 +7,7 @@ import banghak.stock.core.domain.market.Symbol
 import banghak.stock.engine.adapter.out.keychain.SecretReader
 import banghak.stock.engine.adapter.out.massive.MassiveDividendAdapter
 import banghak.stock.engine.adapter.out.massive.MassiveDividendClient
+import banghak.stock.engine.adapter.out.massive.MassiveGateway
 import banghak.stock.shared.config.HttpProperties
 import banghak.stock.shared.config.OkHttpConfig
 import banghak.stock.shared.config.RetrofitFactory
@@ -102,9 +103,11 @@ class MassiveLearningTest : LearningTestSupport() {
                 RetrofitFactory(OkHttpConfig().okHttpClient(HttpProperties()))
                     .create("$BASE/".toHttpUrl())
                     .create(MassiveDividendClient::class.java),
-                object : SecretReader {
-                    override fun read(key: SecretKey) = SecretValue.of(massiveKey)
-                },
+                MassiveGateway(
+                    object : SecretReader {
+                        override fun read(key: SecretKey) = SecretValue.of(massiveKey)
+                    }
+                ),
             )
         listOf("AAPL", "O", "GOOGL").forEach { ticker ->
             val decisions = adapter.decisions(Symbol(Market.US, ticker))
@@ -120,6 +123,25 @@ class MassiveLearningTest : LearningTestSupport() {
             assertThat(decisions.mapNotNull { it.exDate })
                 .isSortedAccordingTo(Comparator.reverseOrder())
         }
+    }
+
+    @Test
+    @Order(4)
+    @DisplayName("공매도 잔고는 정렬을 주면 결제일이 늦은 것부터 오고, 유동 주식은 기준일과 주식 수를 줌")
+    fun shortInterestNewestFirst() {
+        Thread.sleep(PACED_GAP_MILLIS)
+        val newest = get("/stocks/v1/short-interest?ticker=NVDA&sort=settlement_date.desc&limit=3")
+        val dates = newest.body.path("results").map { it.path("settlement_date").asText() }
+        notes.finding("공매도 잔고 최신순[NVDA]: HTTP ${newest.status}, 결제일 $dates")
+        notes.finding("공매도 잔고 첫 행: ${newest.body.path("results").firstOrNull()}")
+        notes.saveFixture("short_interest_newest.json", pretty(trimmed(newest.body)))
+        Thread.sleep(PACED_GAP_MILLIS)
+        val float = get("/stocks/vX/float?ticker=NVDA")
+        notes.finding("유동 주식[NVDA]: HTTP ${float.status}, ${float.body.path("results")}")
+
+        assertThat(newest.status).isEqualTo(200)
+        assertThat(dates).hasSize(3).isSortedAccordingTo(Comparator.reverseOrder())
+        assertThat(float.body.path("results").first().path("free_float").isNumber).isTrue()
     }
 
     private fun get(path: String): Reply {

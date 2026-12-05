@@ -46,7 +46,7 @@ class MassiveDividendAdapterTest {
     @BeforeEach
     fun setUp() {
         server.start()
-        adapter = MassiveDividendAdapter(client(), secrets)
+        adapter = MassiveDividendAdapter(client(), MassiveGateway(secrets))
         secrets.put(
             SecretKey.shared(CredentialKind.MASSIVE.secretName("VALUE")),
             SecretValue.of("massive-key"),
@@ -127,7 +127,8 @@ class MassiveDividendAdapterTest {
             .hasMessageContaining("한도")
 
         assertThatThrownBy {
-                MassiveDividendAdapter(client(), MemorySecretStore()).decisions(apple)
+                MassiveDividendAdapter(client(), MassiveGateway(MemorySecretStore()))
+                    .decisions(apple)
             }
             .isInstanceOf(SecretMissingException::class.java)
     }
