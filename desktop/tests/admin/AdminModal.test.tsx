@@ -65,7 +65,7 @@ describe('AdminModal', () => {
         isTransferred = true
         return ok(null)
       }
-      if (request.path === '/setup/catalog')
+      if (request.path === '/admin/credential-kinds')
         return ok([
           {
             kind: 'DART',

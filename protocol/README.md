@@ -29,6 +29,7 @@ JSON Schema(draft 2020-12)가 원본이고, 타입은 `generate.sh`가 quicktype
 | 경로 | 요청 | 응답 |
 |---|---|---|
 | `GET /setup/state` 등 마법사 | — | `api-setup-state`·`api-credential-check`·`api-totp-enrollment` |
+| `GET /admin/credential-kinds` | — | `api-credential-kind`(배열) |
 | `POST /session/login`, `GET /session/users`, `GET /me` | — | `api-login`·`api-user` |
 | `GET /me` · `PUT /me/profile` | — · `api-profile-update` | `api-profile`(본인만, 개인정보 포함) |
 | `GET /me/notifications` · `PUT /me/notifications` | — · `api-notification-preferences` | `api-notification-preferences` |
@@ -121,3 +122,4 @@ JSON Schema(draft 2020-12)가 원본이고, 타입은 `generate.sh`가 quicktype
 | 2026-12-05 | 알림 센터: `api-notifications`·`api-notifications-read`, 공용 정의 `common/_notification`, `stream-server-message`에 `notification`(그 사용자의 연결에만). `api-notification-preferences`의 종류에 `DISCLOSURE` |
 | 2026-12-05 | 수급 요약: `api-trading-trend`(국내 종목만, 수량·비율은 문자열, 항목마다 기준일) |
 | 2026-12-06 | 미국 공매도 잔고: `api-short-interest`(미국 종목만, 수량·비율은 문자열) |
+| 2026-12-07 | `GET /admin/credential-kinds` 추가: 마법사가 끝나면 `/setup/catalog`가 404라 공유 키 화면이 키 종류를 받지 못했음 |

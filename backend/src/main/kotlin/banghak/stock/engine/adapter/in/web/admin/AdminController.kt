@@ -8,6 +8,7 @@ import banghak.stock.core.usecase.CredentialAdminUseCase
 import banghak.stock.core.usecase.MemberAdminUseCase
 import banghak.stock.engine.adapter.`in`.web.session.UserSummaryResponse
 import banghak.stock.engine.adapter.`in`.web.setup.CredentialCheckResponse
+import banghak.stock.engine.adapter.`in`.web.setup.CredentialKindInfo
 import banghak.stock.engine.adapter.`in`.web.setup.CredentialRequest
 import banghak.stock.engine.adapter.`in`.web.setup.CredentialSummary
 import banghak.stock.shared.config.RuntimeProfiles
@@ -67,6 +68,10 @@ class AdminController(
     @GetMapping("/credentials")
     fun sharedCredentials(admin: Principal): List<CredentialSummary> =
         credentials.sharedCredentials(admin).map(CredentialSummary::from)
+
+    @GetMapping("/credential-kinds")
+    fun credentialKinds(admin: Principal): List<CredentialKindInfo> =
+        credentials.credentialKinds(admin).map(CredentialKindInfo::from)
 
     @PutMapping("/credentials/{kind}")
     fun replace(

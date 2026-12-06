@@ -21,7 +21,7 @@ export function adminApi(client: Client) {
       client.request<null>('DELETE', `${member(userId)}/credentials/toss`),
     transferAdmin: (toUserId: string) =>
       client.request<null>('POST', '/admin/members/transfer-admin', { toUserId }),
-    catalog: () => client.request<ApiCredentialKind[]>('GET', '/setup/catalog'),
+    catalog: () => client.request<ApiCredentialKind[]>('GET', '/admin/credential-kinds'),
     credentials: () => client.request<ApiCredentialSummary[]>('GET', '/admin/credentials'),
     replaceCredential: (kind: string, fields: Record<string, string>) =>
       client.request<ApiCredentialCheck>('PUT', credential(kind), { fields }),

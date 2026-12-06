@@ -75,6 +75,8 @@ class MeApiTest {
         object : CredentialAdminUseCase {
             override fun sharedCredentials(admin: Principal): List<CredentialMeta> = emptyList()
 
+            override fun credentialKinds(admin: Principal): List<CredentialKind> = emptyList()
+
             override fun replaceShared(
                 admin: Principal,
                 kind: CredentialKind,

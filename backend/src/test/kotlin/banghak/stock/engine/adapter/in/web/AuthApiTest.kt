@@ -133,8 +133,16 @@ class AuthApiTest {
             .describedAs("구성원은 admin API 403")
             .isEqualTo(403)
         assertThat(get("/admin/credentials").statusCode()).isEqualTo(403)
+        assertThat(get("/admin/credential-kinds").statusCode()).isEqualTo(403)
 
         bearer = adminBearer
+        assertThat(get("/setup/catalog").statusCode())
+            .describedAs("마법사가 끝나면 마법사의 목록 경로는 닫힘")
+            .isEqualTo(404)
+        assertThat(get("/admin/credential-kinds").body())
+            .describedAs("공유 키 화면은 admin 경로에서 키 종류를 받음")
+            .contains("\"kind\":\"OPENAI\"")
+            .contains("\"kind\":\"DART\"")
         assertThat(get("/admin/credentials").body())
             .contains("\"kind\":\"DART\"")
             .doesNotContain("MARKER")

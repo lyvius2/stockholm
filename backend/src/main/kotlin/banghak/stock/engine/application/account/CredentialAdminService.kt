@@ -53,6 +53,11 @@ class CredentialAdminService(
         return credentials.findShared()
     }
 
+    override fun credentialKinds(admin: Principal): List<CredentialKind> {
+        requireAdmin(admin)
+        return CredentialKind.entries
+    }
+
     override fun replaceShared(
         admin: Principal,
         kind: CredentialKind,

@@ -14,6 +14,12 @@ interface CredentialAdminUseCase {
     fun sharedCredentials(admin: Principal): List<CredentialMeta>
 
     /**
+     * 등록할 수 있는 키 종류의 목록.
+     * 최초 구동 마법사가 끝나면 마법사의 목록 경로가 닫히므로 공유 키 화면은 이것을 씀.
+     */
+    fun credentialKinds(admin: Principal): List<CredentialKind>
+
+    /**
      * 검증에 성공한 값만 저장(교체)함.
      * 실패하면 옛 값을 유지함.
      */
