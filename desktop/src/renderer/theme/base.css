@@ -298,6 +298,12 @@ select {
 .wizard-steps button {
   -webkit-app-region: no-drag;
 }
+/* 창 끌기 영역은 겹침 순서와 무관하게 마우스를 가로챔.
+   상단 바 위에 겹쳐 뜨는 모달은 끌기 영역에서 빼야 제목 줄의 닫기 버튼이 눌림 */
+.app-modal,
+.order-modal {
+  -webkit-app-region: no-drag;
+}
 .wizard-card {
   padding-top: 40px;
 }
@@ -1881,6 +1887,10 @@ button.chip[aria-selected='true'] {
 /* 연기금종목 모달: 설계 폭 860, 표만 안에서 스크롤 */
 .app-modal[data-kind='pension'] {
   width: 860px;
+}
+/* 공유 키 행은 이름·입력·버튼·상태·재검증·삭제가 한 줄이라 기본 폭에서는 입력 칸이 거의 남지 않음 */
+.app-modal[data-kind='admin'] {
+  width: 920px;
 }
 .summary-cells {
   display: grid;

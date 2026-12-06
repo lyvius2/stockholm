@@ -357,7 +357,11 @@ function SharedKeysTab({ onStepUpExpired }: { readonly onStepUpExpired: () => vo
                           throw e
                         })
                     }
-                    onVerified={() => void refresh()}
+                    onVerified={() => {
+                      // 교체에 성공했으면 앞서 남은 재검증 실패 문구를 지움
+                      setMessage(null)
+                      void refresh()
+                    }}
                   />
                   <div className="row-actions">
                     <button
