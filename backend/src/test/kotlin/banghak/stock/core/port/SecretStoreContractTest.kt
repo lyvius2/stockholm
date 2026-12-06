@@ -66,6 +66,22 @@ open class SecretStoreContractTest {
     }
 
     @Test
+    @DisplayName("128자를 넘는 값도 잘리지 않고 그대로 읽힘")
+    fun keepsLongValuesWhole() {
+        val long = (1..40).joinToString("") { "marker-%03d".format(it) }
+        store.put(shared, SecretValue.of(long))
+        assertThat(readText(shared)).hasSize(400).isEqualTo(long)
+    }
+
+    @Test
+    @DisplayName("공백·따옴표·역슬래시·기호가 든 값도 그대로 읽힘")
+    fun keepsSpecialCharacters() {
+        val odd = """p w"q\r's${'$'}t#u;v http://127.0.0.1:11434/?a=b&c=d"""
+        store.put(shared, SecretValue.of(odd))
+        assertThat(readText(shared)).isEqualTo(odd)
+    }
+
+    @Test
     @DisplayName("없는 키를 읽으면 null")
     fun readMissingIsNull() {
         assertThat((store as SecretReader).read(shared)).isNull()
