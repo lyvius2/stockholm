@@ -59,6 +59,7 @@ class LlmLearningTest : LearningTestSupport() {
         val models = get("$OPENAI/v1/models", headers)
         val names = ids(models.body.path("data"))
         notes.finding("OpenAI 모델 목록: HTTP ${models.status}, $names")
+        if (models.status != 200) notes.finding("OpenAI 모델 목록 오류: ${models.body}")
         val model =
             System.getenv("STOCKHOLM_TEST_OPENAI_MODEL")
                 ?: names.filter { MINI_CHAT.matches(it) }.maxOrNull()
