@@ -142,7 +142,7 @@
 | Massive (구 Polygon.io) | 미국 종목 참조(SIC 업종·CIK·발행주식수·상장일), 배당 캘린더, 뉴스, 공매도 잔고, 일봉 보조 | `FundamentalsPort`, `NewsPort`, `MarketDataPort`(보조) | 무료 등급: 분당 5회 · 종가 기준 · 2년. 키 확보(2026-09-25). 상세 EXTERNAL_APIS 2.9 |
 | KRX Open API | 국내 전 종목 일별 시세·종목 기본정보·ETF 일별·지수 시리즈 | `MarketDataPort`(보조), `FundamentalsPort`(업종 지수) | 일별 확정치(2010~). 키 확보(2026-09-25). 상세 [`docs/KRX_DESIGN.md`](docs/KRX_DESIGN.md) |
 | 커뮤니티 (StockTwits 공개 API) | F12 미국 종목 여론 피드 | `CommunityPort` | 공식 API가 있는 소스만. Reddit은 사전 승인·48시간 삭제 규칙 때문에 링크아웃 전용 [보류]. 네이버·토스 커뮤니티는 링크아웃 전용(프레임 삽입·크롤링 금지) |
-| LLM API | 토론, 요약, 구조화, 매도 판단 등 | `LlmPort` (Spring AI) | **목적별 다중 LLM [확정].** 지원 제공자: OpenAI, Claude, Ollama, DeepSeek. 코드에는 목적(`LlmPurpose`)만, 모델 매핑은 설정. 키는 클라이언트 Keychain. 상세 [`docs/LLM_ROUTING.md`](docs/LLM_ROUTING.md) |
+| LLM API | 토론, 요약, 구조화, 매도 판단 등 | `LlmPort` (Retrofit 직접 호출) | **목적별 다중 LLM [확정].** 지원 제공자: OpenAI, Claude, Ollama, DeepSeek. 코드에는 목적(`LlmPurpose`)만, 모델 매핑은 설정. 키는 클라이언트 Keychain. 상세 [`docs/LLM_ROUTING.md`](docs/LLM_ROUTING.md) |
 | 미러피시 | 다중 에이전트 시뮬레이션 | `SimulationPort` | 선택적, 관리형 설치(D13). 커밋 고정, 백엔드 API만 사용. 내부 API이므로 어댑터에 격리, 내장 프로세스/외부 주소 두 모드 |
 | Slack | 알림 | `NotifierPort` | 봇 토큰, 사용자별 DM. 단독 모드에서는 클라이언트가 직접 발송 |
 
@@ -357,7 +357,7 @@ stockholm/
 
 **실행 형태.** 같은 산출물을 프로필로 구분한다: 클라이언트 `engine` / 서버 단독 `relay` / Mac mini 겸용 `engine,relay`.
 
-기술 스택 [2026-09-26 확정]: **Kotlin 2.x · GraalVM for JDK 25 LTS(JVM 모드, 배포판은 Community 제안) · Spring Boot 4.x**, 루트 패키지 `banghak.stock`, ArchUnit, Gradle(Kotlin DSL), JPA + jOOQ(코드 생성 없음, Join·Bulk만), Retrofit2(OkHttp) 인터페이스를 엔드포인트별 빈으로 + Resilience4j(fallback 필수), 가상 스레드 + `Semaphore`(코루틴 없음), 로컬 API `127.0.0.1:2609`, 캐시 Caffeine 또는 등록된 Valkey/Redis, SQLite, Flyway, Lucene, Spring AI / Electron, React, TypeScript, electron-builder. 대상은 Apple Silicon(arm64) 우선. 항목별 선택·버전·라이선스·쓰지 않기로 한 것은 [`docs/TECH_STACK.md`](docs/TECH_STACK.md) [제안 2026-09-25].
+기술 스택 [2026-09-26 확정]: **Kotlin 2.x · GraalVM for JDK 25 LTS(JVM 모드, 배포판은 Community 제안) · Spring Boot 4.x**, 루트 패키지 `banghak.stock`, ArchUnit, Gradle(Kotlin DSL), JPA + jOOQ(코드 생성 없음, Join·Bulk만), Retrofit2(OkHttp) 인터페이스를 엔드포인트별 빈으로 + Resilience4j(fallback 필수), 가상 스레드 + `Semaphore`(코루틴 없음), 로컬 API `127.0.0.1:2609`, 캐시 Caffeine 또는 등록된 Valkey/Redis, SQLite, Flyway, Lucene, LLM은 Retrofit 직접 호출(Spring AI 미사용) / Electron, React, TypeScript, electron-builder. 대상은 Apple Silicon(arm64) 우선. 항목별 선택·버전·라이선스·쓰지 않기로 한 것은 [`docs/TECH_STACK.md`](docs/TECH_STACK.md) [제안 2026-09-25].
 
 ### 11.2 빌드·패키징과 GraalVM 네이티브 이미지 방침 [제안]
 
@@ -371,7 +371,7 @@ stockholm/
 | 배포 | JRE 번들이 사라져 dmg가 작아지고 서명·공증이 단순해짐(단일 바이너리, JIT entitlement 불필요) |
 | 처리량 | JIT가 없어 지표 계산·백테스트 같은 CPU 작업의 최대 성능은 JVM보다 낮다 |
 | **프로필과의 충돌** | Spring AOT는 **빌드 시점에 프로필과 조건부 빈을 확정**한다. 실행 시 `engine`/`relay`를 고르는 방식이 네이티브에서는 동작하지 않으므로 조합별로 바이너리를 따로 빌드해야 한다 |
-| 라이브러리 위험 | Hibernate, SQLite JDBC(JNI), Lucene(메모리 맵·MethodHandle), Spring AI, Keychain 접근에서 각각 힌트·호환성 확인이 필요. 하나라도 막히면 우회 비용이 크다 |
+| 라이브러리 위험 | Hibernate, SQLite JDBC(JNI), Lucene(메모리 맵·MethodHandle), Keychain 접근에서 각각 힌트·호환성 확인이 필요. 하나라도 막히면 우회 비용이 크다 |
 | 개발 경험 | 빌드 수 분, 교차 컴파일 불가(macOS용은 Mac에서, VPS용은 Linux에서), JVM과 네이티브의 동작 차이를 잡을 별도 테스트 필요, 디버깅·프로파일링 도구 제약 |
 
 방침: **클라이언트 데몬은 JVM으로 개발·배포한다.** 네이티브 이미지는 의존성이 적고 저사양 VPS에서 효과가 큰 **`relay` 단독 서버 빌드에 한해** 7단계에서 검토한다. 나중의 전환 가능성을 닫지 않기 위해 과도한 리플렉션·동적 프록시·런타임 클래스 생성에 의존하는 코드와 라이브러리를 피하고, 새 의존성 추가 시 네이티브 호환 여부를 확인해 둔다.
@@ -441,3 +441,4 @@ stockholm/
 | 2026-12-04 | F1: 매수 모달에 최대 매수 가능 수량 표시(사용자 요청) |
 | 2026-12-04 | 11.3: 3번 영역 매수·매도 버튼 아래에 내 계좌 요약 추가(사용자 결정). 예수금 D+1·D+2·출금 가능 금액은 토스 규격에 없어 보류 |
 | 2026-12-05 | F21 알림 설정에 "보유·관심 종목 공시" 항목 추가(사용자 결정). 11.3 상단 바 2행에 🔔 알림 버튼 [제안] |
+| 2026-12-06 | 8장·11.1: LLM 호출을 Spring AI 대신 Retrofit 직접 호출로 변경(사용자 결정). Spring AI 2.0의 OpenAI·Anthropic 모듈이 공식 SDK를 끌어와 jar가 약 119MB 늘고 HTTP 스택이 따로 놀기 때문 |

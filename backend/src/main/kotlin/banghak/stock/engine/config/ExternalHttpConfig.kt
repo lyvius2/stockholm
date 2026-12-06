@@ -16,9 +16,12 @@ import banghak.stock.engine.adapter.out.kftc.KftcOAuthClient
 import banghak.stock.engine.adapter.out.kis.KisMasterFileClient
 import banghak.stock.engine.adapter.out.krx.KrxDailyTradeClient
 import banghak.stock.engine.adapter.out.krx.KrxProperties
+import banghak.stock.engine.adapter.out.llm.AnthropicMessagesClient
 import banghak.stock.engine.adapter.out.llm.AnthropicModelsClient
 import banghak.stock.engine.adapter.out.llm.DeepSeekModelsClient
+import banghak.stock.engine.adapter.out.llm.OllamaChatClient
 import banghak.stock.engine.adapter.out.llm.OllamaTagsClient
+import banghak.stock.engine.adapter.out.llm.OpenAiChatClient
 import banghak.stock.engine.adapter.out.llm.OpenAiModelsClient
 import banghak.stock.engine.adapter.out.massive.MassiveDividendClient
 import banghak.stock.engine.adapter.out.massive.MassiveReferenceClient
@@ -68,6 +71,14 @@ class ExternalHttpConfig(
      * 기본 주소는 자리만 채움.
      */
     @Bean fun ollamaTagsClient(): OllamaTagsClient = create("http://127.0.0.1:11434/")
+
+    @Bean fun openAiChatClient(): OpenAiChatClient = createLlm(endpoints.openaiBaseUrl)
+
+    @Bean
+    fun anthropicMessagesClient(): AnthropicMessagesClient = createLlm(endpoints.anthropicBaseUrl)
+
+    /** 주소는 호출마다 @Url로 받음. */
+    @Bean fun ollamaChatClient(): OllamaChatClient = createLlm("http://127.0.0.1:11434/")
 
     @Bean fun dartCompanyClient(): DartCompanyClient = create(endpoints.dartBaseUrl)
 
@@ -119,6 +130,9 @@ class ExternalHttpConfig(
     @Bean fun kftcOAuthClient(): KftcOAuthClient = create(kftc.baseUrl)
 
     @Bean fun kftcAccountClient(): KftcAccountClient = create(kftc.baseUrl)
+
+    private inline fun <reified T> createLlm(baseUrl: String): T =
+        retrofit.createUnhurried(baseUrl.toHttpUrl()).create(T::class.java)
 
     private inline fun <reified T> create(baseUrl: String): T =
         retrofit.create(baseUrl.toHttpUrl()).create(T::class.java)

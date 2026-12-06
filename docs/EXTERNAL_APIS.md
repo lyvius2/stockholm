@@ -143,9 +143,9 @@ API 규격은 바뀐다. 어댑터를 구현할 때는 이 문서가 아니라 *
 
 포트: `LlmPort`. 설계 상세는 [`docs/LLM_ROUTING.md`](LLM_ROUTING.md).
 
-- 지원 제공자: **OpenAI, Claude(Anthropic), Ollama(로컬), DeepSeek.** 네 제공자 모두 Spring AI에 채팅 모델 구현이 있다(DeepSeek는 전용 스타터, OpenAI 호환 엔드포인트로도 가능). [확인함]
+- 지원 제공자: **OpenAI, Claude(Anthropic), Ollama(로컬), DeepSeek.** Retrofit으로 직접 부른다: Anthropic `POST v1/messages`(헤더 `x-api-key`·`anthropic-version: 2026-10-21`), OpenAI `POST v1/chat/completions`, Ollama `POST {주소}/api/chat`(`stream: false`). Ollama는 학습 테스트로, Anthropic·OpenAI는 공식 문서로 확인함(두 곳의 학습 테스트는 개발용 키를 넣은 뒤 실행). DeepSeek는 아직 붙이지 않음.
 - 목적(`LlmPurpose`)별로 제공자·모델을 설정에서 매핑하고, 페르소나마다 다른 모델을 배정할 수 있다
-- 키는 사용자가 클라이언트에 등록(Keychain). 실행 중 등록·교체되므로 Spring AI 자동 설정 대신 빌더로 `ChatModel`을 직접 구성
+- 키는 사용자가 클라이언트에 등록(Keychain). 실행 중 등록·교체되므로 어댑터가 호출 직전에 꺼내 씀
 - 요구 기능: 구조화 출력(제공자별 방식 차이는 어댑터가 흡수, 검증은 우리 코드), 스트리밍, 토큰 사용량 집계, 프롬프트 캐싱
 - 사용자별 일일 예산과 제공자별 "개인 데이터 전송 허용" 스위치를 둔다
 
@@ -337,7 +337,7 @@ https://www.data.go.kr (주식시세정보 15094808, KRX상장종목정보 15094
 | `NewsPort` | 네이버 검색(뉴스·블로그·카페), 언론사·Google News RSS, **Massive(미국)**, (빅카인즈) |
 | `PensionHoldingsPort` | SEC EDGAR 13F-HR(분기), 공공데이터포털 국민연금 해외주식 투자정보(연간) [제안] |
 | `MacroIndicatorPort` | ECOS, FRED, Toss market-indicators |
-| `LlmPort`, `EmbeddingPort` | Spring AI 기반 다중 제공자, Ollama |
+| `LlmPort`, `EmbeddingPort` | Retrofit 직접 호출 다중 제공자, Ollama |
 | `SimulationPort` | 미러피시 (선택) |
 | `NotifierPort` | Slack (engine 직접 / relay 경유) |
 | `MailPort` | SMTP (relay) |
@@ -384,3 +384,4 @@ https://www.data.go.kr (주식시세정보 15094808, KRX상장종목정보 15094
 | 2026-12-02 | 학습 테스트 결과 반영: 2.7 네이버(블로그·카페 미활성 401)·RSS 네 피드, 2.8 공공데이터포털(데이터셋 9개·perPage·Infuser 접두·연도별 열 이름), 2.9 Massive(배당·분할 새 경로, 429 동작) |
 | 2026-12-04 | 2.9 Massive 배당: 문서로 파라미터 확인(`sort=열.asc\|desc`, `limit` 기본 100·최대 5000, `frequency` 0·1·2·4·12 등, `distribution_type` recurring·special·supplemental·irregular·unknown). 제품 어댑터로 AAPL·O·GOOGL 실측, 무료 등급에서도 2012년부터 옴 |
 | 2026-12-06 | 2.9: 공매도 잔고 카드 적용 메모(정렬·저장하지 않음·호출 간격 공유) |
+| 2026-12-06 | LLM 제공자 호출을 Retrofit 직접 호출로 적음(엔드포인트·헤더). Ollama 대화 응답은 학습 테스트로 확인(`prompt_eval_count`·`eval_count`·`prompt_eval_cached_count`, 없는 모델은 404). 첫 호출은 모델을 올리느라 80초 넘게 걸릴 수 있음 |

@@ -48,6 +48,10 @@ CREATE INDEX idx_kr_disclosure_stock ON kr_disclosure (stock_code, rcept_dt);
 CREATE INDEX idx_kr_dividend_decision_corp ON kr_dividend_decision (corp_code, record_date);
 -- index idx_krx_daily_price_date
 CREATE INDEX idx_krx_daily_price_date ON krx_daily_price (bas_dd);
+-- index idx_llm_usage_occurred
+CREATE INDEX idx_llm_usage_occurred ON llm_usage (occurred_at);
+-- index idx_llm_usage_user_occurred
+CREATE INDEX idx_llm_usage_user_occurred ON llm_usage (user_id, occurred_at);
 -- index idx_lot_disposal_lot
 CREATE INDEX idx_lot_disposal_lot ON lot_disposal (lot_id);
 -- index idx_lot_disposal_user_symbol_time
@@ -146,6 +150,10 @@ CREATE TABLE krx_daily_price ( code TEXT NOT NULL, bas_dd TEXT NOT NULL, open TE
 CREATE TABLE krx_etf_daily ( code TEXT NOT NULL, bas_dd TEXT NOT NULL, close TEXT, nav TEXT, net_assets TEXT, index_name TEXT, index_close TEXT, index_chg_rate TEXT, fetched_at TEXT NOT NULL, PRIMARY KEY (code, bas_dd) );
 -- table krx_index_daily
 CREATE TABLE krx_index_daily ( idx_class TEXT NOT NULL, idx_name TEXT NOT NULL, bas_dd TEXT NOT NULL, open TEXT, high TEXT, low TEXT, close TEXT, volume TEXT, value TEXT, mktcap TEXT, fetched_at TEXT NOT NULL, PRIMARY KEY (idx_class, idx_name, bas_dd) );
+-- table llm_route
+CREATE TABLE llm_route ( scope TEXT NOT NULL, purpose TEXT NOT NULL, persona_id TEXT NOT NULL DEFAULT '', chain_json TEXT NOT NULL, updated_at TEXT NOT NULL, updated_by TEXT, PRIMARY KEY (scope, purpose, persona_id) );
+-- table llm_usage
+CREATE TABLE llm_usage ( usage_id TEXT NOT NULL PRIMARY KEY, user_id TEXT NOT NULL, purpose TEXT NOT NULL, persona_id TEXT, provider TEXT NOT NULL, model TEXT NOT NULL, input_tokens INTEGER NOT NULL, output_tokens INTEGER NOT NULL, cached_tokens INTEGER NOT NULL, cost_amount TEXT, cost_currency TEXT, latency_ms INTEGER NOT NULL, success INTEGER NOT NULL, sensitivity TEXT NOT NULL, occurred_at TEXT NOT NULL );
 -- table lot
 CREATE TABLE lot ( lot_id TEXT NOT NULL PRIMARY KEY, user_id TEXT NOT NULL REFERENCES app_user (user_id) ON DELETE CASCADE, market TEXT NOT NULL, code TEXT NOT NULL, bought_quantity TEXT NOT NULL, remaining_quantity TEXT NOT NULL, unit_cost_amount TEXT NOT NULL, unit_cost_currency TEXT NOT NULL, fx_from TEXT, fx_to TEXT, fx_rate TEXT, fx_as_of TEXT, bought_at TEXT NOT NULL, origin TEXT NOT NULL, broker_order_id TEXT, recommendation_id TEXT, aged_out_at TEXT, closed_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL , opening INTEGER NOT NULL DEFAULT 0);
 -- table lot_disposal

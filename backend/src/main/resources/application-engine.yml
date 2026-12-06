@@ -74,6 +74,9 @@ resilience4j:
       odcloud-verify: { base-config: credential-verify }
       slack-verify: { base-config: credential-verify }
       krx-verify: { base-config: credential-verify }
+      llm-anthropic: { base-config: default }
+      llm-openai: { base-config: default }
+      llm-ollama: { base-config: default }
       kftc: { base-config: default, ignore-exceptions: [banghak.stock.core.domain.error.ConsentRequiredException] }
       fred: { base-config: default }
       kis-master: { base-config: default }

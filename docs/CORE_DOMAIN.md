@@ -413,7 +413,7 @@ public interface FundamentalsPort {                          // [제안] F15. DA
   IndustryProfile industry(Symbol s);
 }
 public interface NewsPort { List<Article> recent(Symbol s, Instant since); }           // publishedAt 필수
-public interface LlmPort { LlmResponse complete(LlmPurpose purpose, LlmRequest req); }  // 모델명은 여기 없음(docs/LLM_ROUTING.md)
+public interface LlmPort { CredentialKind provider(); LlmCompletion complete(LlmModel model, LlmRequest req); }  // 제공자 한 곳. 상위 코드는 usecase의 CompleteLlmUseCase만 부름(docs/LLM_ROUTING.md 6장)
 public interface SimulationPort { SimulationRun start(DebateSession s); Optional<Utterance> poll(SimulationRun r); }
 public interface NotifierPort { void notify(UserId u, Notification n); }
 public interface SecretStorePort { void put(SecretKey key, char[] value); boolean exists(SecretKey key); void delete(SecretKey key); }
@@ -548,3 +548,4 @@ public final class SecretMissingException extends DomainException {}
 | 2026-10-03 | F11: `Mover`·`MoverBoard`(급등 5·급락 5, 세션, 지연)·`RankChange`(New·Same·Up·Down)·`MoverRanker`(현재가로 등락률 재계산, 기준가 0 제외, 같으면 코드 순), usecase `LookupMoversUseCase` |
 | 2026-10-03 | F23: `IndexCode`(KR 세트 KOSPI·KOSDAQ·NIKKEI225 / US 세트 DJIA·NASDAQ·SP500)·`IndexQuote.of`(전일 종가 대비, 0이면 등락률 없음)·`IndexSetRule`(정규장 중 → 미국 개장 30분 전 PRE → 한국 개장 30분 전 종가 → 더 늦게 닫힌 시장 종가)·`IndexTicker`, `MacroSeries`·`MacroObservation`, `IndicatorDailyClose`, `StreamMessage.IndexTickerUpdate`. 포트 `MacroIndicatorPort`(FRED)·`IndexQuoteStorePort`·`MarketIndicatorPort.dailyCloses`, usecase `LookupIndexTickerUseCase`·`RefreshIndexTickerUseCase`·`MarketStreamUseCase.broadcast` |
 | 2026-10-05 | `IndexSourceState`·`IndexEntry`, `IndexTicker(choice, entries, asOf)`(자리 순서는 세트와 같아야 함, `isDelayed` 는 DELAYED 자리가 있을 때만). `MacroIndicatorPort` 는 키 없음을 `SecretMissingException` 으로 |
+| 2026-12-06 | `LlmPort`는 제공자 한 곳을 뜻하는 포트로, 상위 코드가 부르는 입구는 `CompleteLlmUseCase`로 나눔 |

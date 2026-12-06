@@ -1,7 +1,6 @@
 package banghak.stock.architecture
 
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes
-import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.name
@@ -30,18 +29,6 @@ class NoModelNamesOutsideLlmTest {
             .haveSimpleNameContaining("Ollama")
             .should()
             .resideInAPackage(LLM_ADAPTER)
-            .check(ProductionClasses.all)
-    }
-
-    @Test
-    @DisplayName("Spring AI는 llm 어댑터 패키지에서만 import함")
-    fun springAiIsUsedOnlyByLlmAdapter() {
-        noClasses()
-            .that()
-            .resideOutsideOfPackages(LLM_ADAPTER, "banghak.stock.engine.config..")
-            .should()
-            .dependOnClassesThat()
-            .resideInAPackage("org.springframework.ai..")
             .check(ProductionClasses.all)
     }
 

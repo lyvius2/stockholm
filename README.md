@@ -152,7 +152,7 @@ flowchart TB
 | 층 | 선택 |
 |---|---|
 | 런타임 | GraalVM for JDK 25 (LTS, JVM 모드) · Node 22 |
-| 백엔드 | Kotlin 2.4 · Spring Boot 4.1 · ArchUnit · JPA + jOOQ(코드 생성 없음) · Flyway · SQLite(WAL) · Retrofit2/OkHttp · Resilience4j · Caffeine(또는 Valkey/Redis) · Lucene + Nori · Spring AI · 가상 스레드 |
+| 백엔드 | Kotlin 2.4 · Spring Boot 4.1 · ArchUnit · JPA + jOOQ(코드 생성 없음) · Flyway · SQLite(WAL) · Retrofit2/OkHttp · Resilience4j · Caffeine(또는 Valkey/Redis) · Lucene + Nori · 가상 스레드 |
 | 데스크톱 | Electron 44 · Vite 7 / electron-vite · React 19 · TypeScript 5.9(strict) · TanStack Query · Zustand · Vitest |
 | 프로토콜 | JSON Schema → quicktype(Kotlin·TypeScript 동시 생성) |
 | 형식 | Spotless + ktfmt(kotlinlang) · ESLint + Prettier |

@@ -8,7 +8,7 @@
 
 | 항목 | 결정 |
 |---|---|
-| Spring Boot | **4.x** (Spring Framework 7, Jakarta EE 11). Spring AI·Resilience4j는 4.x 짝 버전(Resilience4j 2.4.0 `spring-boot4` 확인, 2026-09-26) |
+| Spring Boot | **4.x** (Spring Framework 7, Jakarta EE 11). Resilience4j는 4.x 짝 버전(2.4.0 `spring-boot4` 확인) |
 | 언어 | **Kotlin**(2.x, JDK 25 타깃). **코루틴 금지**, 비동기·병렬은 **가상 스레드**, 동시 실행 수 제어는 **`Semaphore`**(Kotlin `@Configuration`으로 빈 등록) |
 | 영속성 | **JPA + jOOQ(코드 생성 없음)**. jOOQ는 **Join 쿼리와 Bulk INSERT/UPDATE에만**, 나머지는 JPA. 리포지터리 메서드 이름이 **16자를 넘으면 JPQL `@Query`** |
 | HTTP 클라이언트 | **Retrofit2**(OkHttp) [확정 2026-09-26, RestClient에서 변경]. 엔드포인트(URL) 그룹별로 인터페이스 하나 + **빈 하나**(FeignClient 방식). JDK 25라 OkHttp의 `synchronized` pinning 문제 없음 |
@@ -58,7 +58,7 @@
 | MySQL(relay 옵션) | MySQL Connector/J | 9.x | GPLv2 + FOSS exception [확인 필요] → 대안 **MariaDB Connector/J**(LGPL) | 7단계에서 결정. 기본은 SQLite |
 | 검색 | **Apache Lucene** + **lucene-analysis-nori** | 10.x | Apache-2.0 | BM25(Nori) + HNSW(int8). 인덱스는 파생물 |
 | 임베딩 | **Ollama** `bge-m3`(로컬, HTTP) | — | MIT(Ollama) / bge-m3 MIT | 별도 프로세스, 키 없음 |
-| LLM 클라이언트 | **Spring AI** (OpenAI · Anthropic · Ollama 모듈, DeepSeek은 OpenAI 호환 엔드포인트) | 1.x/2.x [확인 필요: Boot 버전과 짝] | Apache-2.0 | `LlmPort` 뒤에 격리. 제공자 이름은 `engine/llm` 안에만. 스트리밍 지원 |
+| LLM 클라이언트 | **Retrofit 직접 호출**(제공자마다 대화 엔드포인트 하나: Anthropic `v1/messages`, OpenAI `v1/chat/completions`, Ollama `api/chat`) | 기존 Retrofit·OkHttp | — | `LlmPort` 뒤에 격리. 제공자 이름은 `engine/adapter/out/llm` 안에만. **Spring AI는 쓰지 않음**: Boot 4.1의 짝인 2.0.3은 OpenAI·Anthropic 모듈이 공식 Java SDK(75MB·44MB)를 끌어와 bootJar(112MB)가 두 배 넘게 커지고, SDK가 OkHttp 4.12 기준의 자기 클라이언트를 써서 공용 OkHttp의 TLS 정책·평문 차단과 fallback 검사를 거치지 않음. 대신 제공자의 형식 변경은 우리가 따라가야 함 |
 | 비밀번호 해시 | **Spring Security Crypto `Argon2PasswordEncoder`**(Bouncy Castle) | Boot 내장 | Apache-2.0 / MIT(BC) | Spring Security 전체가 아니라 `spring-security-crypto`만 |
 | TOTP | **직접 구현**(`javax.crypto` HMAC-SHA1, RFC 6238) | — | — | 100줄 안팎, 테스트 벡터로 검증. 라이브러리 불필요 |
 | QR 생성 | **ZXing core** [확정 2026-09-26] | 3.5.x | Apache-2.0 | TOTP 등록 QR을 데몬이 PNG로. 순수 Java, 리플렉션 없음 |
@@ -115,7 +115,7 @@
 | 뉴스 | 언론사 RSS · Google News RSS · 네이버 검색 API | Rome / REST |
 | 본인인증·자산 | 금융결제원 | OAuth(브라우저) + REST |
 | 알림 | Slack Web API `chat.postMessage` | REST(SDK 없이) |
-| LLM | OpenAI · Anthropic · DeepSeek · Ollama | Spring AI |
+| LLM | OpenAI · Anthropic · DeepSeek · Ollama | Retrofit 직접 호출 |
 | 심층 토론 | 미러피시(AGPL, 별도 프로세스) | `uv` 관리형 설치, HTTP |
 | relay 메시지 브로커(7·8단계) | **NATS JetStream**(Apache-2.0, 단일 바이너리) [제안] · 대안 Valkey Streams(BSD) | Java 클라이언트 `jnats`(Apache-2.0). relay 프로세스만 접속, 외부 비노출. 디바이스별 durable consumer·ack·보존 정책. 사용자 결정(2026-09-25): 브로커 도입 |
 
@@ -138,7 +138,7 @@
 
 ## 8. 결정 대기
 
-1. ~~Spring Boot 3.5 vs 4.x~~ → 4.x 확정(2026-09-26). Spring AI·Resilience4j 짝 버전은 착수 시 확인. Modulith는 제외(2026-09-26).
+1. ~~Spring Boot 3.5 vs 4.x~~ → 4.x 확정(2026-09-26). Resilience4j 짝 버전은 확인함. Spring AI는 쓰지 않기로 함(아래 LLM 클라이언트 행). Modulith는 제외(2026-09-26).
 2. MySQL 드라이버(GPL+FOSS exception) vs MariaDB Connector/J(LGPL) — relay 7단계.
 2-1. relay 브로커 제품: NATS JetStream(제안) vs Valkey Streams — **7단계(relay 서버) 착수 전까지 보류** [사용자 결정 2026-09-25]. relay 포트·WS 경로도 같이 연기.
 3. ~~protocol 생성 도구·ktfmt 스타일~~ → quicktype · kotlinlang [확정 2026-09-26].
@@ -156,3 +156,4 @@
 | 2026-09-29 | 테스트 의존성 `com.squareup.okhttp3:mockwebserver3` 5.5.0(Apache-2.0) 추가: 토스 웹소켓 어댑터를 실제 웹소켓 왕복으로 검증(WireMock 3 은 웹소켓 미지원). 런타임 의존 없음 |
 | 2026-10-13 | desktop 의존성 `lightweight-charts` 5.2.1(Apache-2.0) 추가(사용자 승인): 차트 두 모드. 라이선스 조건은 셋으로 지킴 — 링크는 라이브러리 기본 로고(`layout.attributionLogo`), 귀속 문구(NOTICE)는 차트 헤더 표시, 재배포 고지는 `desktop/resources/licenses/lightweight-charts/{LICENSE,NOTICE}` 를 dmg 에 포함. 렌더러 전용이라 GraalVM 과 무관. 테스트는 캔버스 없이 호출만 기록하는 가짜 모듈로 대체 |
 | 2026-12-02 | `lucene-core`·`lucene-analysis-nori` 10.5.1(Apache-2.0)을 실제 의존성으로 추가(버전 카탈로그에는 있었음): 지식 검색의 한국어 형태소 분석 + BM25. JVM 모드에서 동작 확인, 네이티브 이미지 호환은 확인하지 않음(engine은 JVM 배포라 대상 아님) |
+| 2026-12-06 | LLM 클라이언트를 Spring AI에서 Retrofit 직접 호출로 변경(사용자 결정). 버전 카탈로그의 `spring-ai` 항목 삭제 |

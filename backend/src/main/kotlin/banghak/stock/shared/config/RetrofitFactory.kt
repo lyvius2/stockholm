@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.module.kotlin.jsonMapper
 import com.fasterxml.jackson.module.kotlin.kotlinModule
+import java.time.Duration
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import org.springframework.stereotype.Component
@@ -22,6 +23,13 @@ class RetrofitFactory(private val client: OkHttpClient) {
     }
 
     fun create(baseUrl: HttpUrl): Retrofit = create(baseUrl, client)
+
+    /**
+     * 답이 공용 읽기 제한보다 오래 걸리는 호출(LLM)에 사용함.
+     * 읽기 제한을 풀어 두므로 호출마다 전체 대기 한도를 따로 걸 것.
+     */
+    fun createUnhurried(baseUrl: HttpUrl): Retrofit =
+        create(baseUrl, client.newBuilder().readTimeout(Duration.ZERO).build())
 
     /**
      * 인증 인터셉터 등을 더한 전용 클라이언트로 만들 때 사용함.

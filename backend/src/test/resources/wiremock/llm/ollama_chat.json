@@ -1,0 +1,17 @@
+{
+  "model" : "deepseek-coder-v2:16b",
+  "created_at" : "2026-12-06T14:03:56.640689Z",
+  "message" : {
+    "role" : "assistant",
+    "content" : " 코스피는 \"코스닥 종합 주가 지수\"의 줄임말입니다."
+  },
+  "done" : true,
+  "done_reason" : "stop",
+  "total_duration" : 87808056416,
+  "load_duration" : 86560899000,
+  "prompt_eval_count" : 74,
+  "prompt_eval_cached_count" : 0,
+  "prompt_eval_duration" : 397472000,
+  "eval_count" : 49,
+  "eval_duration" : 756961000
+}

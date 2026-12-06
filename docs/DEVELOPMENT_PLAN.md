@@ -99,7 +99,7 @@
 
 착수 순서:
 
-1. `LlmPort`(Spring AI) + 제공자 어댑터 4종(OpenAI·Claude·DeepSeek·Ollama), `ProviderRegistry`(Keychain 키), `RouteTable`(프리셋·디바이스 덮어쓰기, 실행 시 VERIFIED 제공자만), F22 LLM 경로 모달(admin, 등록 제공자만 선택, 검증·이력), 폴백·실패 정책(`SELL_DECISION`은 판단 보류, `SURGE_CATALYST_CHECK`는 매수 안 함), 개인정보 등급 필터, `UsageLedger`·예산(80% 알림). 제공자·모델 이름은 `engine.llm` 밖에 없다는 ArchUnit.
+1. `LlmPort`(Retrofit 직접 호출) + 제공자 어댑터 4종(OpenAI·Claude·DeepSeek·Ollama), `ProviderRegistry`(Keychain 키), `RouteTable`(프리셋·디바이스 덮어쓰기, 실행 시 VERIFIED 제공자만), F22 LLM 경로 모달(admin, 등록 제공자만 선택, 검증·이력), 폴백·실패 정책(`SELL_DECISION`은 판단 보류, `SURGE_CATALYST_CHECK`는 매수 안 함), 개인정보 등급 필터, `UsageLedger`·예산(80% 알림). 제공자·모델 이름은 `engine.llm` 밖에 없다는 ArchUnit.
 2. V4 마이그레이션.
 3. `core` 토론 모델: `PersonaDefinition`(버전), `DebateSession` 애그리거트(`apply(event)`), `Utterance`·`Intervention`·`Verdict`, 사회자 등급 강제(`[S]/[N]/[C]`), 재개 규칙(`firstSeenAt > 마지막 결론`).
 4. 빠른 토론 엔진: 자료 조립(RAG `asOf` + 수치 스냅샷 블록 + 국민연금 줄), 페르소나 턴(페르소나별 경로), 라운드·개입 처리, 결론 구조화 → 스키마 검증, 실시간 스트림(로컬 WebSocket).

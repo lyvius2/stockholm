@@ -1445,3 +1445,4 @@ erDiagram
 | 2026-12-04 | V3.4: `kr_disclosure`에 원문 수집 상태 세 열(`body_status`·`body_attempts`·`body_tried_at`)과 인덱스 `idx_kr_disclosure_body`. 본문은 `knowledge_document.raw_text`에 둠 |
 | 2026-12-05 | `notification` 사용 시작(V2의 표 그대로). `kind`는 알림 설정의 종류 이름(`FILL`·`DISCLOSURE`·`DATA_UPDATE` 등), `link_json`은 `{target, market, code}`. `acked_at`·`slack_sent_at`은 아직 쓰지 않음 |
 | 2026-12-05 | V3.5: `sentiment_snapshot`(종목·일자 PK, `metrics_json`, `fetched_at`). 토스 수급 조회를 받을 때마다 덮어 씀. 9장의 `created_at`을 `fetched_at`으로, "불변 행"을 "받을 때마다 덮어 씀"으로 고침 |
+| 2026-12-06 | V4 `llm_route`·`llm_usage` 생성(10장의 정의 그대로, `llm_usage.route_trace_json`은 두지 않음 — 원장은 제공자를 부른 호출마다 한 줄이라 경로는 줄의 순서로 드러남). `llm_route_history`·`llm_budget`·`llm_price`는 F22·예산 작업 때 |

@@ -13,7 +13,6 @@ spotless = "8.10.2"
 ktfmt = "0.64"
 sqlite-jdbc = "3.53.4.0"
 lucene = "10.5.1"
-spring-ai = "2.0.1"
 zxing = "3.5.4"
 ulid = "8.3.0"
 wiremock = "3.13.2"
@@ -52,7 +51,6 @@ hibernate-community-dialects = { module = "org.hibernate.orm:hibernate-community
 sqlite-jdbc = { module = "org.xerial:sqlite-jdbc", version.ref = "sqlite-jdbc" }
 lucene-core = { module = "org.apache.lucene:lucene-core", version.ref = "lucene" }
 lucene-analysis-nori = { module = "org.apache.lucene:lucene-analysis-nori", version.ref = "lucene" }
-spring-ai-bom = { module = "org.springframework.ai:spring-ai-bom", version.ref = "spring-ai" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 zxing-javase = { module = "com.google.zxing:javase", version.ref = "zxing" }
 ulid = { module = "de.huxhorn.sulky:de.huxhorn.sulky.ulid", version.ref = "ulid" }

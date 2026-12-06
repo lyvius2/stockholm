@@ -22,7 +22,7 @@
 | **DeepSeek** | 매우 낮은 단가, 추론 모델 제공 | 응답 지연·가용성 편차, 추론 모델은 구조화 출력·도구 호출에 제약이 있을 수 있음, 데이터 처리 위치·정책이 다른 제공자와 다름 | 호출 수가 많은 페르소나 발언, 추천 2단의 대량 분석, 뉴스 대량 요약 |
 | **Ollama** | 비용 0, 자료가 밖으로 나가지 않음, 네트워크 왕복이 없어 짧은 작업에 빠름 | 모델 크기 한계(32GB Mac mini에서 8B~14B급이 현실적), 밖의 Mac에서는 안 떠 있을 수 있음 | 급등 재료 확인, 뉴스 분류·태깅·중복 판정, 임베딩, 개인 데이터가 들어간 작업 |
 
-Spring AI가 네 제공자 모두의 채팅 모델 구현을 제공한다(DeepSeek는 전용 스타터 `spring-ai-starter-model-deepseek`가 있고, OpenAI 호환 엔드포인트로도 붙는다). [확인함]
+제공자는 Retrofit 인터페이스로 직접 부른다(Spring AI는 쓰지 않는다 — 이유는 TECH_STACK). 구현된 제공자는 Anthropic·OpenAI·Ollama 셋이고, DeepSeek는 키가 준비되면 붙인다(그때까지 경로에 있어도 "준비 안 됨"으로 건너뛴다).
 
 ## 3. 목적 분류
 
@@ -103,24 +103,29 @@ admin 화면(F22)에서는 이 목적들을 **카테고리 다섯 개**로 묶�
 ## 6. 구조
 
 ```
-core.port
-  LlmPort            complete(LlmRequest) / stream(LlmRequest)
-  LlmRequest         purpose, personaId?, messages, responseSchema?, sensitivity, asOf
-  LlmResponse        text | structured, provider, model, usage(tokens), latency, routeTrace
+core.domain.llm     LlmPurpose(카테고리·대기 한도)  LlmCategory  Sensitivity  LlmRequest  LlmModel  LlmResponse  LlmUsage
+core.usecase        CompleteLlmUseCase   complete(LlmRequest) — 토론·추천·리포트가 부르는 입구
+core.port           LlmPort              제공자 한 곳: complete(LlmModel, LlmRequest)
+                    LlmRoutePort         목적(+페르소나) → 시도할 모델의 순서
+                    PersonalDataConsentPort  사용자·제공자별 개인 자료 전송 허용
+                    LlmUsagePort         사용 원장
 
-engine.llm
-  LlmRouter          purpose(+personaId) → 경로 해석 → 호출 → 폴백 → 기록
-  RouteTable         사용자 설정에서 로드 (동기화 대상, 디바이스별 덮어쓰기 가능)
-  ProviderRegistry   제공자별 ChatModel 생성·보관·헬스 체크
-  provider/
-    ClaudeProvider   OpenAiProvider   DeepSeekProvider   OllamaProvider
-  SchemaGuard        응답 스키마 검증, 1회 복구 재요청
-  BudgetGuard        사용자별 일일 예산 검사
-  UsageLedger        호출 기록 (JPA)
+engine.application.llm
+  LlmRouter          경로 해석 → 건너뛸 칸 판정 → 호출 → 폴백 → 원장 기록
+engine.adapter.out.llm
+  AnthropicProvider  OpenAiProvider  OllamaProvider   Retrofit 호출 + 서킷 + fallback
+  LocalOnlyPersonalDataConsent   개인 자료는 Ollama로만(사용자 스위치가 생기기 전의 기본값)
+engine.adapter.out.persistence
+  JpaLlmRouteStore(llm_route)  JpaLlmUsageLedger(llm_usage)
 ```
 
-- 상위 코드(토론 엔진, 추천, 리포트)는 `LlmPort`와 `LlmPurpose`만 안다. 제공자 이름이 `engine.llm` 밖에 나타나면 안 된다(ArchUnit으로 검사).
-- **API 키는 Keychain에 있고 실행 중에 등록·교체된다.** Spring AI의 자동 설정은 `application.yml`의 키를 전제로 하므로 쓰지 않는다. `ProviderRegistry`가 키 등록 시점에 각 제공자의 `ChatModel`을 빌더로 직접 만들고 교체한다. **LLM 키는 admin이 입력해 가족이 공유한다(PROJECT.md D17).** 따라서 제공자는 사용자별이 아니라 설치 단위로 보관한다. 호출 기록과 개인정보 규칙은 여전히 `userId` 단위로 적용한다.
+- 상위 코드(토론 엔진, 추천, 리포트)는 `CompleteLlmUseCase`와 `LlmPurpose`만 안다. 제공자 이름이 `engine.adapter.out.llm` 밖에 나타나면 안 된다(ArchUnit으로 검사).
+- **API 키는 Keychain에 있고 실행 중에 등록·교체된다.** 어댑터는 호출 직전에 키를 꺼내 헤더에 싣고 바로 지운다. **LLM 키는 admin이 입력해 가족이 공유한다(PROJECT.md D17).** 호출 기록과 개인정보 규칙은 `userId` 단위로 적용한다.
+- 라우터는 경로의 칸마다 ① 개인 자료가 든 요청인데 그 제공자가 허용되지 않았으면 건너뛰고, ② 키가 검증(`VERIFIED`)되지 않았거나 어댑터가 없으면 건너뛰고, ③ 부른다. 실패하면 다음 칸으로 간다. 모두 실패하면 `LlmUnavailableException`을 던지고, 부른 쪽은 "판단하지 않음"으로 다룬다.
+- **대기 한도**는 목적마다 다르고(3장의 지연 예산) 제공자 한 곳마다 따로 건다. 넘기면 그 제공자는 실패다.
+- **끝나지 않은 답은 답으로 쓰지 않는다.** 길이 상한에서 잘렸거나 제공자가 거절한 답은 제공자 실패로 보고 다음 칸으로 넘어간다.
+- Anthropic은 API 버전 `2026-10-21`로 부른다. 이 버전은 `temperature`·`top_p`·`top_k`를 받지 않으므로(400) 보내지 않는다. 그래서 `LlmRequest`에는 표본 추출 설정이 없다.
+- 사용 원장의 입력 토큰 수는 캐시에서 읽은 몫을 포함한 값으로 맞춘다(Anthropic은 따로 주므로 더하고, OpenAI·Ollama는 이미 들어 있다).
 - Ollama는 키가 없는 대신 주소(`http://127.0.0.1:11434` 기본)와 설치된 모델 목록을 헬스 체크로 확인한다.
 - 같은 라운드의 페르소나 발언은 가상 스레드로 병렬 호출한다. 제공자별 동시 호출 수 상한과 rate limiter를 둔다.
 - **프롬프트 캐싱을 고려한 프롬프트 구조.** 여러 라운드 토론에서는 "페르소나 정의 + 시드 자료"가 매번 반복된다. 이 부분을 프롬프트 앞쪽에 고정된 형태로 두면 제공자의 프롬프트 캐싱으로 비용과 지연이 크게 준다. 프롬프트 빌더는 "고정 접두부 / 가변 부분"을 구분해 조립한다.
@@ -178,3 +183,9 @@ engine.llm
 2. 클라우드 제공자의 "개인 데이터 전송 허용"을 기본 꺼짐으로 두는 안 (8장)
 3. ~~가족 구성원이 각자 LLM 키를 등록하는지~~ → **확정: admin이 최초 구동 시 입력한 키를 가족이 공유한다.** 상세 [`docs/KEY_MANAGEMENT.md`](KEY_MANAGEMENT.md)
 4. 밖의 Mac에서의 Ollama 운용 여부 ([`docs/RAG_DESIGN.md`](RAG_DESIGN.md) 12장 1번과 동일)
+
+## Changes
+
+| 날짜 | 변경 |
+|---|---|
+| 2026-12-06 | Spring AI 대신 Retrofit 직접 호출(사용자 결정). 6장을 구현된 구조로 고침: 입구는 `CompleteLlmUseCase`, `LlmPort`는 제공자 한 곳. 대기 한도·끝나지 않은 답·Anthropic API 버전 규칙 추가 |
